@@ -1,0 +1,112 @@
+/* Content stays visible without animation support, in print and during history restoration. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root {
+    --arrive: cubic-bezier(0.2, 0.8, 0.25, 1);
+  }
+  #main:not(.restoring) .hero .line {
+    animation: draw-line 0.54s var(--arrive) 0.09s backwards;
+  }
+  #main:not(.restoring) .hero .heart path {
+    stroke-dasharray: 280;
+    animation: draw-heart 0.68s ease-out 0.22s backwards;
+  }
+  #main:not(.restoring) .hero > img {
+    animation: arrive 0.48s var(--arrive);
+  }
+  .arriving {
+    animation: arrive 0.32s var(--arrive) backwards;
+  }
+  /* Keep readable text and controls at full contrast during their entrance. */
+  #main:not(.restoring) :is(.archive h1, .detail h1, .detail .sheet, .access .gateway),
+  .arriving:is(.story, h2, a, li, #project, .file-list) {
+    animation: settle 0.28s var(--arrive);
+    --distance: 8px;
+  }
+  #screen,
+  #links:not([hidden]),
+  #nav.open,
+  #picker:not([hidden]),
+  .notice {
+    animation: settle 0.19s var(--arrive);
+  }
+  .cards article.arriving:nth-child(3n + 2) {
+    animation-delay: 35ms;
+  }
+  .cards article.arriving:nth-child(3n) {
+    animation-delay: 70ms;
+  }
+  #photoViewer[open] {
+    animation: viewer-in 0.31s var(--arrive);
+  }
+  #photoViewer[open]::backdrop {
+    animation: shade 0.24s ease-out;
+  }
+  #photoViewer[open].leaving {
+    animation: viewer-out 0.16s ease-in both;
+  }
+  #photoViewer[open].leaving::backdrop {
+    animation: unshade 0.16s ease-in both;
+  }
+  .next-photo,
+  .prev-photo {
+    animation: turn-photo 0.21s var(--arrive);
+  }
+  .prev-photo {
+    --from: -12px;
+  }
+  @keyframes draw-line {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes draw-heart {
+    from {
+      stroke-dashoffset: 280;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0.12;
+      translate: 0 12px;
+    }
+  }
+  @keyframes settle {
+    from {
+      translate: 0 var(--distance, 4px);
+    }
+  }
+  @keyframes viewer-in {
+    from {
+      opacity: 0;
+      scale: 0.965;
+    }
+  }
+  @keyframes viewer-out {
+    to {
+      opacity: 0;
+      scale: 0.98;
+    }
+  }
+  @keyframes shade {
+    from {
+      background-color: transparent;
+    }
+  }
+  @keyframes unshade {
+    to {
+      background-color: transparent;
+    }
+  }
+  @keyframes turn-photo {
+    from {
+      opacity: 0.35;
+      translate: var(--from, 12px) 0;
+    }
+  }
+}

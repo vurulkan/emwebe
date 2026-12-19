@@ -1,0 +1,9 @@
+/*.pdf
+/.env*
+/.impeccable/design.json
+/.impeccable/review/motion/
+/app/.env
+/app/vendor/
+/app/node_modules/
+*.log
+

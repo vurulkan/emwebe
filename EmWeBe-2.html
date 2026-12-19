@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EmWeBe — Empowering Schools to Promote SEN Students Wellbeing</title>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            eu: {
+              DEFAULT: '#003399',
+              dark: '#002470',
+              light: '#E6ECF8',
+            },
+            wellbeing: {
+              DEFAULT: '#0D9488',
+              dark: '#0F766E',
+              light: '#CCFBF1',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Clean, un-conflicting CSS custom properties */
+    :root {
+      --eu-blue: #003399;
+      --eu-blue-dark: #002470;
+      --wellbeing-teal: #0D9488;
+      --bg-neutral: #F8FAFC;
+      --surface-white: #FFFFFF;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --border-subtle: #E2E8F0;
+    }
+
+    body {
+      background-color: var(--bg-neutral);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Accessible focus outlines */
+    :focus-visible {
+      outline: 3px solid var(--wellbeing-teal);
+      outline-offset: 2px;
+      border-radius: 0.375rem;
+    }
+
+    /* Aspect ratio framing for hero banner illustration (1056/360) */
+    .hero-banner-frame {
+      aspect-ratio: 1056 / 360;
+      width: 100%;
+    }
+
+    /* Toast animation */
+    @keyframes slideInUp {
+      from {
+        transform: translateY(16px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    .toast-enter {
+      animation: slideInUp 0.25s ease-out forwards;
+    }
+
+    /* Modal fade */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .modal-animate {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-wellbeing-light selection:text-eu-dark">
+
+  <!-- Skip to main content for keyboard accessibility -->
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-eu focus:text-white focus:px-4 focus:py-2 focus:rounded-lg">
+    Skip to main content
+  </a>
+
+  <!-- Top Branding Bar -->
+  <div class="bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row items-center justify-between gap-4">
+      <!-- Logos -->
+      <div class="flex flex-wrap items-center justify-center md:justify-start gap-6">
+        <!-- Erasmus+ / EU Co-funded Inline SVG Logo Placeholder -->
+        <div class="flex items-center gap-3" aria-label="Co-funded by the European Union - Erasmus+">
+          <svg width="54" height="36" viewBox="0 0 54 36" fill="none" xmlns="http://www.w3.org/2000/svg" class="rounded shadow-sm shrink-0" role="img" aria-label="European Union Flag">
+            <rect width="54" height="36" fill="#003399" />
+            <!-- 12 EU stars arranged in a circle -->
+            <g fill="#FFCC00" transform="translate(27,18)">
+              <circle cx="0" cy="-11" r="1.4" />
+              <circle cx="5.5" cy="-9.5" r="1.4" />
+              <circle cx="9.5" cy="-5.5" r="1.4" />
+              <circle cx="11" cy="0" r="1.4" />
+              <circle cx="9.5" cy="5.5" r="1.4" />
+              <circle cx="5.5" cy="9.5" r="1.4" />
+              <circle cx="0" cy="11" r="1.4" />
+              <circle cx="-5.5" cy="9.5" r="1.4" />
+              <circle cx="-9.5" cy="5.5" r="1.4" />
+              <circle cx="-11" cy="0" r="1.4" />
+              <circle cx="-9.5" cy="-5.5" r="1.4" />
+              <circle cx="-5.5" cy="-9.5" r="1.4" />
+            </g>
+          </svg>
+          <div class="leading-tight">
+            <span class="block text-sm font-extrabold tracking-tight text-eu">Erasmus+</span>
+            <span class="block text-[11px] font-medium text-slate-600">Co-funded by the European Union</span>
+          </div>
+        </div>
+
+        <span class="hidden sm:inline-block h-8 w-px bg-slate-200" aria-hidden="true"></span>
+
+        <!-- EmWeBe Project Inline SVG Logo Placeholder -->
+        <a href="#home" class="flex items-center gap-2.5 group" aria-label="EmWeBe Home">
+          <svg width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0 transition-transform group-hover:scale-105" role="img" aria-hidden="true">
+            <rect width="38" height="38" rx="10" fill="url(#emwebeGrad)" />
+            <path d="M12 21C12 16.5817 15.5817 13 20 13C24.4183 13 28 16.5817 28 21" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="14" cy="12" r="2.5" fill="#FFCC00" />
+            <circle cx="24" cy="12" r="2.5" fill="#CCFBF1" />
+            <circle cx="19" cy="24" r="3.5" fill="white" />
+            <defs>
+              <linearGradient id="emwebeGrad" x1="0" y1="0" x2="38" y2="38" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#003399" />
+                <stop offset="1" stop-color="#0D9488" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="leading-tight">
+            <span class="block text-lg font-extrabold tracking-tight text-slate-900">Em<span class="text-wellbeing">We</span>Be</span>
+            <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">KA220-SCH</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Slogan -->
+      <p class="text-sm font-semibold text-eu bg-eu-light/70 px-4 py-1.5 rounded-full border border-eu/10 text-center">
+        Together for Inclusion. Together for Wellbeing.
+      </p>
+    </div>
+  </div>
+
+  <!-- Sticky Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-eu text-white shadow-md">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Main Navigation">
+      <div class="flex items-center justify-between h-14">
+        <a href="#home" class="text-sm font-bold tracking-wide text-white/95 hover:text-white transition md:hidden">
+          EmWeBe Partnership
+        </a>
+
+        <!-- Desktop Links -->
+        <ul class="hidden md:flex items-center gap-1 lg:gap-2">
+          <li><a href="#home" class="px-3.5 py-2 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 transition">Home</a></li>
+          <li><a href="#about" class="px-3.5 py-2 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 transition">About</a></li>
+          <li><a href="#partners" class="px-3.5 py-2 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 transition">Partners</a></li>
+          <li><a href="#values" class="px-3.5 py-2 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 transition">Core Values</a></li>
+          <li><a href="#portal" class="px-3.5 py-2 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 transition">Portal</a></li>
+          <li><a href="#contact" class="px-3.5 py-2 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 transition">Contact</a></li>
+        </ul>
+
+        <!-- Right Quick Action -->
+        <div class="hidden md:flex items-center gap-3">
+          <a href="#portal" class="inline-flex items-center gap-1.5 bg-wellbeing hover:bg-wellbeing-dark text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            Partner Workspace
+          </a>
+        </div>
+
+        <!-- Mobile Hamburger Button -->
+        <button id="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle navigation menu" class="md:hidden inline-flex items-center justify-center p-2 rounded-lg text-white hover:bg-white/15 transition">
+          <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobile-menu" class="md:hidden hidden pb-3 space-y-1 border-t border-white/15 pt-2">
+        <a href="#home" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-white hover:bg-white/10">Home</a>
+        <a href="#about" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-white hover:bg-white/10">About</a>
+        <a href="#partners" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-white hover:bg-white/10">Partners</a>
+        <a href="#values" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-white hover:bg-white/10">Core Values</a>
+        <a href="#portal" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-white hover:bg-white/10">Portal</a>
+        <a href="#contact" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-white hover:bg-white/10">Contact</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <!-- 2. Hero Section -->
+    <section id="home" class="relative bg-gradient-to-b from-white via-slate-50 to-slate-100/80 border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+        <div class="max-w-4xl mx-auto text-center">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-wellbeing-light text-wellbeing-dark mb-5">
+            <span class="w-2 h-2 rounded-full bg-wellbeing"></span>
+            Erasmus+ KA220-SCH Strategic School Partnership
+          </span>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+            Empowering Schools to Promote <span class="text-eu">SEN Students</span> <span class="text-wellbeing">Wellbeing</span>
+          </h1>
+          <p class="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed max-w-3xl mx-auto">
+            An inclusive European collaboration uniting six schools and education institutions to foster emotional resilience, accessible learning environments, and holistic wellbeing for students with Special Educational Needs (SEN).
+          </p>
+          <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <a href="#about" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-eu hover:bg-eu-dark text-white font-semibold px-6 py-3 rounded-xl shadow-md hover:shadow-lg transition">
+              Explore Project
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </a>
+            <a href="#portal" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-eu border-2 border-eu/20 font-semibold px-6 py-3 rounded-xl shadow-sm transition">
+              <svg class="w-4 h-4 text-wellbeing" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+              Partner Portal
+            </a>
+          </div>
+        </div>
+
+        <!-- 1056/360 Aspect-Ratio Framed Inclusive Vector Banner -->
+        <div class="mt-10 bg-white rounded-2xl shadow-lg border border-slate-200 p-2 sm:p-3 overflow-hidden">
+          <div class="hero-banner-frame rounded-xl overflow-hidden bg-gradient-to-r from-[#E6ECF8] via-[#F0FDFA] to-[#E6ECF8] flex items-center justify-center relative">
+            <svg viewBox="0 0 1056 360" class="w-full h-full object-contain" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration of diverse inclusive students collaborating together in harmony">
+              <!-- Soft Decorative Background Shapes -->
+              <circle cx="140" cy="80" r="110" fill="#003399" opacity="0.06" />
+              <circle cx="920" cy="280" r="130" fill="#0D9488" opacity="0.08" />
+              <circle cx="528" cy="180" r="170" fill="#FFCC00" opacity="0.07" />
+              <!-- Connecting Inclusion Ribbon -->
+              <path d="M 80 230 Q 280 120 528 210 T 976 170" stroke="#0D9488" stroke-width="4" stroke-dasharray="10 8" fill="none" opacity="0.55" />
+              <path d="M 100 170 Q 320 260 528 150 T 960 220" stroke="#003399" stroke-width="3" fill="none" opacity="0.25" />
+
+              <!-- Ground / Collaboration Stage -->
+              <rect x="60" y="295" width="936" height="14" rx="7" fill="#CBD5E1" opacity="0.45" />
+
+              <!-- Floating Wellbeing & Learning Symbols -->
+              <g transform="translate(230,68)">
+                <rect width="46" height="46" rx="12" fill="#FFFFFF" stroke="#E2E8F0" />
+                <path d="M23 32c-4.5-3.2-9-6.6-9-11.2 0-2.6 2-4.8 4.6-4.8 1.7 0 3.2.9 4.4 2.3 1.2-1.4 2.7-2.3 4.4-2.3 2.6 0 4.6 2.2 4.6 4.8 0 4.6-4.5 8-9 11.2z" fill="#0D9488" />
+              </g>
+              <g transform="translate(780,58)">
+                <rect width="46" height="46" rx="12" fill="#FFFFFF" stroke="#E2E8F0" />
+                <path d="M14 29h18M16 17h14l-1.5 8h-11L16 17z" stroke="#003399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                <circle cx="23" cy="13" r="2" fill="#FFCC00" />
+              </g>
+              <g transform="translate(505,34)">
+                <rect width="46" height="46" rx="23" fill="#003399" />
+                <path d="M23 13l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5-4.7-4.6 6.5-.9L23 13z" fill="#FFCC00" />
+              </g>
+
+              <!-- Student 1 (Left, waving) -->
+              <g transform="translate(175, 130)">
+                <circle cx="40" cy="36" r="26" fill="#FDE68A" />
+                <path d="M18 32c4-14 40-14 44 0-6-8-38-8-44 0z" fill="#451A03" />
+                <circle cx="31" cy="36" r="3" fill="#1E293B" />
+                <circle cx="49" cy="36" r="3" fill="#1E293B" />
+                <path d="M32 48c4 4 12 4 16 0" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round" fill="none" />
+                <rect x="14" y="68" width="52" height="72" rx="20" fill="#003399" />
+                <path d="M14 88 L-6 66" stroke="#003399" stroke-width="14" stroke-linecap="round" />
+                <circle cx="-8" cy="64" r="8" fill="#FDE68A" />
+                <rect x="20" y="140" width="16" height="28" rx="8" fill="#1E293B" />
+                <rect x="44" y="140" width="16" height="28" rx="8" fill="#1E293B" />
+              </g>
+
+              <!-- Student 2 (Wheelchair user, joyful & included) -->
+              <g transform="translate(345, 132)">
+                <circle cx="42" cy="34" r="25" fill="#D97706" />
+                <path d="M18 28c6-16 42-16 48 0" fill="#0F172A" />
+                <circle cx="34" cy="34" r="3" fill="#0F172A" />
+                <circle cx="50" cy="34" r="3" fill="#0F172A" />
+                <path d="M34 45c4 4 12 4 16 0" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" fill="none" />
+                <rect x="18" y="64" width="48" height="58" rx="16" fill="#0D9488" />
+                <!-- Wheelchair -->
+                <circle cx="40" cy="128" r="34" stroke="#003399" stroke-width="8" fill="#FFFFFF" fill-opacity="0.7" />
+                <circle cx="40" cy="128" r="10" fill="#003399" />
+                <path d="M16 108 L68 108 L78 134" stroke="#334155" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              </g>
+
+              <!-- Student 3 (Center, holding open book/toolkit) -->
+              <g transform="translate(490, 120)">
+                <circle cx="38" cy="36" r="26" fill="#FECACA" />
+                <path d="M14 34c2-20 46-20 48 0-8-10-40-10-48 0z" fill="#7C2D12" />
+                <circle cx="29" cy="36" r="3" fill="#1E293B" />
+                <circle cx="47" cy="36" r="3" fill="#1E293B" />
+                <path d="M30 47c4 4 12 4 16 0" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round" fill="none" />
+                <rect x="10" y="68" width="56" height="78" rx="20" fill="#F59E0B" />
+                <!-- Open Inclusive Toolkit Book -->
+                <rect x="14" y="88" width="48" height="30" rx="4" fill="#FFFFFF" stroke="#003399" stroke-width="2.5" />
+                <line x1="38" y1="88" x2="38" y2="118" stroke="#003399" stroke-width="2" />
+                <rect x="18" y="146" width="16" height="30" rx="8" fill="#334155" />
+                <rect x="42" y="146" width="16" height="30" rx="8" fill="#334155" />
+              </g>
+
+              <!-- Student 4 (Right-center, glasses, smiling) -->
+              <g transform="translate(640, 130)">
+                <circle cx="38" cy="36" r="25" fill="#FDE68A" />
+                <path d="M14 30c6-16 42-16 48 0" fill="#334155" />
+                <!-- Glasses -->
+                <circle cx="29" cy="36" r="7" stroke="#003399" stroke-width="2.2" fill="none" />
+                <circle cx="47" cy="36" r="7" stroke="#003399" stroke-width="2.2" fill="none" />
+                <line x1="36" y1="36" x2="40" y2="36" stroke="#003399" stroke-width="2.2" />
+                <path d="M30 48c4 3 12 3 16 0" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round" fill="none" />
+                <rect x="12" y="66" width="52" height="72" rx="18" fill="#0F766E" />
+                <rect x="18" y="138" width="16" height="30" rx="8" fill="#1E293B" />
+                <rect x="42" y="138" width="16" height="30" rx="8" fill="#1E293B" />
+              </g>
+
+              <!-- Student 5 (Far right, celebrating inclusion) -->
+              <g transform="translate(795, 132)">
+                <circle cx="38" cy="35" r="25" fill="#E0A370" />
+                <path d="M14 32c6-18 42-18 48 0" fill="#1E293B" />
+                <circle cx="29" cy="35" r="3" fill="#0F172A" />
+                <circle cx="47" cy="35" r="3" fill="#0F172A" />
+                <path d="M30 46c4 4 12 4 16 0" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" fill="none" />
+                <rect x="12" y="66" width="52" height="72" rx="20" fill="#003399" />
+                <path d="M64 84 L82 62" stroke="#003399" stroke-width="14" stroke-linecap="round" />
+                <circle cx="84" cy="60" r="8" fill="#E0A370" />
+                <rect x="18" y="138" width="16" height="28" rx="8" fill="#334155" />
+                <rect x="42" y="138" width="16" height="28" rx="8" fill="#334155" />
+              </g>
+            </svg>
+          </div>
+          <p class="text-xs text-slate-500 text-center pt-2.5 pb-1">
+            Framed 1056×360 inclusive banner graphic — uncropped vector illustration representing diverse European students learning together.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. About the Project & Metric Counters -->
+    <section id="about" class="py-16 lg:py-20 bg-white border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl">
+          <span class="text-xs font-bold uppercase tracking-wider text-wellbeing">About the Project</span>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">
+            Building Safe, Inclusive & Supportive School Ecosystems
+          </h2>
+          <p class="mt-4 text-slate-600 leading-relaxed">
+            <strong>EmWeBe</strong> addresses the pressing need to elevate the psychological, social, and academic wellbeing of students with Special Educational Needs (SEN) across Europe. By equipping schools with evidence-based strategies, our partnership bridges the gap between inclusive policy and everyday classroom practice.
+          </p>
+        </div>
+
+        <!-- Objectives, Target Groups, Deliverables Cards -->
+        <div class="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <article class="bg-slate-50 rounded-2xl p-6 border border-slate-200 hover:border-eu/30 hover:shadow-md transition">
+            <div class="w-11 h-11 rounded-xl bg-eu-light text-eu flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Core Objectives</h3>
+            <ul class="mt-3 space-y-2 text-sm text-slate-600">
+              <li class="flex gap-2"><span class="text-wellbeing font-bold">•</span> Strengthen emotional wellbeing programs for SEN learners.</li>
+              <li class="flex gap-2"><span class="text-wellbeing font-bold">•</span> Reduce school anxiety and foster peer empathy.</li>
+              <li class="flex gap-2"><span class="text-wellbeing font-bold">•</span> Build cross-border teacher collaboration networks.</li>
+            </ul>
+          </article>
+
+          <article class="bg-slate-50 rounded-2xl p-6 border border-slate-200 hover:border-eu/30 hover:shadow-md transition">
+            <div class="w-11 h-11 rounded-xl bg-wellbeing-light text-wellbeing-dark flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Target Groups</h3>
+            <ul class="mt-3 space-y-2 text-sm text-slate-600">
+              <li class="flex gap-2"><span class="text-wellbeing font-bold">•</span> <strong>SEN Students:</strong> Accessible learning & peer belonging.</li>
+              <li class="flex gap-2"><span class="text-wellbeing font-bold">•</span> <strong>Teachers & Counselors:</strong> Practical classroom tools.</li>
+              <li class="flex gap-2"><span class="text-wellbeing font-bold">•</span> <strong>Parents & Families:</strong> Home-school continuity guides.</li>
+            </ul>
+          </article>
+
+          <article class="bg-slate-50 rounded-2xl p-6 border border-slate-200 hover:border-eu/30 hover:shadow-md transition">
+            <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Key Deliverables</h3>
+            <ul class="mt-3 space-y-2 text-sm text-slate-600">
+              <li class="flex gap-2"><span class="text-wellbeing font-bold">•</span> Inclusive Classroom Wellbeing Toolkits</li>
+              <li class="flex gap-2"><span class="text-wellbeing font-bold">•</span> Teacher Training Modules (Open Access)</li>
+              <li class="flex gap-2"><span class="text-wellbeing font-bold">•</span> Student & Parent Wellbeing Workshops</li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- Interactive Metric Counters -->
+        <div class="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div class="bg-eu text-white rounded-2xl p-6 text-center shadow-sm">
+            <span class="block text-3xl sm:text-4xl font-extrabold counter" data-target="6">0</span>
+            <span class="mt-1 block text-xs sm:text-sm font-medium text-blue-100">Partner Institutions</span>
+          </div>
+          <div class="bg-wellbeing text-white rounded-2xl p-6 text-center shadow-sm">
+            <span class="block text-3xl sm:text-4xl font-extrabold counter" data-target="24">0</span>
+            <span class="mt-1 block text-xs sm:text-sm font-medium text-teal-100">Months Duration</span>
+          </div>
+          <div class="bg-slate-900 text-white rounded-2xl p-6 text-center shadow-sm">
+            <span class="block text-3xl sm:text-4xl font-extrabold counter" data-target="4">0</span>
+            <span class="mt-1 block text-xs sm:text-sm font-medium text-slate-300">Transnational Meetings</span>
+          </div>
+          <div class="bg-eu-dark text-white rounded-2xl p-6 text-center shadow-sm">
+            <span class="block text-3xl sm:text-4xl font-extrabold"><span class="counter" data-target="300">0</span>+</span>
+            <span class="mt-1 block text-xs sm:text-sm font-medium text-blue-100">Students Impacted</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Partners Strip (6-Column Responsive Grid) -->
+    <section id="partners" class="py-16 lg:py-20 bg-slate-50 border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto">
+          <span class="text-xs font-bold uppercase tracking-wider text-wellbeing">Our Consortium</span>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">6 European Partner Institutions</h2>
+          <p class="mt-3 text-sm sm:text-base text-slate-600">
+            Select any partner card below to view their role, responsibilities, and demo contact details within the EmWeBe partnership.
+          </p>
+        </div>
+
+        <div id="partners-grid" class="mt-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+          <!-- Populated dynamically via JS for clean modal binding -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Core Values Section (8-Item Responsive Grid) -->
+    <section id="values" class="py-16 lg:py-20 bg-white border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto">
+          <span class="text-xs font-bold uppercase tracking-wider text-eu">Guiding Principles</span>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">Our 8 Core Values</h2>
+          <p class="mt-3 text-sm sm:text-base text-slate-600">
+            Every workshop, toolkit, and transnational activity in EmWeBe is anchored in eight shared European educational values.
+          </p>
+        </div>
+
+        <div class="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+          <!-- 1. Inclusion -->
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:bg-eu-light/40 hover:border-eu/30 transition text-center">
+            <div class="w-12 h-12 mx-auto rounded-full bg-eu-light text-eu flex items-center justify-center mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            </div>
+            <h3 class="font-bold text-slate-900">Inclusion</h3>
+            <p class="mt-1 text-xs text-slate-600">Every learner belongs and thrives together.</p>
+          </div>
+
+          <!-- 2. Empathy -->
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:bg-wellbeing-light/40 hover:border-wellbeing/30 transition text-center">
+            <div class="w-12 h-12 mx-auto rounded-full bg-wellbeing-light text-wellbeing-dark flex items-center justify-center mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+            </div>
+            <h3 class="font-bold text-slate-900">Empathy</h3>
+            <p class="mt-1 text-xs text-slate-600">Listening deeply with care and understanding.</p>
+          </div>
+
+          <!-- 3. Wellbeing -->
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:bg-wellbeing-light/40 hover:border-wellbeing/30 transition text-center">
+            <div class="w-12 h-12 mx-auto rounded-full bg-wellbeing-light text-wellbeing-dark flex items-center justify-center mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            </div>
+            <h3 class="font-bold text-slate-900">Wellbeing</h3>
+            <p class="mt-1 text-xs text-slate-600">Prioritizing mental and emotional health.</p>
+          </div>
+
+          <!-- 4. Accessibility -->
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:bg-eu-light/40 hover:border-eu/30 transition text-center">
+            <div class="w-12 h-12 mx-auto rounded-full bg-eu-light text-eu flex items-center justify-center mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </div>
+            <h3 class="font-bold text-slate-900">Accessibility</h3>
+            <p class="mt-1 text-xs text-slate-600">Removing barriers in spaces and materials.</p>
+          </div>
+
+          <!-- 5. Collaboration -->
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:bg-eu-light/40 hover:border-eu/30 transition text-center">
+            <div class="w-12 h-12 mx-auto rounded-full bg-eu-light text-eu flex items-center justify-center mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"/></svg>
+            </div>
+            <h3 class="font-bold text-slate-900">Collaboration</h3>
+            <p class="mt-1 text-xs text-slate-600">Co-creating solutions across borders.</p>
+          </div>
+
+          <!-- 6. Innovation -->
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:bg-wellbeing-light/40 hover:border-wellbeing/30 transition text-center">
+            <div class="w-12 h-12 mx-auto rounded-full bg-wellbeing-light text-wellbeing-dark flex items-center justify-center mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+            </div>
+            <h3 class="font-bold text-slate-900">Innovation</h3>
+            <p class="mt-1 text-xs text-slate-600">Creative pedagogy for diverse needs.</p>
+          </div>
+
+          <!-- 7. Equity -->
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:bg-wellbeing-light/40 hover:border-wellbeing/30 transition text-center">
+            <div class="w-12 h-12 mx-auto rounded-full bg-wellbeing-light text-wellbeing-dark flex items-center justify-center mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+            </div>
+            <h3 class="font-bold text-slate-900">Equity</h3>
+            <p class="mt-1 text-xs text-slate-600">Fair opportunities tailored to every child.</p>
+          </div>
+
+          <!-- 8. Resilience -->
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:bg-eu-light/40 hover:border-eu/30 transition text-center">
+            <div class="w-12 h-12 mx-auto rounded-full bg-eu-light text-eu flex items-center justify-center mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            </div>
+            <h3 class="font-bold text-slate-900">Resilience</h3>
+            <p class="mt-1 text-xs text-slate-600">Empowering confidence to grow stronger.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Interactive Partner Portal Preview (Workspace) -->
+    <section id="portal" class="py-16 lg:py-20 bg-slate-50 border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-wellbeing">Interactive Preview</span>
+            <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">Partner Portal Workspace</h2>
+            <p class="mt-2 text-sm sm:text-base text-slate-600">
+              Simulate how EmWeBe coordinators manage shared documents, transnational meetings, and action checklists.
+            </p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-eu bg-eu-light px-3 py-1.5 rounded-full self-start md:self-auto">
+            <span class="w-2 h-2 rounded-full bg-wellbeing"></span>
+            Demo Sandbox Mode
+          </span>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+          <!-- Workspace Tabs -->
+          <div role="tablist" aria-label="Partner Portal Tabs" class="flex flex-wrap border-b border-slate-200 bg-slate-100/70 px-4 pt-3 gap-2">
+            <button role="tab" aria-selected="true" aria-controls="panel-docs" id="tab-docs" class="portal-tab px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-eu text-eu bg-white transition">
+              Shared Documents
+            </button>
+            <button role="tab" aria-selected="false" aria-controls="panel-calendar" id="tab-calendar" class="portal-tab px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition">
+              Mobility Calendar
+            </button>
+            <button role="tab" aria-selected="false" aria-controls="panel-tasks" id="tab-tasks" class="portal-tab px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition">
+              Quick Task Board
+            </button>
+          </div>
+
+          <!-- Tab 1: Shared Documents -->
+          <div id="panel-docs" role="tabpanel" aria-labelledby="tab-docs" class="portal-panel p-6">
+            <div class="flex flex-col sm:flex-row gap-3 mb-5">
+              <div class="relative flex-1">
+                <label for="doc-search" class="sr-only">Search documents</label>
+                <input id="doc-search" type="text" placeholder="Search mock PDFs (e.g., Handbook, Minutes)..." class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:border-eu focus:ring-2 focus:ring-eu/20" />
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              </div>
+              <label for="doc-filter" class="sr-only">Filter by category</label>
+              <select id="doc-filter" class="px-4 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:border-eu focus:ring-2 focus:ring-eu/20">
+                <option value="all">All Categories</option>
+                <option value="Management">Management</option>
+                <option value="Dissemination">Dissemination</option>
+                <option value="Toolkit">Toolkit</option>
+              </select>
+            </div>
+            <ul id="docs-list" class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
+              <!-- Populated by JS -->
+            </ul>
+          </div>
+
+          <!-- Tab 2: Mobility Calendar -->
+          <div id="panel-calendar" role="tabpanel" aria-labelledby="tab-calendar" class="portal-panel p-6 hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex gap-4">
+                <div class="w-14 h-14 shrink-0 rounded-xl bg-eu text-white flex flex-col items-center justify-center font-bold">
+                  <span class="text-[10px] uppercase tracking-wider">Mar</span>
+                  <span class="text-lg leading-none">2026</span>
+                </div>
+                <div>
+                  <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-eu-light text-eu mb-1">TPM 1 — Completed</span>
+                  <h3 class="font-bold text-slate-900">Kick-off Meeting & Wellbeing Framework</h3>
+                  <p class="text-xs text-slate-600 mt-1">İstanbul, Türkiye (Host: Coordinator School)</p>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex gap-4">
+                <div class="w-14 h-14 shrink-0 rounded-xl bg-wellbeing text-white flex flex-col items-center justify-center font-bold">
+                  <span class="text-[10px] uppercase tracking-wider">Oct</span>
+                  <span class="text-lg leading-none">2026</span>
+                </div>
+                <div>
+                  <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-wellbeing-light text-wellbeing-dark mb-1">LTT 1 — Completed</span>
+                  <h3 class="font-bold text-slate-900">Inclusive Classroom Methods Workshop</h3>
+                  <p class="text-xs text-slate-600 mt-1">Bucharest, Romania (Demo Partner)</p>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl border border-wellbeing/40 bg-wellbeing-light/20 flex gap-4">
+                <div class="w-14 h-14 shrink-0 rounded-xl bg-amber-500 text-white flex flex-col items-center justify-center font-bold">
+                  <span class="text-[10px] uppercase tracking-wider">Apr</span>
+                  <span class="text-lg leading-none">2027</span>
+                </div>
+                <div>
+                  <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800 mb-1">Upcoming — TPM 2</span>
+                  <h3 class="font-bold text-slate-900">Mid-Term Evaluation & Toolkit Review</h3>
+                  <p class="text-xs text-slate-600 mt-1">Bologna, Italy (Demo Partner)</p>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex gap-4">
+                <div class="w-14 h-14 shrink-0 rounded-xl bg-slate-700 text-white flex flex-col items-center justify-center font-bold">
+                  <span class="text-[10px] uppercase tracking-wider">Nov</span>
+                  <span class="text-lg leading-none">2027</span>
+                </div>
+                <div>
+                  <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700 mb-1">Planned — Multiplier</span>
+                  <h3 class="font-bold text-slate-900">Final Conference & Policy Recommendations</h3>
+                  <p class="text-xs text-slate-600 mt-1">Porto, Portugal (Demo Partner)</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Quick Task Board -->
+          <div id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks" class="portal-panel p-6 hidden">
+            <form id="task-form" class="flex flex-col sm:flex-row gap-3 mb-5">
+              <label for="new-task-input" class="sr-only">New coordinator task</label>
+              <input id="new-task-input" type="text" placeholder="Add a new coordinator checklist item..." class="flex-1 px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:border-eu focus:ring-2 focus:ring-eu/20" />
+              <button type="submit" class="inline-flex items-center justify-center gap-1.5 bg-eu hover:bg-eu-dark text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-sm transition">
+                + Add Task
+              </button>
+            </form>
+            <ul id="task-list" class="space-y-2.5">
+              <!-- Populated by JS -->
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 7. Footer -->
+  <footer id="contact" class="bg-slate-900 text-slate-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-800">
+        <!-- Brand Summary -->
+        <div>
+          <span class="text-xl font-extrabold text-white tracking-tight">Em<span class="text-teal-400">We</span>Be</span>
+          <p class="mt-3 text-sm text-slate-400 leading-relaxed">
+            Empowering Schools to Promote SEN Students Wellbeing. A demo web platform for our Erasmus+ KA220-SCH strategic partnership.
+          </p>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h3 class="text-sm font-bold uppercase tracking-wider text-white mb-3">Quick Links</h3>
+          <ul class="space-y-2 text-sm">
+            <li><a href="#about" class="hover:text-teal-400 transition">About the Project</a></li>
+            <li><a href="#partners" class="hover:text-teal-400 transition">Partner Institutions</a></li>
+            <li><a href="#values" class="hover:text-teal-400 transition">Core Values</a></li>
+            <li><a href="#portal" class="hover:text-teal-400 transition">Partner Portal Demo</a></li>
+          </ul>
+        </div>
+
+        <!-- Contact Info -->
+        <div>
+          <h3 class="text-sm font-bold uppercase tracking-wider text-white mb-3">Contact Coordinator</h3>
+          <p class="text-sm text-slate-400">İBB Barbaros Hayrettin Paşa Ortaokulu (Demo Coordinator)</p>
+          <p class="text-sm text-slate-400 mt-1">İstanbul, Türkiye</p>
+          <p class="text-sm mt-2">
+            <a href="mailto:info@emwebe-demo.eu" class="text-teal-400 hover:underline">info@emwebe-demo.eu</a>
+          </p>
+        </div>
+      </div>
+
+      <!-- Standard EU/Erasmus+ Disclaimer -->
+      <div class="mt-8 flex flex-col lg:flex-row items-start lg:items-center gap-5 bg-slate-800/60 p-5 rounded-xl border border-slate-700/80">
+        <div class="flex items-center gap-3 shrink-0">
+          <svg width="48" height="32" viewBox="0 0 54 36" fill="none" xmlns="http://www.w3.org/2000/svg" class="rounded" aria-label="European Union Flag">
+            <rect width="54" height="36" fill="#003399" />
+            <g fill="#FFCC00" transform="translate(27,18)">
+              <circle cx="0" cy="-11" r="1.4" /><circle cx="5.5" cy="-9.5" r="1.4" />
+              <circle cx="9.5" cy="-5.5" r="1.4" /><circle cx="11" cy="0" r="1.4" />
+              <circle cx="9.5" cy="5.5" r="1.4" /><circle cx="5.5" cy="9.5" r="1.4" />
+              <circle cx="0" cy="11" r="1.4" /><circle cx="-5.5" cy="9.5" r="1.4" />
+              <circle cx="-9.5" cy="5.5" r="1.4" /><circle cx="-11" cy="0" r="1.4" />
+              <circle cx="-9.5" cy="-5.5" r="1.4" /><circle cx="-5.5" cy="-9.5" r="1.4" />
+            </g>
+          </svg>
+          <span class="text-xs font-bold text-white leading-tight">Co-funded by the<br />European Union</span>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Funded by the European Union. Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the European Education and Culture Executive Agency (EACEA). Neither the European Union nor EACEA can be held responsible for them.
+        </p>
+      </div>
+
+      <p class="mt-6 text-center text-xs text-slate-500">
+        © 2026 EmWeBe Partnership. All rights reserved. (Interactive Demo Prototype)
+      </p>
+    </div>
+  </footer>
+
+  <!-- Partner Detail Modal -->
+  <div id="partner-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 modal-animate border border-slate-200 relative">
+      <button id="close-modal-btn" type="button" aria-label="Close partner details" class="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <div class="flex items-center gap-3 mb-4">
+        <span id="modal-badge" class="w-10 h-10 rounded-xl bg-eu-light text-eu font-extrabold text-sm flex items-center justify-center">TR</span>
+        <div>
+          <span id="modal-country" class="text-xs font-bold uppercase tracking-wider text-wellbeing">Türkiye</span>
+          <h3 id="modal-title" class="text-lg font-extrabold text-slate-900 leading-tight">Institution Name</h3>
+        </div>
+      </div>
+      <p id="modal-role" class="text-xs font-semibold text-eu bg-eu-light/70 inline-block px-2.5 py-1 rounded-md mb-3">Coordinator</p>
+      <p id="modal-desc" class="text-sm text-slate-600 leading-relaxed mb-5"></p>
+      <button id="modal-ok-btn" type="button" class="w-full bg-eu hover:bg-eu-dark text-white text-sm font-semibold py-2.5 rounded-xl transition">
+        Close Details
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none" aria-live="polite"></div>
+
+  <script>
+    // --- 1. Mobile Navigation Toggle ---
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const iconOpen = document.getElementById('menu-icon-open');
+    const iconClose = document.getElementById('menu-icon-close');
+
+    mobileBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.toggle('hidden');
+      mobileBtn.setAttribute('aria-expanded', String(!isHidden));
+      iconOpen.classList.toggle('hidden', !isHidden);
+      iconClose.classList.toggle('hidden', isHidden);
+    });
+
+    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        mobileBtn.setAttribute('aria-expanded', 'false');
+        iconOpen.classList.remove('hidden');
+        iconClose.classList.add('hidden');
+      });
+    });
+
+    // --- 2. Animated Metric Counters ---
+    const counters = document.querySelectorAll('.counter');
+    const animateCounters = (entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = parseInt(el.getAttribute('data-target'), 10);
+        const duration = 900;
+        const start = performance.now();
+
+        const step = (now) => {
+          const progress = Math.min((now - start) / duration, 1);
+          el.textContent = Math.floor(progress * target);
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          } else {
+            el.textContent = target;
+          }
+        };
+        requestAnimationFrame(step);
+        observer.unobserve(el);
+      });
+    };
+
+    const counterObserver = new IntersectionObserver(animateCounters, { threshold: 0.35 });
+    counters.forEach((c) => counterObserver.observe(c));
+
+    // --- 3. Toast Notification Helper (no alert/confirm) ---
+    const toastContainer = document.getElementById('toast-container');
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      const colorClass = type === 'success' ? 'bg-wellbeing-dark text-white' : 'bg-slate-900 text-white';
+      toast.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 ${colorClass}`;
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-300 shrink-0"></span><span>${message}</span>`;
+      toastContainer.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2800);
+    }
+
+    // --- 4. Partners Grid & Detail Modal ---
+    const partners = [
+      {
+        code: 'TR',
+        country: 'Türkiye',
+        name: 'İBB Barbaros Hayrettin Paşa Ortaokulu',
+        role: 'Project Coordinator (Demo)',
+        desc: 'Leads overall project management, EU grant coordination, quality assurance, and hosts the kick-off transnational meeting in İstanbul.',
+      },
+      {
+        code: 'RO',
+        country: 'Romania',
+        name: 'Liceul Teoretic Inclusiv (Demo)',
+        role: 'Teacher Training Lead',
+        desc: 'Coordinates open-access teacher training modules focused on empathetic classroom communication and SEN support strategies.',
+      },
+      {
+        code: 'PL',
+        country: 'Poland',
+        name: 'Szkoła Podstawowa Demo',
+        role: 'Wellbeing Toolkit Developer',
+        desc: 'Develops interactive emotional regulation exercises and visual guides tailored for primary and lower secondary SEN students.',
+      },
+      {
+        code: 'IT',
+        country: 'Italy',
+        name: 'Istituto Comprensivo Demo',
+        role: 'Inclusion & Accessibility Audit',
+        desc: 'Reviews all digital and physical learning outputs for universal design and accessibility compliance across partner schools.',
+      },
+      {
+        code: 'ES',
+        country: 'Spain',
+        name: 'Colegio Público Demo',
+        role: 'Family Engagement Lead',
+        desc: 'Designs parent-teacher collaboration workshops and home wellbeing toolkits to extend inclusion beyond the classroom.',
+      },
+      {
+        code: 'PT',
+        country: 'Portugal',
+        name: 'Agrupamento de Escolas Demo',
+        role: 'Dissemination & Evaluation',
+        desc: 'Oversees impact surveys, multiplier events, and the final European conference sharing policy recommendations.',
+      },
+    ];
+
+    const partnersGrid = document.getElementById('partners-grid');
+    const modal = document.getElementById('partner-modal');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+    const modalOkBtn = document.getElementById('modal-ok-btn');
+
+    function openPartnerModal(p) {
+      document.getElementById('modal-badge').textContent = p.code;
+      document.getElementById('modal-country').textContent = p.country;
+      document.getElementById('modal-title').textContent = p.name;
+      document.getElementById('modal-role').textContent = p.role;
+      document.getElementById('modal-desc').textContent = p.desc;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePartnerModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    partners.forEach((p) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'text-left bg-white p-4 rounded-2xl border border-slate-200 hover:border-eu hover:shadow-md transition flex flex-col justify-between group';
+      btn.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-eu-light text-eu group-hover:bg-eu group-hover:text-white transition">${p.code}</span>
+            <span class="text-[11px] font-semibold text-slate-500">${p.country}</span>
+          </div>
+          <h3 class="text-sm font-bold text-slate-900 leading-snug">${p.name}</h3>
+        </div>
+        <span class="mt-3 text-[11px] font-semibold text-wellbeing inline-flex items-center gap-1">
+          View role →
+        </span>
+      `;
+      btn.addEventListener('click', () => openPartnerModal(p));
+      partnersGrid.appendChild(btn);
+    });
+
+    closeModalBtn.addEventListener('click', closePartnerModal);
+    modalOkBtn.addEventListener('click', closePartnerModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closePartnerModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) closePartnerModal();
+    });
+
+    // --- 5. Partner Portal Tabs ---
+    const tabBtns = document.querySelectorAll('.portal-tab');
+    const panels = document.querySelectorAll('.portal-panel');
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach((b) => {
+          b.setAttribute('aria-selected', 'false');
+          b.classList.remove('border-eu', 'text-eu', 'bg-white');
+          b.classList.add('border-transparent', 'text-slate-600');
+        });
+        panels.forEach((p) => p.classList.add('hidden'));
+
+        btn.setAttribute('aria-selected', 'true');
+        btn.classList.add('border-eu', 'text-eu', 'bg-white');
+        btn.classList.remove('border-transparent', 'text-slate-600');
+        document.getElementById(btn.getAttribute('aria-controls')).classList.remove('hidden');
+      });
+    });
+
+    // --- 6. Shared Documents Search & Filter ---
+    const mockDocs = [
+      { title: 'EmWeBe Project Handbook v1.2', category: 'Management', size: '2.4 MB PDF', date: 'Mar 2026' },
+      { title: 'Dissemination & Visibility Plan', category: 'Dissemination', size: '1.8 MB PDF', date: 'Apr 2026' },
+      { title: 'TPM 1 İstanbul Meeting Minutes', category: 'Management', size: '940 KB PDF', date: 'Mar 2026' },
+      { title: 'SEN Wellbeing Classroom Toolkit (Draft)', category: 'Toolkit', size: '4.1 MB PDF', date: 'Oct 2026' },
+      { title: 'Parent Workshop Facilitator Guide', category: 'Toolkit', size: '1.5 MB PDF', date: 'Nov 2026' },
+    ];
+
+    const docsList = document.getElementById('docs-list');
+    const docSearch = document.getElementById('doc-search');
+    const docFilter = document.getElementById('doc-filter');
+
+    function renderDocs() {
+      const q = docSearch.value.trim().toLowerCase();
+      const cat = docFilter.value;
+      const filtered = mockDocs.filter((d) => {
+        const matchQ = d.title.toLowerCase().includes(q) || d.category.toLowerCase().includes(q);
+        const matchCat = cat === 'all' || d.category === cat;
+        return matchQ && matchCat;
+      });
+
+      if (filtered.length === 0) {
+        docsList.innerHTML = `<li class="p-6 text-center text-sm text-slate-500">No documents match your filter.</li>`;
+        return;
+      }
+
+      docsList.innerHTML = filtered
+        .map(
+          (d) => `
+        <li class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 transition">
+          <div>
+            <p class="text-sm font-bold text-slate-900">${d.title}</p>
+            <p class="text-xs text-slate-500 mt-0.5">${d.category} • ${d.size} • Updated ${d.date}</p>
+          </div>
+          <button type="button" data-title="${d.title}" class="download-btn self-start sm:self-auto inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-eu/25 text-eu hover:bg-eu hover:text-white transition">
+            Download
+          </button>
+        </li>`
+        )
+        .join('');
+
+      docsList.querySelectorAll('.download-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          showToast(`Demo download started: "${btn.dataset.title}"`, 'success');
+        });
+      });
+    }
+
+    docSearch.addEventListener('input', renderDocs);
+    docFilter.addEventListener('change', renderDocs);
+    renderDocs();
+
+    // --- 7. Quick Task Board ---
+    const tasks = [
+      { id: 1, text: 'Upload signed TPM 1 attendance sheets', done: true },
+      { id: 2, text: 'Collect parent survey responses from 6 schools', done: false },
+      { id: 3, text: 'Review Turkish & Romanian draft toolkit translations', done: false },
+    ];
+
+    const taskList = document.getElementById('task-list');
+    const taskForm = document.getElementById('task-form');
+    const taskInput = document.getElementById('new-task-input');
+
+    function renderTasks() {
+      taskList.innerHTML = tasks
+        .map(
+          (t) => `
+        <li class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+          <label class="flex items-center gap-3 cursor-pointer flex-1">
+            <input type="checkbox" ${t.done ? 'checked' : ''} data-id="${t.id}" class="task-toggle w-4 h-4 accent-wellbeing rounded" />
+            <span class="text-sm ${t.done ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">${t.text}</span>
+          </label>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded ${t.done ? 'bg-wellbeing-light text-wellbeing-dark' : 'bg-slate-200 text-slate-600'}">
+            ${t.done ? 'Done' : 'Pending'}
+          </span>
+        </li>`
+        )
+        .join('');
+
+      taskList.querySelectorAll('.task-toggle').forEach((chk) => {
+        chk.addEventListener('change', () => {
+          const id = Number(chk.dataset.id);
+          const item = tasks.find((x) => x.id === id);
+          if (item) {
+            item.done = chk.checked;
+            renderTasks();
+            showToast(item.done ? 'Task marked as completed!' : 'Task reopened.', 'info');
+          }
+        });
+      });
+    }
+
+    taskForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = taskInput.value.trim();
+      if (!val) {
+        showToast('Please enter a task description first.', 'info');
+        return;
+      }
+      tasks.unshift({ id: Date.now(), text: val, done: false });
+      taskInput.value = '';
+      renderTasks();
+      showToast('New coordinator task added!', 'success');
+    });
+
+    renderTasks();
+  </script>
+</body>
+</html>
