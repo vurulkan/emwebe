@@ -15,31 +15,37 @@ class MaintenanceController extends Controller
     {
         $tasks = DB::table('maintenance_tasks')->orderByRaw('due IS NULL')->orderBy('due')->orderBy('id')->paginate(15);
         $checks = DB::table('maintenance_checks')->whereIn('task_id', $tasks->pluck('id'))->orderByDesc('id')->get()->groupBy('task_id');
+        $platforms = DB::table('platform_counts')->orderByDesc('month')->orderBy('platform')->limit(24)->get();
 
-        return response()->view('maintenance', compact('tasks', 'checks'))->header('Cache-Control', 'private, no-store');
+        return response()->view('maintenance', compact('tasks', 'checks', 'platforms'))->header('Cache-Control', 'private, no-store');
     }
 
     public function scan(): RedirectResponse
     {
-        $count = 0;
-        foreach (Maintenance::inventory(false) as $row) {
-            [, $post, , , $path, $check, $result] = $row;
-            if (! str_starts_with($result, 'review') && $result !== 'missing publication') {
-                continue;
-            }
-            $source = "inventory/$post/$check/$result";
-            $count += DB::table('maintenance_tasks')->insertOrIgnore([
-                'source' => $source,
-                'title' => trim("$check / $result $path"),
-                'owner' => 'Publishing lead',
-                'due' => today()->toDateString(),
-            ]);
-            if (! in_array($result, ['review offline', 'review manually'], true)) {
-                $count += DB::table('maintenance_tasks')->where('source', $source)->whereNull('due')->update(['due' => today()->toDateString(), 'version' => DB::raw('version + 1')]);
-            }
-        }
+        $count = Maintenance::import(Maintenance::inventory(false));
 
         return redirect('/portal/maintenance')->with('status', "$count new or reopened inventory tasks.");
+    }
+
+    public function platform(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'platform' => 'required|string|max:100',
+            'month' => ['required', 'date_format:Y-m', 'before_or_equal:'.today()->format('Y-m')],
+            'events' => 'required|integer|min:0|max:2147483647',
+            'duplicates' => 'required|integer|min:0|lte:events',
+            'source' => 'required|string|max:500',
+        ], [
+            'month.before_or_equal' => 'Record totals for the current or an earlier month.',
+            'duplicates.lte' => 'Overlapping events cannot exceed the platform total.',
+        ]);
+        DB::table('platform_counts')->upsert(
+            [['platform' => trim($data['platform']), 'month' => $data['month'], 'events' => $data['events'], 'duplicates' => $data['duplicates'], 'source' => $data['source'], 'user_id' => $request->user()->id, 'created_at' => now(), 'updated_at' => now()]],
+            ['platform', 'month'],
+            ['events', 'duplicates', 'source', 'user_id', 'updated_at'],
+        );
+
+        return redirect('/portal/maintenance#platforms')->with('status', 'Platform total saved.');
     }
 
     public function update(Request $request, int $id): RedirectResponse

@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -184,6 +186,34 @@ class MediaTest extends TestCase
         $csv = $this->get('/portal/reports/usage?month=2026-12&external=7&duplicates=2')->assertDownload('usage-2026-12.csv');
         $this->assertStringContainsString('remaining-to-500,,,,,,495', $csv->streamedContent());
         $this->assertStringContainsString('translation_group', $this->get('/portal/reports/inventory')->assertDownload()->streamedContent());
+    }
+
+    public function test_inventory_flags_expiring_permissions_sequences_and_links_then_imports_them(): void
+    {
+        Process::fake();
+        $soon = today()->addDays(10)->toDateString();
+        $this->upload(['file' => UploadedFile::fake()->image('soon.png'), 'expires' => $soon])->assertCreated();
+        foreach (['https://ok.example/a' => 1, 'https://gone.example/b' => 1, 'https://nohead.example/c' => 3] as $link => $position) {
+            $this->flushSession()->actingAs($this->teacher)->postJson('/portal/posts', ['intent' => 'submit', 'kind' => 'guidebook', 'school_id' => 2, 'title' => "Chapter $link", 'position' => $position, 'blocks' => [['type' => 'link', 'text' => $link]]])->assertOk();
+            $row = DB::table('posts')->latest('id')->first();
+            $this->flushSession()->actingAs($this->admin)->post("/portal/posts/$row->id/decision", ['action' => 'published', 'version' => $row->latest])->assertSessionHasNoErrors();
+        }
+        Http::fake(fn (HttpRequest $request) => match (true) {
+            str_contains($request->url(), 'gone.example') => Http::response('', 404),
+            str_contains($request->url(), 'nohead.example') => Http::response('', $request->method() === 'HEAD' ? 405 : 206),
+            default => Http::response(),
+        });
+        $initial = DB::table('maintenance_tasks')->count();
+        $this->artisan('emwebe:inventory --online --import')->expectsOutput('4 new or reopened inventory tasks.')->assertSuccessful();
+        $csv = Storage::disk('local')->get('reports/inventory-'.today()->toDateString().'.csv');
+        $this->assertStringContainsString("media 1,review permission expires $soon", $csv);
+        $this->assertSame(2, substr_count($csv, 'link 1,HTTP OK'));
+        $this->assertStringContainsString('link 1,review HTTP 404', $csv);
+        $this->assertStringContainsString(',1 2,guidebook,en,,position 1,review duplicate position', $csv);
+        $this->assertStringContainsString(',,guidebook,en,,position 2,review missing position', $csv);
+        $this->assertSame($initial + 4, DB::table('maintenance_tasks')->count());
+        $this->assertDatabaseHas('maintenance_tasks', ['source' => 'inventory/guidebook/en/position 2/review missing position', 'title' => 'position 2 / review missing position (guidebook, en)']);
+        $this->artisan('emwebe:inventory --online --import')->expectsOutput('0 new or reopened inventory tasks.')->assertSuccessful();
     }
 
     public function test_guest_usage_report_and_maintenance_inventory(): void

@@ -9,11 +9,9 @@
 <summary>Reports and maintenance</summary>
 <p><a class="soft" href="/portal/maintenance">Maintenance register</a></p>
 <form class="stack" action="/portal/reports/usage">
-<p>Guest requests include repeat visits. Enter cumulative counts through the selected month.</p>
+<p>Guest requests include repeat visits. Other platforms use the latest totals recorded in the <a href="/portal/maintenance#platforms">maintenance register</a> up to the selected month.</p>
 <div class="row">
 <label>Month<input type="month" required name="month" value="{{old('month',today()->format('Y-m'))}}"></label>
-<label>Other platforms<input type="number" min="0" required name="external" value="{{old('external',0)}}"></label>
-<label>Overlapping events<input type="number" min="0" required name="duplicates" value="{{old('duplicates',0)}}"></label>
 </div>
 <div class="row"><button class="btn">Download usage CSV</button>
 <a class="soft" href="/portal/reports/inventory">Download inventory CSV</a></div>

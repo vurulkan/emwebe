@@ -3,8 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class MaintenanceTest extends TestCase
@@ -26,6 +29,59 @@ class MaintenanceTest extends TestCase
         $this->post($action, $payload)->assertConflict();
         $this->assertDatabaseCount('maintenance_checks', 1);
         $this->get('/portal/maintenance')->assertSee('Verified file count')->assertSee('Operations team');
+    }
+
+    public function test_platform_totals_are_listed_separately_in_the_usage_report(): void
+    {
+        $this->travelTo('2026-12-20 10:00:00');
+        $this->actingAs(User::factory()->create()->fresh())->post('/portal/maintenance/platforms')->assertForbidden();
+        $this->flushSession()->actingAs(User::factory()->create(['admin' => true])->fresh());
+        $total = fn (array $data) => $this->post('/portal/maintenance/platforms', $data + ['platform' => 'Padlet', 'month' => '2026-11', 'events' => 40, 'duplicates' => 5, 'source' => 'Board statistics, read 2026-12-01']);
+        $total(['duplicates' => 41])->assertSessionHasErrors(['duplicates' => 'Overlapping events cannot exceed the platform total.']);
+        $total(['month' => '2027-01'])->assertSessionHasErrors(['month' => 'Record totals for the current or an earlier month.']);
+        $total(['events' => 30])->assertRedirect('/portal/maintenance#platforms');
+        $total([])->assertRedirect();
+        $total(['platform' => 'YouTube', 'month' => '2026-12', 'events' => 10, 'duplicates' => 0])->assertRedirect();
+        $this->assertDatabaseCount('platform_counts', 2);
+        $this->assertDatabaseHas('platform_counts', ['platform' => 'Padlet', 'events' => 40]);
+        $this->get('/portal/maintenance')->assertSee('Board statistics, read 2026-12-01');
+
+        $this->artisan('emwebe:report 2026-12')->assertSuccessful();
+        $report = Storage::disk('local')->get('reports/usage-2026-12.csv');
+        $this->assertStringContainsString('2026-12,"platform: Padlet (as of 2026-11)",,,,,,40', $report);
+        $this->assertStringContainsString('2026-12,"platform overlaps: Padlet (as of 2026-11)",,,,,,5', $report);
+        $this->assertStringContainsString('2026-12,"platform: YouTube",,,,,,10', $report);
+        $this->assertStringContainsString('2026-12,other-platforms-to-date,,,,,,50', $report);
+        $this->assertStringContainsString('2026-12,remaining-to-500,,,,,,455', $report);
+        $this->assertStringContainsString('2026-11,remaining-to-500,,,,,,465', $this->get('/portal/reports/usage?month=2026-11')->streamedContent());
+        $this->artisan('emwebe:report')->expectsOutput('reports/usage-2026-11.csv')->assertSuccessful();
+        $this->artisan('emwebe:report 2026-12 --duplicates=1')->assertFailed();
+    }
+
+    public function test_reminders_email_active_administrators_about_due_tasks(): void
+    {
+        $outbox = Mail::mailer('array')->getSymfonyTransport();
+        $admin = User::factory()->create(['admin' => true]);
+        User::factory()->create(['admin' => true, 'active' => false]);
+        User::factory()->create();
+        DB::table('maintenance_tasks')->update(['due' => today()->addMonth()->toDateString()]);
+        $this->artisan('emwebe:reminders')->expectsOutput('No reminders to send.')->assertSuccessful();
+        DB::table('maintenance_tasks')->where('source', 'backup')->update(['due' => today()->subDay()->toDateString()]);
+        DB::table('maintenance_tasks')->where('source', 'restore')->update(['due' => today()->addDays(3)->toDateString()]);
+        $this->artisan('emwebe:reminders')->expectsOutput('Sent 2 task(s) to 1 administrator(s).')->assertSuccessful();
+        $this->assertCount(1, $outbox->messages());
+        $email = $outbox->messages()[0]->getOriginalMessage();
+        $this->assertSame([$admin->email], array_map(fn ($to) => $to->getAddress(), $email->getTo()));
+        $this->assertStringContainsString('Overdue '.today()->subDay()->toDateString().' · Technical lead · Verify database', $email->getTextBody());
+        $this->assertStringContainsString('/portal/maintenance', $email->getTextBody());
+    }
+
+    public function test_monthly_report_inventory_and_weekly_reminders_are_scheduled(): void
+    {
+        $events = collect(app(Schedule::class)->events())->mapWithKeys(fn ($event) => [trim(strstr($event->command, 'emwebe:')) => $event->expression]);
+        $this->assertSame('0 3 1 * *', $events['emwebe:report']);
+        $this->assertSame('0 4 1 * *', $events['emwebe:inventory --online --import']);
+        $this->assertSame('0 7 * * 1', $events['emwebe:reminders']);
     }
 
     public function test_scan_deduplicates_and_reopens_unresolved_permission_issues(): void

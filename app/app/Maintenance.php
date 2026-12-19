@@ -5,6 +5,7 @@ namespace App;
 use App\Http\Controllers\PostController;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -27,9 +28,24 @@ final class Maintenance
         }
     }
 
-    public static function report(string $month, int $external, int $duplicates): iterable
+    /**
+     * Latest recorded total per platform up to the given month.
+     *
+     * @return Collection<int, object{platform: string, month: string, events: int, duplicates: int, source: string}>
+     */
+    public static function platforms(string $month)
+    {
+        return DB::table('platform_counts')->where('month', '<=', $month)->orderBy('platform')->orderByDesc('month')
+            ->get(['platform', 'month', 'events', 'duplicates', 'source'])->unique('platform')->values();
+    }
+
+    /** Pass external and duplicates to override the platform totals recorded in the maintenance register. */
+    public static function report(string $month, ?int $external = null, ?int $duplicates = null): iterable
     {
         yield ['period', 'source', 'post', 'locale', 'file', 'views', 'downloads', 'events'];
+        $platforms = $external === null ? self::platforms($month) : collect();
+        $external ??= (int) $platforms->sum('events');
+        $duplicates ??= (int) $platforms->sum('duplicates');
         $start = Carbon::parse($month.'-01');
         $end = $start->copy()->addMonth()->toDateString();
         $events = DB::table('resource_events')->where('day', '<', $end);
@@ -46,19 +62,29 @@ final class Maintenance
         $website = $prior + $views + $downloads;
         yield [$month, 'month-total', '', '', '', $views, $downloads, $views + $downloads];
         yield [$month, 'website-to-date', '', '', '', '', '', $website];
+        foreach ($platforms as $platform) {
+            $label = $platform->platform.($platform->month === $month ? '' : " (as of $platform->month)");
+            yield [$month, "platform: $label", '', '', '', '', '', $platform->events];
+            yield [$month, "platform overlaps: $label", '', '', '', '', '', $platform->duplicates];
+        }
         yield [$month, 'other-platforms-to-date', '', '', '', '', '', $external];
         yield [$month, 'duplicates-to-date', '', '', '', '', '', $duplicates];
         yield [$month, 'combined-to-date', '', '', '', '', '', $website + $external - $duplicates];
         yield [$month, 'remaining-to-500', '', '', '', '', '', max(0, 500 - $website - $external + $duplicates)];
     }
 
-    private static function link(string $url, bool $online): string
+    /** Padlet and YouTube must answer directly. Ordinary links may redirect and may reject HEAD. */
+    private static function link(string $url, bool $online, bool $follow = false): string
     {
         if (! $online) {
-            return 'review offline';
+            return $follow ? 'review manually' : 'review offline';
         }
         try {
-            $response = Http::withoutRedirecting()->timeout(6)->head($url);
+            $request = $follow ? Http::maxRedirects(3)->timeout(8) : Http::withoutRedirecting()->timeout(6);
+            $response = $request->head($url);
+            if ($follow && in_array($response->status(), [403, 405, 501], true)) {
+                $response = Http::maxRedirects(3)->timeout(8)->withHeaders(['Range' => 'bytes=0-0'])->get($url);
+            }
 
             return $response->successful() ? 'HTTP OK' : 'review HTTP '.$response->status();
         } catch (ConnectionException) {
@@ -71,9 +97,12 @@ final class Maintenance
         yield ['date', 'post', 'kind', 'locale', 'path', 'check', 'result', 'translation_group'];
         $today = today()->toDateString();
         $media = DB::table('media')->get()->keyBy('id');
+        $soon = today()->addDays(30)->toDateString();
         foreach ($media as $m) {
             if (! $m->revoked_at && ! MediaAccess::available($m)) {
                 yield [$today, '', '', '', '', 'media '.$m->id, 'review permission', ''];
+            } elseif (! $m->revoked_at && $m->expires <= $soon) {
+                yield [$today, '', '', '', '', 'media '.$m->id, 'review permission expires '.$m->expires, ''];
             }
         }
         $posts = DB::table('posts as p')->leftJoin('revisions as r', 'r.id', '=', 'p.live')->orderBy('p.id')->get(['p.*', 'r.content']);
@@ -117,10 +146,63 @@ final class Maintenance
             }
             foreach ($data['blocks'] as $i => $block) {
                 if ($block['type'] === 'link') {
-                    yield [...$prefix, 'link '.($i + 1), 'review manually', $group];
+                    yield [...$prefix, 'link '.($i + 1), self::link($block['text'], $online, true), $group];
                 }
+            }
+            if (in_array($post->kind, ['guidebook', 'course'], true)) {
+                $sequence[$post->kind][$post->locale][(int) ($data['position'] ?? 0)][] = $post->id;
             }
             yield [...$prefix, 'publication', $blocked ? 'review attachments' : 'live', $group];
         }
+        foreach ($sequence ?? [] as $kind => $locales) {
+            foreach ($locales as $locale => $positions) {
+                foreach (range(1, max(1, ...array_keys($positions))) as $position) {
+                    $ids = $positions[$position] ?? [];
+                    if (count($ids) !== 1) {
+                        yield [$today, implode(' ', $ids), $kind, $locale, '', 'position '.$position, $ids ? 'review duplicate position' : 'review missing position', ''];
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Add review rows from an inventory to the maintenance register and reopen unresolved automatic checks.
+     *
+     * @param  iterable<int, array<int, string|int>>  $rows
+     */
+    public static function import(iterable $rows): int
+    {
+        $count = 0;
+        foreach ($rows as $row) {
+            [, $post, $kind, $locale, $path, $check, $result] = $row;
+            if (! str_starts_with((string) $result, 'review') && $result !== 'missing publication') {
+                continue;
+            }
+            $subject = $post === '' && $kind !== '' ? "$kind/$locale" : $post;
+            $source = "inventory/$subject/$check/$result";
+            $count += DB::table('maintenance_tasks')->insertOrIgnore([
+                'source' => $source,
+                'title' => trim("$check / $result $path".($post === '' && $kind !== '' ? " ($kind, $locale)" : '')),
+                'owner' => 'Publishing lead',
+                'due' => today()->toDateString(),
+            ]);
+            if (! in_array($result, ['review offline', 'review manually'], true)) {
+                $count += DB::table('maintenance_tasks')->where('source', $source)->whereNull('due')->update(['due' => today()->toDateString(), 'version' => DB::raw('version + 1')]);
+            }
+        }
+
+        return $count;
+    }
+
+    /**
+     * Open tasks that are overdue or due within the given number of days.
+     *
+     * @return Collection<int, object>
+     */
+    public static function upcoming(int $days = 7)
+    {
+        return DB::table('maintenance_tasks')->whereNotNull('due')->where('due', '<=', today()->addDays($days)->toDateString())
+            ->orderBy('due')->orderBy('id')->get(['id', 'title', 'owner', 'due']);
     }
 }

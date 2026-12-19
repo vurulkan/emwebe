@@ -48,6 +48,7 @@ Route::middleware(['auth', 'auth.session', Member::class])->group(function () {
         Route::post('/portal/posts/{id}/withdraw', [Post::class, 'withdraw']);
         Route::get('/portal/maintenance', [MaintenanceController::class, 'index']);
         Route::post('/portal/maintenance/scan', [MaintenanceController::class, 'scan'])->middleware('throttle:6,1');
+        Route::post('/portal/maintenance/platforms', [MaintenanceController::class, 'platform']);
         Route::post('/portal/maintenance/{id}', [MaintenanceController::class, 'update'])->whereNumber('id');
         Route::get('/portal/reports/{type}', [Post::class, 'report'])->whereIn('type', ['usage', 'inventory']);
         Route::get('/people', [Access::class, 'people']);

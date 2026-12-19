@@ -5,9 +5,32 @@
 <h1>Maintenance register</h1>
 <form class="panel stack" method="post" action="/portal/maintenance/scan">@csrf
 <p>Confirm the suggested roles and dates with your team. Record each completed check and set the next date for recurring work. Keep personal details and passwords out of notes.</p>
-<p>Import local file, permission and translation issues. Check external links manually. Repeated scans reopen unresolved automatic checks.</p>
+<p>Import local file, permission, sequence and translation issues. The monthly scheduled scan also checks Padlet, YouTube and link blocks online. Repeated scans reopen unresolved automatic checks.</p>
 <div class="row"><button class="btn">Scan inventory</button><a class="soft" href="/portal/reports/inventory">Download inventory CSV</a></div>
 </form>
+<section class="panel stack" id="platforms" aria-labelledby="platforms-title">
+<h2 id="platforms-title">Other platforms</h2>
+<p>Record each platform’s verified cumulative views or downloads through the end of a month, and how many of them also appear in the website or another platform. The usage report lists each platform separately and uses its latest total.</p>
+<form class="stack" method="post" action="/portal/maintenance/platforms">@csrf
+<div class="row">
+<label>Platform<input name="platform" maxlength="100" required list="platform-names" value="{{old('platform')}}"></label>
+<label>Month<input type="month" name="month" required max="{{today()->format('Y-m')}}" value="{{old('month',today()->format('Y-m'))}}"></label>
+<label>Cumulative events<input type="number" name="events" min="0" required value="{{old('events')}}"></label>
+<label>Overlapping events<input type="number" name="duplicates" min="0" required value="{{old('duplicates',0)}}"></label>
+</div>
+<label>Source and date of the figure<input name="source" maxlength="500" required value="{{old('source')}}"></label>
+<p>For example the platform’s statistics page and the date you read it. Keep personal details out.</p>
+<datalist id="platform-names">@foreach($platforms->pluck('platform')->unique() as $name)<option value="{{$name}}">@endforeach</datalist>
+<div class="row"><button class="btn">Save platform total</button></div>
+</form>
+@if($platforms->isNotEmpty())
+<div style="overflow-x:auto"><table>
+<caption class="sr">Recent platform totals</caption>
+<thead><tr><th scope="col">Month</th><th scope="col">Platform</th><th scope="col">Events</th><th scope="col">Overlaps</th><th scope="col">Source</th></tr></thead>
+<tbody>@foreach($platforms as $row)<tr><td>{{$row->month}}</td><td>{{$row->platform}}</td><td>{{$row->events}}</td><td>{{$row->duplicates}}</td><td style="overflow-wrap:anywhere">{{$row->source}}</td></tr>@endforeach</tbody>
+</table></div>
+@endif
+</section>
 @foreach($tasks as $task)
 @php($previous=$checks->get($task->id,collect()))
 @php($retry=(int)old('task')===$task->id)

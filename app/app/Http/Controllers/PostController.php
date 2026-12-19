@@ -107,7 +107,8 @@ class PostController extends Controller
                 'duplicates' => 'sometimes|required|integer|min:0|max:'.max(0, $request->integer('external')),
             ]);
             $period = $data['month'];
-            $rows = Maintenance::report($period, (int) ($data['external'] ?? 0), (int) ($data['duplicates'] ?? 0));
+            $external = isset($data['external']) ? (int) $data['external'] : null;
+            $rows = Maintenance::report($period, $external, $external === null ? null : (int) ($data['duplicates'] ?? 0));
         } else {
             $period = today()->toDateString();
             $rows = Maintenance::inventory(false);
