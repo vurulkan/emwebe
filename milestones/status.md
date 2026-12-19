@@ -2,7 +2,7 @@
 
 **Son güncelleme** — 20 Aralık 2026
 
-**Kaldığımız yer** — M0–M3 kapsamında 22/25 görev tamamlandı. [Laravel uygulamasında](../README.md) okul medya kütüphanesi ve sürümlü yayın onayı çalışıyor. M0.4–M0.6 üretim hostingi, maliyet ve kurum bilgilerini bekliyor. Sıradaki iş [M4.1 · Genel site](M4-genel-site.md).
+**Kaldığımız yer** — M4 dev kabulü tamamlandı. Sırada M5.1 kurum pilotu ve M5.2 elle erişilebilirlik testi var. M0.4–M0.6 hosting, maliyet ve kurum teyitlerini bekliyor. M5 ve M6 için yalnız dev provası yetkili. Canlı yayın yapılmadı.
 
 [Oturum rehberi](../AGENTS.md) · [Prototipi aç](../index.html) · [Ürün kararları](../PRODUCT.md) · [Tasarım](../DESIGN.md) · [Teknik plan](../tasks/plan.md)
 
@@ -15,10 +15,10 @@
 | [M0 · Hazırlık ve geliştirme ortamı](M0-hazirlik.md) | Dış bilgi bekliyor | 3 / 6 | M0.4–M0.6 · Hedef ortam, teklifler, teyitler |
 | [M1 · Kişisel hesaplar ve yetkiler](M1-hesaplar.md) | Tamamlandı | 6 / 6 | Okul erişimi doğrulandı |
 | [M2 · İçerik editörü ve yayın onayı](M2-editor-onay.md) | Tamamlandı | 7 / 7 | Medya blokları bağlandı |
-| [M3 · Medya kütüphanesi ve metin içi ekler](M3-medya.md) | Tamamlandı | 6 / 6 | M4 ile arşiv ve kart görünümünü dene |
-| [M4 · Ana sayfa, arşivler ve detay sayfaları](M4-genel-site.md) | Başlamadı | 0 / 7 | M4.1 · Genel site |
-| [M5 · Pilot, erişilebilirlik ve yayına geçiş](M5-pilot-yayin.md) | Başlamadı | 0 / 6 | M5.1 · Altı okulda pilot |
-| [M6 · Bakım, raporlama ve devir](M6-bakim-arsiv.md) | Başlamadı | 0 / 5 | M6.1 · İlk aylık rapor |
+| [M3 · Medya kütüphanesi ve metin içi ekler](M3-medya.md) | Tamamlandı | 6 / 6 | Arşiv ve kart görünümü doğrulandı |
+| [M4 · Ana sayfa, arşivler ve detay sayfaları](M4-genel-site.md) | Tamamlandı | 7 / 7 | Dev kabulü geçti |
+| [M5 · Pilot, erişilebilirlik ve yayına geçiş](M5-pilot-yayin.md) | Sürüyor | 2 / 6 | M5.1 ve M5.2 · Kurum pilotu ve elle erişilebilirlik |
+| [M6 · Bakım, raporlama ve devir](M6-bakim-arsiv.md) | Sürüyor | 0 / 5 | M6.1 · Canlı yayın sonrası ilk dönem |
 
 Sayılar dosyalardaki işaretli görevleri gösterir. Görevlerin eforları farklıdır. Üretim geliştirmesi ve canlı yayın için ilerleme yüzdesi çıkarılmadı.
 
@@ -26,10 +26,10 @@ Sayılar dosyalardaki işaretli görevleri gösterir. Görevlerin eforları fark
 
 | Alan | Yerel prototipte | Üretimde kalan |
 |---|---|---|
-| Ana sayfa ve arşiv | Impeccable tasarımı, logolar, ülke dengeli altı kart, Shuffle, konu ve ülke filtreleri | Laravel onaylı yayınları kullanıyor. M4 kapsamında kalıcı arşiv adresleri, filtreler ve seçim kontrolleri |
-| İçerik sayfaları | Etkinlik, haber, kılavuz, kurs ve Padlet için tam sayfa detay, haberden etkinliğe geçiş, geri dönüş ve yazdırma | Kalıcı sürümler hazır. M4 kapsamında genel sayfalar ve filtreler tamamlanacak |
-| [Galeri örneği](../index.html#guidebook/10) | Photo gallery, Video gallery ve Files bölümleri, fotoğraf büyütme, oklarla gezinme ve dokunarak kaydırma | Gerçek yükleme ve erişim iptali denendi. M4 kapsamında arşiv bağlantıları |
-| [Haber sonu](../.impeccable/review/browse-news.png) ve [etkinlik seçimi](../.impeccable/review/mobilepicker.png) | Browse News bağlantısı, ayırıcı, ilgili kartlar ve editörde aramalı çoklu seçim | Sunucuda arama ve sayfalama hazır. M4.5 kapsamında gezinme kontrolü |
+| Ana sayfa ve arşiv | Impeccable tasarımı, logolar, ülke dengeli altı kart, Shuffle, konu ve ülke filtreleri | Laravel arşivleri ve seçim doğrulandı |
+| İçerik sayfaları | Etkinlik, haber, kılavuz, kurs ve Padlet için tam sayfa detay, haberden etkinliğe geçiş, geri dönüş ve yazdırma | Beş kalıcı adres Chrome ve Edge üzerinde doğrulandı |
+| [Galeri örneği](../index.html#guidebook/10) | Photo gallery, Video gallery ve Files bölümleri, fotoğraf büyütme, oklarla gezinme ve dokunarak kaydırma | Galeri ve izin denemeleri geçti |
+| [Haber sonu](../.impeccable/review/browse-news.png) ve [etkinlik seçimi](../.impeccable/review/mobilepicker.png) | Browse News bağlantısı, ayırıcı, ilgili kartlar ve editörde aramalı çoklu seçim | İlişkiler ve geri dönüş doğrulandı |
 | Hareket ve yükleme | Ana sayfada çizgi ve kalp, kaydırmayla bir kez beliren bölümler, menü, portal ve fotoğraf geçişleri | M4 ve M5 kapsamında gerçek görsellerle, farklı tarayıcılar ve yavaş cihazlarla deneme |
 | [Partner Portal](../index.html#portal) | Tam sayfa giriş, örnek öğretmen hesapları, filtreli yazı listesi, yönetici kuyruğu, iade ve onay | M1 ve M2 uygulandı. Pilot için gerçek posta ve okul hesapları gerekli |
 | Editör ve medya | Metin, görsel, video, YouTube ve belge blokları, sıralama, taslak, tam sayfa önizleme ve okul kütüphanesi | M3 tamamlandı. Pilot için gerçek cihaz kontrolü |
@@ -79,4 +79,4 @@ Hedef [paylaşımlı hosting ve elle kurulum](../hosting/README.md). PHP 8.3 vey
 | 20.12.2026 | M3 | 11 test ve 296 doğrulama geçti. Chrome’da kesintili yükleme, tek video, karma medya, yayın ve izin iptali denendi. MySQL 8 üzerinde yeni kurulum ve M2 güncellemesi doğrulandı. |
 | 20.12.2026 | Portal ve kurulum | Kullanılan medya ve yayınlar silinmeye karşı korundu. Yönetici kodu testte kapalı. 14 test ve 334 doğrulama geçti. Altı okulda örnek içerikler, 10 ekran boyutunda giriş ve boş MySQL üzerinde PHP kurulumu denendi. |
 | 20.12.2026 | Oturum devri | AGENTS.md içinde kararlar, mevcut rotalar, yayın ve medya kuralları, test akışı, kurulum ve M4 kabul adımları bir araya getirildi. M4.1 sırada. |
-
+| 20.12.2026 | M4, M5, M6 | 10abc91. Genel site, çeviri grupları, karar bildirimi, sayaçlar, yönetici CSV'leri, geri dönüş betiği ve devir rehberi. PHP 8.3 üzerinde 20 test, 509 doğrulama. Chrome ve Edge sonuçları M4'te. İzole MySQL dönüşü 2,744 sn. M5.1–2 kurum ve erişilebilirlik pilotu açık. M6 bakım önerileri 21.12.2026 yedek, 04.01.2027 rapor, izin ve rol kontrolü, 20.01.2027 geri dönüş. Gerçek görevliler teyitsiz. |

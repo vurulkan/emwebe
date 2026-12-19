@@ -1,6 +1,6 @@
 # EmWeBe • Oturum ve proje rehberi
 
-Bu dosya önceki sohbet olmadan devam etmek içindir. Kullanıcıyla Türkçe konuş. Site ve Partner Portal şimdilik İngilizce. Kullanıcı “M4'e başla” dediğinde aşağıdaki devir bilgisiyle doğrudan geliştirmeye geç. Kapsamı uygula, dene, sonuçları kaydet. Daha yeni kullanıcı kararlarını ve doğrulanmış proje durumunu esas al.
+Bu dosya önceki sohbet olmadan devam etmek içindir. Kullanıcıyla Türkçe konuş. Site ve Partner Portal şimdilik İngilizce. Sıradaki işi milestones/status.md üzerinden kontrol et. Kapsamı uygula, dene, sonuçları kaydet. Daha yeni kullanıcı kararlarını ve doğrulanmış proje durumunu esas al.
 
 ## İlk beş dakika
 
@@ -18,9 +18,9 @@ Bu dosya önceki sohbet olmadan devam etmek içindir. Kullanıcıyla Türkçe ko
 | [M1](milestones/M1-hesaplar.md) | 6/6 | Kişisel hesaplar, davet, parola sıfırlama, isteğe bağlı yönetici kodu, okul üyelikleri, erişim iptali. |
 | [M2](milestones/M2-editor-onay.md) | 7/7 | Beş içerik türü, blok editörü, taslak, önizleme, inceleme, onay, iade, geçmiş ve yayın sürümleri. |
 | [M3](milestones/M3-medya.md) | 6/6 | Özel okul kütüphanesi, medya blokları, tarama, izin denetimi, galeriler ve dosya erişimi. Sonrasında kullanım listesi ve silme koruması da eklendi. |
-| [M4](milestones/M4-genel-site.md) | 0/7 | **Sıradaki görev M4.1.** Genel sitenin bazı parçaları çalışıyor. M4 kabul turu henüz yapılmadı. |
-| [M5](milestones/M5-pilot-yayin.md) | 0/6 | Altı okulda pilot, erişilebilirlik, bildirimler, izin iptali, yedekten dönüş, kurumsal metinler, eğitim ve yayın. |
-| [M6](milestones/M6-bakim-arsiv.md) | 0/5 | Aylık rapor, bakım, bağlantılar, arşiv ve devir. Başvuruda diğer platformlarla birlikte 500 görüntüleme veya indirme hedefi var. |
+| [M4](milestones/M4-genel-site.md) | 7/7 | Dev kabulü geçti. Ayrıntılar M4 dosyasında. |
+| [M5](milestones/M5-pilot-yayin.md) | 2/6 | M5.3 ve M5.4 geçti. Sırada M5.1 kurum pilotu ve M5.2 elle erişilebilirlik kontrolü var. |
+| [M6](milestones/M6-bakim-arsiv.md) | 0/5 | Dev CSV ve bakım planı hazır. Canlı dönem ve kurumsal devir açık. |
 
 ## Ürün ve tasarım kararları
 
@@ -46,23 +46,15 @@ Bu dosya önceki sohbet olmadan devam etmek içindir. Kullanıcıyla Türkçe ko
 
 - Üyelik davetle açılır. Kişisel hesap birden çok okula bağlanabilir. Ülke okuldan gelir. My posts yalnız yazarın yetkili okullardaki kayıtlarını gösterir. Aynı okul üyeliği başkasının özel taslağını açmaz. Yönetici inceleme kuyruğunu, All posts ve People ekranlarını kullanır. Son etkin yönetici korunur. Yönetici kodu `ADMIN_SIGN_IN_CODE` ile isteğe bağlıdır. Dev ortamında kapalı, üretim şablonunda açıktır. Açıldığında e-postayla gönderilen kod beş dakika geçerlidir.
 - Beş tür aynı editörü kullanır. Activity için konu, süre, malzemeler ve uyarlama, News için yayımlanmış etkinliklerden aramalı, sayfalı ve sıralı çoklu seçim, guidebook ve course için sıra, padlet için pano 1 veya 2 ile HTTPS bağlantısı. Paragraf, başlık, liste, bağlantı, medya ve galeri blokları sıralanır. Otomatik taslak, kaldırmayı geri alma ve tam sayfa önizleme korunur.
-- Gerçek tablolar `users`, `memberships`, `schools`, `countries`, `posts`, `revisions`, `media`, `revision_media`. İçerik ve ilgili etkinlik kimlikleri `revisions.content` JSON alanındadır. `posts.latest` son çalışma sürümünü, `posts.live` ziyaretçiye açık sürümü gösterir. Planlanan çeviri ve ölçüm tablolarını mevcut sayma.
+- Gerçek tablolar `users`, `memberships`, `schools`, `countries`, `posts`, `revisions`, `media`, `revision_media`. İçerik ve ilgili etkinlik kimlikleri `revisions.content` JSON alanındadır. `posts.latest` son çalışma sürümünü, `posts.live` ziyaretçiye açık sürümü gösterir. Çeviriler posts.locale ve translation_group üzerinden ayrı yayınlanır. EMWEBE_TURKISH varsayılan olarak kapalı. resource_events günlük olay sayılarını tutar. All posts ekranından yönetici CSV indirir.
 - Taslak → inceleme → yönetici düzenlemesi, gerekçeli iade veya yayın. Özel geri bildirim ve geçmiş ziyaretçiye çıkmaz. Yeni düzenleme onaylanana kadar eski yayın görünür. Sürüm uyuşmazlığında ikinci yazmayı reddet. İçeriği silmek için önce Move to draft ile yayını ve incelemeyi kapat, ardından Delete draft kullan. Eski sürümü hâlâ yayında olan taslak da silinemez. Taslak silinince sürüm geçmişi kaldırılır.
 - Kütüphane okul kapsamlıdır. Çoklu yükleme, ilerleme, yalnız başarısız dosyaları tekrar deneme, arama, filtreleme ve yeniden kullanım var. Kapak gövdeye kendiliğinden blok eklemez. Used in listesi kapak, galeri ve metin içi ekler için son çalışma sürümü ile yayındaki sürümü kontrol eder. Kullanım varken silmeyi sunucuda engelle. Güncel kullanım kalmadığında yükleyen kişi veya yönetici dosyayı silebilir. Eski sürüm geçmişi tek başına engel değildir. İzin iptali silmeden ayrıdır ve kalıcıdır.
 - JPG, PNG, WebP yeniden kodlanır ve küçük resim üretilir. MP4 için H.264 ve varsa AAC, YouTube için doğrulanmış adres kullanılır. Oynatıcı kullanıcı isteğiyle açılır, otomatik oynatma yoktur. Video açıklaması, metin dökümü veya sessiz video açıklaması ve altyazı kontrolü istenir. PDF, DOC, DOCX, PPT ve PPTX indirme olarak sunulur.
 - Medya için açıklama, kişisel veri içermeyen izin referansı ve son geçerlilik tarihi gereklidir. Onaydan önce ve dosya isteğinde okul, izin ve canlı sürüm kapsamını doğrula. İzin süresi dolmuş veya geri çekilmiş dosyanın bağlı olduğu yayınları, kartları, ilişkileri, küçük resimleri ve doğrudan dosya erişimini birlikte kapat. Genel sayfa ve dosyalarda özel önbellek kurallarını koru. Haricî YouTube kaynağı ve önceden indirilmiş kopyalar site denetiminin dışındadır.
 
-## M4 için çalışma sırası
+## M4 sonrası
 
-Ayrıntılı kabul senaryoları [M4-genel-site.md](milestones/M4-genel-site.md) içindedir. Bunlar sonraki oturumun işidir.
-
-1. **M4.1** Mevcut ana sayfa, logo, proje ve ortak bölümlerini gerçek site üzerinde kontrol et. Proje ve okul sayfalarını tamamla. Bugünkü JS okul eşlemesi şehir adına dayanıyor. Okul ve ülke kimliğini veritabanından kullanırken iki Slovak okulunu koru.
-2. **M4.2** Ana sayfadaki tek içerik listesi en fazla altı benzersiz etkinliktir. Önce yayın, izin, dil ve filtreleri uygula. Her turda dolu ülkeleri karıştır, ülke başına bir kayıt seç. Son kartları tekrar karıştır. Rastgele ve dengeli seçimi küçük bir notla açıkla. Shuffle filtreleri korusun. 0, 1, 5, 6 ve 6'dan fazla etkinlikle dene. Tek ülke filtresinde yeterli içerik varsa altı kart göster.
-3. **M4.3** Activities ve Explore activities aynı kart arşivine gider. All, Arts, Sports, Relaxation, Outdoor sırası ve ülke seçimi korunur. Arama, yaş grubu, süre, sıfırlama ve boş sonuçları tamamla. Yaş grubu mevcut editörde yok. Eski kayıtlara uydurma yaş ekleme. Resources menüsü üzerine gelme, tıklama, klavye ve dokunmayla açılır. Teacher guidebook, 36-hour teacher course ve Two Padlet collections ayrı kart arşivlerine gider. News ayrı kalır.
-4. **M4.4** Beş türün kalıcı adreslerini, yeni sekmeyi, yenilemeyi, yazdırmayı ve indirmeyi dene. Medyalar metin içinde ilk sırayı korur. Altta Photo gallery, Video gallery, Files sırasıyla oluşturulur. Her ek bölümünde bir kez görünür. Boş bölümleri gizle. Fotoğraf sayacı, ileri ve geri okları, klavye, kaydırma, döngü, tek fotoğraf ve kapanınca odağın geri gelmesini dene.
-5. **M4.5** Haberde medya sonrasında Browse News, ilişki varsa ince ayırıcı, sarı vurgu, Related activities ve kartlar gelir. İlişki yoksa boş başlık ve çizgi kalmaz. Haber → etkinlik → geri → liste yolunda arama, ülke, konu, sıra, odak ve kaydırma konumunu koru.
-6. **M4.6** İngilizce tek dilde seçici gizli kalsın. Türkçeyi test ortamında aç. Aynı gönderinin EN ve TR sekmeleri ile ayrı onaylarını dene. Eksik çeviri ilk dili engellemez, aynı etkinlik kuraya iki kez girmez. İleride lv, sk, pl ve el seçenekleri değerlendirilecek. Canlı dil listesi kesinleşmedi.
-7. **M4.7** Kaynak ve dil bazında görüntüleme ve indirme sayılarını doğrula. Arama, kart, ilişki, doğrudan bağlantı ve önbellekte onaysız içeriğe erişilememeli.
+[Dev kabul sonuçlarını](milestones/M4-genel-site.md), [pilot ve geri dönüşü](milestones/M5-pilot-yayin.md), [bakım takvimini](milestones/M6-bakim-arsiv.md) izle. Okullar veritabanı kimliğiyle eşlenir. Yaş grubu isteğe bağlıdır. Dev kopyasının CSV sayıları canlı hedefe katılmaz. Özel medya dizinine erişimi olmayan CLI hesabıyla envanter eksik görünebilir. Yönetici portalından indir. Kurum onayı ve ayrıca yayın yetkisi olmadan canlıya geçme.
 
 ## Geliştirme ortamı ve testler
 
@@ -84,7 +76,7 @@ ssh emwebe-dev 'cd /srv/emwebe/app && php artisan view:clear && php artisan test
 
 ## Son doğrulama ve üretim sınırları
 
-- Son uygulama kontrolü 14 test, 334 doğrulama. [PortalTest](app/tests/Feature/PortalTest.php) ve [MediaTest](app/tests/Feature/MediaTest.php) yetki, sürüm, silme, medya ve izin regresyonlarını kapsıyor. Chrome'da altı öğretmen hesabı, kodsuz yönetici girişi, kullanım bağlantıları, karma yayın, tek MP4, kesinti sonrası yeniden yükleme ve galeri denendi. Giriş ekranı 320×568 ile 1920×1080 arasında ve 740×360 yatay dahil 10 görünümde ölçüldü. Bunlar fiziksel cihaz pilotunun yerini tutmaz.
+- Son uygulama kontrolü 20 test, 509 doğrulama. [PortalTest](app/tests/Feature/PortalTest.php) ve [MediaTest](app/tests/Feature/MediaTest.php) yetki, sürüm, silme, medya ve izin regresyonlarını kapsıyor. Chrome'da altı öğretmen hesabı, kodsuz yönetici girişi, kullanım bağlantıları, karma yayın, tek MP4, kesinti sonrası yeniden yükleme ve galeri denendi. Giriş ekranı 320×568 ile 1920×1080 arasında ve 740×360 yatay dahil 10 görünümde ölçüldü. Bunlar fiziksel cihaz pilotunun yerini tutmaz.
 - Hosting için [elle kurulum rehberini](hosting/README.md) izle. `php hosting/build.php /tam/yol/composer.phar` bağımlılıkları ve özel anahtarları içeren `dist/EmWeBe-hosting.zip` üretir. Yeni varlık ve uygulama dizinlerinin paketleyiciye dahil olduğunu kontrol et. Web kökünde yalnız public_html içeriği olmalı. Özel emwebe klasörü yanında durur. Üretimde Docker, SSH, Node veya daimi kuyruk işçisi gerektirme.
 - Yeni kurulumda boş MySQL veritabanını ve kullanıcıyı hosting panelinde oluştur. Özel .env ayarlarını tamamla. HTTPS üzerinden `/install` ve SETUP_TOKEN ile PHP tabloları, ülkeleri, okulları ve ilk yöneticiyi oluşturur. Kurulum kapanınca anahtarı boşalt. Yeni kurulum SQL içe aktarımı gerektirmez. Güncellemede mevcut .env, APP_KEY, storage ve veritabanını koru. M2'den M3'e özel SQL yalnız eski şema içindir. Aynı migration'ı iki kez uygulama.
 - Ayrı boş MySQL üzerinde paket denemesinde kurulum ekranı 200, yanlış anahtar 403, başarı 302, yeniden açma 404 döndü. Beş migration, altı okul, bir yönetici ve sıfır gönderi doğrulandı. Gerçek hosting ve SMTP henüz denenmedi. Dev'e dağıtım üretime yayın yetkisi vermez.

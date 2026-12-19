@@ -65,3 +65,5 @@ PHP işleminin emwebe/storage ve emwebe/bootstrap/cache dizinlerine yazabildiği
 ## Güncelleme
 
 Önce yedek al. Uygulama kodu ve statik dosyaları yenilerken mevcut .env, storage ve veritabanını koru. Mevcut sitede /install ekranını kullanma. M2 kurulumu için phpMyAdmin üzerinden yalnızca upgrade-m3.sql dosyasını bir kez uygula. Yeni kurulumda PHP güncel şemayı oluşturur. Laravel migrate çalıştırdıysan ek SQL çalıştırma.
+
+M3 şemasından güncellerken siteyi bakıma alıp yeni kodla uygulama dizininde `php artisan migrate --force` çalıştır. SSH yoksa hosting panelinin tek seferlik PHP görevini kullan. Önce eski migration kayıtlarının mevcut şemayla eşleştiğini doğrula. Çeviri grubu ve kaynak sayaçları için iki yeni migration gerekir. `php artisan view:clear` çalıştır. İngilizce tek dil için EMWEBE_TURKISH kapalı kalır. İkinci dili açtıktan sonra eski uygulamaya dönerken dil görünürlüğünü tekrar denetle. Yönetici panelinde All posts altında CSV indirmelerini kontrol et. Gerçek SMTP alıcılarını ve okul yetkilerini doğrulamadan pilot bildirimlerini canlı postaya bağlama.
