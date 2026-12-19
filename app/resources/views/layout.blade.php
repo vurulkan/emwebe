@@ -5,6 +5,10 @@
 <link rel="stylesheet" href="/assets/{{$css}}.css">
 @endforeach
 <link rel="stylesheet" href="/portal.css">
+@if(request()->is('portal/posts/*/preview'))
+<link rel="stylesheet" href="/assets/gallery.css">
+<script src="/assets/common.js" defer></script><script src="/assets/gallery.js" defer></script>
+@endif
 <script src="/portal.js" defer></script></head>
 <body class="paper in-portal">
 <main id="main" tabindex="-1">
@@ -21,6 +25,7 @@
 @endif
 <a href="/portal{{$user->admin?'?all=1':''}}" @if(!$queuePage && request()->is('portal'))aria-current="page"@endif>{{$user->admin?'All posts':'My posts'}}</a>
 <a href="/portal/new" @if(request()->is('portal/new'))aria-current="page"@endif>New post</a>
+<a href="/portal/library" @if(request()->is('portal/library'))aria-current="page"@endif>Media library</a>
 @if($user->admin)<a href="/people" @if(request()->is('people'))aria-current="page"@endif>People</a>@endif
 <a class="siteLink" href="/">View website ↗</a>
 </div>

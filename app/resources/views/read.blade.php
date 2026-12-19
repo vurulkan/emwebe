@@ -1,7 +1,7 @@
 @extends($private?'layout':'public',['title'=>$rev->title])
 @section('body')
 @if($private)
-<div class="reader stack"><a href="/portal">← Workspace</a><p>{{ucfirst($rev->state)}} · English</p><h1>{{$rev->title}}</h1>
+<div class="reader stack reading"><a href="/portal">← Workspace</a><p>{{ucfirst($rev->state)}} · English</p><h1>{{$rev->title}}</h1>
 @else
 <div class="wrap detail">
 <div class="trail"><a class="more" href="/#{{$p->kind}}">← Back to {{$p->kind==='activities'?'Activities':\App\Http\Controllers\PostController::TYPES[$p->kind]}}</a><button id="print" class="textbtn">Print</button></div>
@@ -10,7 +10,7 @@
 @if(isset($data['topic']))<div class="quick">{{$data['topic']}} · {{$data['duration']}} min</div>@endif
 @if(!empty($data['materials']))<h2>Materials</h2><p>{{$data['materials']}}</p>@endif
 </aside><div class="reading">
-<figure class="text-cover"><div class="photo pic{{$p->illustration}}" aria-hidden="true"></div><figcaption>AI-generated illustration</figcaption></figure>
+@if($media->isEmpty())<figure class="text-cover"><div class="photo pic{{$p->illustration}}" aria-hidden="true"></div><figcaption>AI-generated illustration</figcaption></figure>@endif
 @endif
 @if(!$private && auth()->user()?->admin && auth()->user()->active)
 <form method="post" action="/portal/posts/{{$p->id}}/withdraw">@csrf<input type="hidden" name="version" value="{{$p->live}}"><button class="soft" onclick="return confirm('Remove this published version?')">Unpublish</button></form>
@@ -18,8 +18,13 @@
 @if($private && isset($data['topic']))<p class="notice">{{$data['topic']}} · {{$data['duration']}} min</p>@endif
 @if($private && !empty($data['materials']))<h2>Materials</h2><p>{{$data['materials']}}</p>@endif
 @if(isset($data['position']))<p>Part {{$data['position']}}</p>@endif
+@if(!empty($data['cover'])) @include('attachment',['m'=>$media[$data['cover']]]) @endif
 @foreach($data['blocks'] as $block)
 @switch($block['type'])
+@case('media') @include('attachment',['m'=>$media[$block['text']]]) @break
+@case('gallery')
+<div class="inline-photos">@foreach(explode(',',$block['text']) as $photo) @include('attachment',['m'=>$media[$photo]]) @endforeach</div>
+@break
 @case('heading')<h2>{{$block['text']}}</h2>@break
 @case('link')<a href="{{$block['text']}}" rel="noopener noreferrer">{{$block['text']}} ↗</a>@break
 @case('list')<ol>@foreach(explode("\n",$block['text']) as $line)<li>{{$line}}</li>@endforeach</ol>@break
@@ -28,6 +33,12 @@
 @endforeach
 @if(!empty($data['adapt']))<h2>Ways to adapt</h2><p>{{$data['adapt']}}</p>@endif
 @if(isset($data['url']))<a href="{{$data['url']}}">Open Padlet · Board {{$data['board']}} ↗</a>@endif
+@foreach([['Photo gallery','gallery',['image']],['Video gallery','video-gallery',['video','youtube']],['Files','file-list',['file']]] as [$heading,$class,$kinds])
+@php($group=$media->whereIn('kind',$kinds)->filter(fn($item)=>\App\MediaAccess::available($item)))
+@if($group->count())
+<section><h2>{{$heading}}</h2><div class="{{$class}}">@foreach($group as $m) @include('attachment') @endforeach</div></section>
+@endif
+@endforeach
 @if(!$private && $p->kind==='news')<a class="external end-link" href="/#news">Browse News →</a>@endif
 @if($related->count())<section class="related-activities stack"><h2>Related activities</h2><div class="cards">@foreach($related as $item) @include('tile') @endforeach</div></section>@endif
 @if($private)
@@ -43,6 +54,7 @@
 @elseif($rev->state==='draft')
 <form method="post" action="/portal/posts/{{$p->id}}/submit">@csrf<input type="hidden" name="version" value="{{$rev->id}}"><button class="btn">Send for review</button></form>
 @endif
+@if($media->count())<details><summary>Publication permissions</summary>@foreach($media as $m)<p>{{$m->name}} · {{$m->permission}} · {{$m->revoked_at?'Revoked':'Until '.$m->expires}}</p>@endforeach</details>@endif
 <h2>Revision history</h2>
 @foreach($history as $event)<details><summary>{{$event->created_at}} · {{$event->name}} · {{$event->state}}</summary>
 <strong>{{$event->title}}</strong><p>{{$event->feedback}}</p>@foreach(json_decode($event->content)->blocks as $b)<p>{{$b->text}}</p>@endforeach</details>@endforeach

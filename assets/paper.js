@@ -95,7 +95,9 @@ document.addEventListener('keydown', (e) => {
 function card(p) {
   const country = countryOf(p),
     image = p.files?.find((m) => m.type === 'image');
-  const cover = p.illustration
+  const cover = p.coverId
+    ? `<img class="photo" loading="lazy" src="/published-media/${Number(p.coverId)}/thumb" alt="">`
+    : p.illustration
     ? `<div class="photo pic${p.illustration}" aria-hidden="true"></div>`
     : image?.pic
       ? photo(image.pic)
@@ -378,7 +380,7 @@ function route() {
   if (site && !site.samples && published.size)
     main.insertAdjacentHTML(
       'beforeend',
-      '<p class="sample-note">Cover images are AI-generated illustrations.</p>',
+      '<p class="sample-note">Decorative illustrations are AI-generated.</p>',
     );
   if (!site || site.samples)
     main.insertAdjacentHTML(

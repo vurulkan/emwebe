@@ -1,10 +1,13 @@
 <?php
 
 use App\Http\Controllers\AccessController as Access;
+use App\Http\Controllers\MediaController as Media;
 use App\Http\Controllers\Member;
 use App\Http\Controllers\PostController as Post;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/storage/{path}', fn () => abort(403))->where('path', '.*');
+Route::get('/published-media/{id}/{variant?}', [Media::class, 'file'])->whereNumber('id')->where('variant', 'thumb')->name('published-media');
 Route::get('/', [Post::class, 'home']);
 Route::middleware('guest')->group(function () {
     Route::view('/login', 'access', ['mode' => 'login'])->name('login');
@@ -18,7 +21,10 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [Access::class, 'logout'])->middleware('auth');
 Route::middleware(['auth', 'auth.session', Member::class])->group(function () {
     Route::get('/portal', [Post::class, 'dashboard'])->name('dashboard');
-    Route::get('/media/{id}', [Access::class, 'media']);
+    Route::get('/media/{id}/{variant?}', [Media::class, 'file'])->whereNumber('id')->where('variant', 'thumb');
+    Route::get('/portal/library', [Media::class, 'index']);
+    Route::post('/portal/library', [Media::class, 'upload'])->middleware('throttle:30,1');
+    Route::post('/portal/library/{id}/revoke', [Media::class, 'revoke'])->whereNumber('id');
     Route::get('/portal/new', [Post::class, 'create']);
     Route::post('/portal/posts', [Post::class, 'store']);
     Route::get('/portal/activities', [Post::class, 'activities']);

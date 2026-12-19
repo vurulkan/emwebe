@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\MediaAccess;
+use App\MediaUpload;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+class MediaController extends Controller
+{
+    private function schools()
+    {
+        return DB::table('schools')->when(! auth()->user()->admin, fn ($q) => $q->whereIn('id', DB::table('memberships')->select('school_id')->where('user_id', auth()->id())));
+    }
+
+    public function index(Request $r)
+    {
+        $schools = $this->schools()->get();
+        if (! $r->expectsJson()) {
+            return view('library', compact('schools'));
+        }
+        $r->validate(['school_id' => 'required|integer', 'q' => 'nullable|string|max:150', 'kind' => 'nullable|in:image,file,video,youtube', 'page' => 'integer|min:1']);
+        $school = $r->integer('school_id');
+        abort_unless($schools->contains('id', $school), 403);
+        $items = DB::table('media')->where('school_id', $school)->whereNotNull('kind')
+            ->when($r->kind, fn ($q, $type) => $q->where('kind', $type))
+            ->when($r->q, fn ($q, $term) => $q->where(fn ($q) => $q->where('name', 'like', "%$term%")->orWhere('description', 'like', "%$term%")))
+            ->orderByDesc('id')->paginate(12, ['id', 'author_id', 'name', 'description', 'kind', 'youtube', 'bytes', 'permission', 'expires', 'revoked_at']);
+        $items->through(function ($m) {
+            $m->usable = MediaAccess::available($m);
+            $m->canRevoke = ! $m->revoked_at && (auth()->user()->admin || auth()->id() === $m->author_id);
+
+            return $m;
+        });
+
+        return response()->json($items)->header('Cache-Control', 'private, no-store');
+    }
+
+    public function upload(Request $r, MediaUpload $upload)
+    {
+        $data = $r->validate(['school_id' => 'required|integer', 'file' => 'required_without:url|prohibits:url|file|max:'.config('media.max_kb'), 'url' => 'required_without:file|url:https|max:2048', 'description' => 'required|string|max:500', 'transcript' => 'nullable|string|max:10000', 'permission' => 'required|string|max:200', 'expires' => 'required|date_format:Y-m-d|after_or_equal:today']);
+        $school = $r->integer('school_id');
+        abort_unless($this->schools()->where('id', $school)->exists(), 403);
+        $path = 'library/'.Str::uuid();
+        try {
+            $meta = isset($data['file']) ? $upload->store($data['file'], $path) : $upload->youtube($data['url']);
+            if (in_array($meta['kind'], ['video', 'youtube']) && empty($data['transcript'])) {
+                throw ValidationException::withMessages(['transcript' => 'Add a transcript or a description of the silent video.']);
+            }
+            unset($data['file'],$data['url']);
+            $id = DB::transaction(function () use ($school, $meta, $path, $data) {
+                DB::table('schools')->lockForUpdate()->find($school);
+                if (DB::table('media')->where('school_id', $school)->sum('bytes') + $meta['bytes'] > config('media.quota_mb') * 1048576) {
+                    throw ValidationException::withMessages(['file' => 'School storage limit reached.']);
+                }
+
+                return DB::table('media')->insertGetId($data + $meta + ['path' => $path, 'author_id' => auth()->id(), 'created_at' => now()]);
+            });
+
+            return response()->json(compact('id'), 201);
+        } catch (\Throwable $e) {
+            Storage::disk('local')->delete([$path, $path.'.thumb']);
+            throw $e;
+        }
+    }
+
+    public function revoke(int $id)
+    {
+        $m = DB::table('media')->find($id);
+        abort_unless($m, 404);
+        abort_unless(auth()->user()->admin || ($m->author_id === auth()->id() && $this->schools()->where('id', $m->school_id)->exists()), 403);
+        DB::table('media')->where('id', $id)->whereNull('revoked_at')->update(['revoked_at' => now(), 'revoked_by' => auth()->id()]);
+
+        return response()->noContent();
+    }
+
+    public function file(Request $r, int $id, ?string $variant = null)
+    {
+        $m = DB::table('media')->find($id);
+        abort_unless($m, 404);
+        if ($r->routeIs('published-media')) {
+            abort_unless(MediaAccess::available($m) && MediaAccess::visible(DB::table('posts as p')->join('revision_media as link', 'p.live', '=', 'link.revision_id')->where('link.media_id', $id))->exists(), 404);
+        } else {
+            abort_unless($this->schools()->where('id', $m->school_id)->exists(), 403);
+            abort_if($m->kind && ! MediaAccess::available($m), 404);
+        }
+        $path = $variant ? $m->thumb : $m->path;
+        $disk = Storage::disk('local');
+        abort_unless($path && $disk->exists($path), 404);
+        $headers = ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff'];
+        if (! in_array($m->kind, ['image', 'video'])) {
+            return $disk->download($path, $m->name, $headers);
+        }
+        $response = response()->file($disk->path($path),['Content-Type' => $variant ? 'image/jpeg' : $m->mime]);
+        $response->headers->add($headers);
+
+        return $response;
+    }
+}

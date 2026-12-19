@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\MediaAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class PostController extends Controller
 {
@@ -34,7 +36,7 @@ class PostController extends Controller
 
     private function published()
     {
-        return DB::table('posts as p')->join('revisions as r', 'r.id', '=', 'p.live')->join('schools as s', 's.id', '=', 'p.school_id')->join('countries as c', 'c.id', '=', 's.country_id')->select('p.*', 'r.title', 'r.content', 's.city', 's.name as school', 'c.name as country');
+        return MediaAccess::visible(DB::table('posts as p'))->join('revisions as r', 'r.id', '=', 'p.live')->join('schools as s', 's.id', '=', 'p.school_id')->join('countries as c', 'c.id', '=', 's.country_id')->select('p.*', 'r.title', 'r.content', 's.city', 's.name as school', 'c.name as country');
     }
 
     public function home()
@@ -47,6 +49,7 @@ class PostController extends Controller
                 'href' => self::url($post), 'city' => $post->city,
                 'category' => $content->topic ?? null, 'duration' => $content->duration ?? null,
                 'position' => $content->position ?? null,
+                'coverId' => $content->cover ?? null,
                 'illustration' => $this->illustration($post),
             ];
         });
@@ -134,7 +137,9 @@ class PostController extends Controller
     {
         $data = $rev ? json_decode($rev->content, true) : [];
 
-        return view('editor', ['p' => $p, 'rev' => $rev, 'data' => $data, 'schools' => $this->schools()->get(), 'selected' => $this->related(old('related', $data['related'] ?? []))->map(fn ($item) => ['id' => $item->id, 'title' => $item->title])]);
+        $library = DB::table('media')->whereIn('school_id', $this->schools()->select('id'))->whereIn('id', MediaAccess::ids(['cover' => old('cover', $data['cover'] ?? null), 'blocks' => old('blocks', $data['blocks'] ?? [])]))->get(['id', 'name', 'description', 'kind'])->keyBy('id');
+
+        return view('editor', ['library' => $library, 'p' => $p, 'rev' => $rev, 'data' => $data, 'schools' => $this->schools()->get(), 'selected' => $this->related(old('related', $data['related'] ?? []))->map(fn ($item) => ['id' => $item->id, 'title' => $item->title])]);
     }
 
     public function preview(int $id)
@@ -150,7 +155,12 @@ class PostController extends Controller
         $related = $this->related($data['related'] ?? []);
         $history = $private ? DB::table('revisions')->join('users', 'users.id', '=', 'revisions.user_id')->where('post_id', $p->id)->when(auth()->user()->admin, fn ($q) => $q->where('state', '!=', 'draft'))->orderByDesc('revisions.id')->get(['revisions.*', 'users.name']) : [];
 
-        return view('read', compact('p', 'rev', 'data', 'private', 'related', 'history'));
+        $ids = MediaAccess::ids($data);
+        $rows = DB::table('media')->where('school_id', $p->school_id)->whereIn('id', $ids)->get()->keyBy('id');
+        $media = collect($ids)->map(fn ($id) => $rows->get($id))->filter()->keyBy('id');
+        $photos = $media->where('kind', 'image')->filter(fn ($m) => MediaAccess::available($m))->keys();
+
+        return view('read', compact('media', 'photos', 'p', 'rev', 'data', 'private', 'related', 'history'));
     }
 
     public function store(Request $r)
@@ -184,8 +194,11 @@ class PostController extends Controller
                 $kind = $fields['kind'];
                 $id = DB::table('posts')->insertGetId($fields + ['user_id' => auth()->id(), 'slug' => (string) Str::ulid(), 'created_at' => now(), 'updated_at' => now()]);
             }
-            $rules = ['title' => 'required|string|max:200', 'blocks' => 'required|array|list|max:150', 'blocks.*' => 'array:type,text', 'blocks.*.type' => 'required|in:paragraph,heading,list,link', 'blocks.*.text' => 'required|string|max:15000', 'intent' => ['required', Rule::in($admin ? ['preview'] : ['draft', 'preview', 'submit'])]];
+            $rules = ['cover' => 'nullable|integer|min:1', 'title' => 'required|string|max:200', 'blocks' => 'required|array|list|max:150', 'blocks.*' => 'array:type,text', 'blocks.*.type' => 'required|in:paragraph,heading,list,link,media,gallery', 'blocks.*.text' => 'required|string|max:15000', 'intent' => ['required', Rule::in($admin ? ['preview'] : ['draft', 'preview', 'submit'])]];
             foreach ($r->array('blocks') as $k => $b) {
+                if (in_array($b['type'] ?? '', ['media', 'gallery'], true)) {
+                    $rules["blocks.$k.text"] = ['required', 'string', $b['type'] === 'media' ? 'regex:/^\A[1-9]\d{0,15}\z/' : 'regex:/^\A[1-9]\d{0,15}(?:,[1-9]\d{0,15}){0,29}\z/'];
+                }
                 if (($b['type'] ?? '') === 'link') {
                     $rules["blocks.$k.text"] = 'required|url:http,https|max:2048';
                 }
@@ -198,7 +211,7 @@ class PostController extends Controller
             };
             $d = $r->validate($rules);
             if (count($d['related'] ?? []) !== $this->related($d['related'] ?? [])->count()) {
-                return back()->withInput()->withErrors(['related' => 'Select published activities only.']);
+                throw ValidationException::withMessages(['related' => 'Select published activities only.']);
             }
             $state = $admin || $d['intent'] === 'submit' ? 'pending' : 'draft';
             $title = $d['title'];
@@ -214,7 +227,12 @@ class PostController extends Controller
 
     private function append($id, $state, $title, $content, $feedback = null)
     {
+        $payload = json_decode($content, true);
+        $ids = in_array($state, ['withdrawn', 'returned']) ? MediaAccess::ids($payload) : MediaAccess::check($payload, DB::table('posts')->where('id', $id)->value('school_id'), $state !== 'draft');
         $latest = DB::table('revisions')->insertGetId(compact('state', 'title', 'content', 'feedback') + ['post_id' => $id, 'user_id' => auth()->id(), 'created_at' => now(), 'updated_at' => now()]);
+        if ($ids) {
+            DB::table('revision_media')->insert(array_map(fn ($media) => ['revision_id' => $latest, 'media_id' => $media], $ids));
+        }
         $update = ['latest' => $latest, 'updated_at' => now()];
         if ($state === 'published') {
             $update['live'] = $latest;

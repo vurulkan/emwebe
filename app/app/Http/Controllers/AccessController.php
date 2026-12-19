@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class AccessController extends Controller
@@ -133,14 +132,5 @@ class AccessController extends Controller
         });
 
         return redirect('/people');
-    }
-
-    public function media(int $id)
-    {
-        $m = DB::table('media')->find($id);
-        abort_unless($m, 404);
-        abort_unless(auth()->user()->admin || DB::table('memberships')->where(['user_id' => auth()->id(), 'school_id' => $m->school_id])->exists(), 403);
-
-        return Storage::disk('local')->download($m->path, null, ['Cache-Control' => 'private, no-store']);
     }
 }

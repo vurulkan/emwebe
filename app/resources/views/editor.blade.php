@@ -12,12 +12,15 @@ $types=\App\Http\Controllers\PostController::TYPES;
 <div class="columns">
 <div class="panel stack">
 <label>Title<input required name="title" maxlength="200" value="{{old('title',$rev?->title)}}"></label>
-<h2>Content</h2>
+<div class="row between"><h2>Content</h2><button class="soft" type="button" id="undo" disabled>Undo removal</button></div>
+<script>window.postMedia=@js($library);</script>
+<input type="hidden" name="cover" value="{{old('cover',$data['cover']??'')}}">
+<div id="coverView" class="row"></div>
 <div id="blocks" class="stack">
 @foreach(old('blocks',$data['blocks']??[['type'=>'paragraph','text'=>'']]) as $block)
 <div class="block stack">
 <div class="row">
-<select aria-label="Block type" name="blocks[{{$loop->index}}][type]">@foreach(['paragraph','heading','list','link'] as $type)<option value="{{$type}}" @selected($type===$block['type'])>{{ucfirst($type)}}</option>@endforeach</select>
+<select aria-label="Block type" name="blocks[{{$loop->index}}][type]">@foreach(['paragraph','heading','list','link'] as $type)<option value="{{$type}}" @selected($type===$block['type'])>{{ucfirst($type)}}</option>@endforeach@foreach(['media','gallery'] as $type)<option hidden value="{{$type}}" @selected($type===$block['type'])>{{ucfirst($type)}}</option>@endforeach</select>
 <button type="button" class="soft" data-move="up" aria-label="Move up">↑</button>
 <button type="button" class="soft" data-move="down" aria-label="Move down">↓</button>
 <button type="button" class="soft" data-move="remove">Remove</button>
@@ -25,7 +28,8 @@ $types=\App\Http\Controllers\PostController::TYPES;
 @endforeach
 </div>
 <p>Use one line per list item or a full web address for a link.</p>
-<button class="soft" type="button" id="addBlock">+ Add block</button>
+<div class="row"><button class="soft" type="button" id="addBlock">+ Add block</button>
+<button class="btn" type="button" id="openLibrary">+ Add media</button></div>
 </div>
 <aside class="panel stack"><h2>Post settings</h2>
 <label>School<select name="school_id" required @disabled($p)>@foreach($schools as $s)<option value="{{$s->id}}" @selected(old('school_id',$p?->school_id)==$s->id)>{{$s->city}} · {{$s->name}}</option>@endforeach</select></label>
@@ -48,4 +52,5 @@ $types=\App\Http\Controllers\PostController::TYPES;
 @unless(auth()->user()->admin)<button class="soft" name="intent" value="draft">Save draft</button>@endunless
 <button class="btn" name="intent" value="preview">{{auth()->user()->admin?'Save for review':'Save & preview'}}</button>
 </div></form>
+@include('picker',['editing'=>true])
 @endsection
