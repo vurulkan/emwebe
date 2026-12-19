@@ -4,6 +4,7 @@ use App\Maintenance;
 use App\Models\User;
 use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Process;
@@ -97,6 +98,31 @@ Artisan::command('emwebe:reminders {--days=7}', function (): int {
     return 0;
 })->purpose('Email active administrators about overdue and upcoming maintenance tasks');
 
-Schedule::command('emwebe:report')->monthlyOn(1, '03:00')->withoutOverlapping(60);
-Schedule::command('emwebe:inventory --online --import')->monthlyOn(1, '04:00')->withoutOverlapping(60);
-Schedule::command('emwebe:reminders')->weeklyOn(1, '07:00')->withoutOverlapping(60);
+Artisan::command('emwebe:due', function (): int {
+    $lock = Cache::lock('emwebe:due', 900);
+    if (! $lock->get()) {
+        $this->info('Another run is in progress.');
+
+        return 0;
+    }
+    try {
+        $failed = 0;
+        foreach (Maintenance::jobs() as $name => [$period, $command, $options]) {
+            if (Cache::get("emwebe:due:$name") === $period) {
+                continue;
+            }
+            if ($this->call($command, $options) === 0) {
+                Cache::forever("emwebe:due:$name", $period);
+            } else {
+                $failed++;
+            }
+        }
+
+        return $failed ? 1 : 0;
+    } finally {
+        $lock->release();
+    }
+})->purpose('Run the previous month report, this month\'s online inventory and this week\'s reminders once each, whenever the trigger runs');
+
+// Optional on hosts with a command-line cron. Portal visits and /cron/{token} run the same work without one.
+Schedule::command('emwebe:due')->everyMinute();

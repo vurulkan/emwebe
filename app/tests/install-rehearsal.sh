@@ -31,6 +31,7 @@ sed -i -e "s#^APP_URL=.*#APP_URL=http://127.0.0.1:$port#" -e 's#^DB_DATABASE=.*#
     -e 's#^MAIL_MAILER=.*#MAIL_MAILER=array#' -e 's#^SESSION_SECURE_COOKIE=.*#SESSION_SECURE_COOKIE=false#' "$env"
 echo "DB_SOCKET=$sock" >> "$env"
 token=$(sed -n 's/^SETUP_TOKEN=//p' "$env")
+cron=$(sed -n 's/^CRON_TOKEN=//p' "$env")
 cat > "$work/router.php" <<'PHP'
 <?php
 $file = __DIR__.'/site/public_html'.parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
@@ -57,6 +58,10 @@ echo "migrations=$(q 'SELECT COUNT(*) FROM migrations') countries=$(q 'SELECT CO
 echo "users=$(q 'SELECT COUNT(*) FROM users') admins=$(q 'SELECT COUNT(*) FROM users WHERE admin=1') memberships=$(q 'SELECT COUNT(*) FROM memberships')"
 echo "posts=$(q 'SELECT COUNT(*) FROM posts') revisions=$(q 'SELECT COUNT(*) FROM revisions') media=$(q 'SELECT COUNT(*) FROM media') maintenance_tasks=$(q 'SELECT COUNT(*) FROM maintenance_tasks')"
 echo "private files=$(find emwebe/storage/app/private -type f | wc -l)"
+echo "GET /cron/wrong-key      $(code $url/cron/0000000000000000000000000000000000000000000000000000000000000000)"
+echo "GET /cron/<key>          $(code $url/cron/$cron)"
+sleep 2
+echo "cron reports=$(ls emwebe/storage/app/private/reports 2>/dev/null | tr '\n' ' ')"
 jar="$work/jar"
 curl -s -c "$jar" -b "$jar" -o /dev/null $url/login
 csrf=$(curl -s -c "$jar" -b "$jar" $url/login | sed -n 's/.*name="_token" value="\([^"]*\)".*/\1/p' | head -1)

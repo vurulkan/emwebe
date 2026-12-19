@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Maintenance;
 use App\Models\User;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -76,12 +78,54 @@ class MaintenanceTest extends TestCase
         $this->assertStringContainsString('/portal/maintenance', $email->getTextBody());
     }
 
-    public function test_monthly_report_inventory_and_weekly_reminders_are_scheduled(): void
+    public function test_due_work_runs_once_per_period_whenever_it_is_triggered(): void
     {
         $events = collect(app(Schedule::class)->events())->mapWithKeys(fn ($event) => [trim(strstr($event->command, 'emwebe:')) => $event->expression]);
-        $this->assertSame('0 3 1 * *', $events['emwebe:report']);
-        $this->assertSame('0 4 1 * *', $events['emwebe:inventory --online --import']);
-        $this->assertSame('0 7 * * 1', $events['emwebe:reminders']);
+        $this->assertSame(['emwebe:due' => '* * * * *'], $events->all());
+
+        $outbox = Mail::mailer('array')->getSymfonyTransport();
+        User::factory()->create(['admin' => true]);
+        $this->travelTo('2026-12-21 09:17:00');
+        $this->artisan('emwebe:due')->assertSuccessful();
+        Storage::disk('local')->assertExists(['reports/usage-2026-11.csv', 'reports/inventory-2026-12-21.csv']);
+        $this->assertSame(['2026-11', '2026-12', '2026-W52'], [Cache::get('emwebe:due:report'), Cache::get('emwebe:due:inventory'), Cache::get('emwebe:due:reminders')]);
+        $this->assertCount(1, $outbox->messages());
+
+        $this->travelTo('2026-12-23 14:41:00');
+        $this->artisan('emwebe:due')->assertSuccessful();
+        $this->assertCount(1, $outbox->messages());
+        Storage::disk('local')->assertMissing('reports/inventory-2026-12-23.csv');
+
+        $this->travelTo('2027-01-02 22:05:00');
+        $this->artisan('emwebe:due')->assertSuccessful();
+        Storage::disk('local')->assertExists(['reports/usage-2026-12.csv', 'reports/inventory-2027-01-02.csv']);
+        $this->assertSame('2026-W53', Cache::get('emwebe:due:reminders'));
+        $this->assertCount(2, $outbox->messages());
+    }
+
+    public function test_portal_visits_run_due_work_without_cron(): void
+    {
+        $this->get('/')->assertOk();
+        $this->actingAs(User::factory()->create()->fresh())->get('/portal')->assertOk();
+        $this->assertNull(Cache::get('emwebe:due:report'));
+        config(['app.maintenance_on_visit' => true]);
+        $this->get('/')->assertOk();
+        $this->assertNull(Cache::get('emwebe:due:report'));
+        $this->get('/portal')->assertOk();
+        $this->assertSame(today()->subMonthNoOverflow()->format('Y-m'), Cache::get('emwebe:due:report'));
+        $this->assertFalse(Maintenance::due());
+    }
+
+    public function test_web_trigger_requires_the_private_token_and_runs_due_work(): void
+    {
+        $token = str_repeat('c', 64);
+        config(['auth.cron_token' => null]);
+        $this->get("/cron/$token")->assertNotFound();
+        config(['auth.cron_token' => $token]);
+        $this->get('/cron/'.str_repeat('d', 64))->assertNotFound();
+        $this->assertNull(Cache::get('emwebe:due:report'));
+        $this->get("/cron/$token")->assertStatus(202)->assertHeader('Cache-Control', 'no-store, private');
+        $this->assertSame(today()->subMonthNoOverflow()->format('Y-m'), Cache::get('emwebe:due:report'));
     }
 
     public function test_scan_deduplicates_and_reopens_unresolved_permission_issues(): void

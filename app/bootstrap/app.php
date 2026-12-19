@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CronController;
 use App\Http\Controllers\InstallController;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // No database-backed sessions or cache until the schema exists.
         then: function () {
             Route::match(['get', 'post'], '/install', InstallController::class);
+            Route::get('/cron/{token}', CronController::class)->middleware('throttle:10,1');
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {

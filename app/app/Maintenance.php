@@ -6,6 +6,8 @@ use App\Http\Controllers\PostController;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -193,6 +195,61 @@ final class Maintenance
         }
 
         return $count;
+    }
+
+    /**
+     * Current period of each recurring job. A job is due when its last successful period differs.
+     *
+     * @return array<string, array{0: string, 1: string, 2: array<string, bool>}>
+     */
+    public static function jobs(): array
+    {
+        return [
+            'report' => [today()->subMonthNoOverflow()->format('Y-m'), 'emwebe:report', []],
+            'inventory' => [today()->format('Y-m'), 'emwebe:inventory', ['--online' => true, '--import' => true]],
+            'reminders' => [today()->format('o-\WW'), 'emwebe:reminders', []],
+        ];
+    }
+
+    public static function due(): bool
+    {
+        $jobs = self::jobs();
+        $done = Cache::many(array_map(fn ($name) => "emwebe:due:$name", array_keys($jobs)));
+        foreach ($jobs as $name => [$period]) {
+            if (($done["emwebe:due:$name"] ?? null) !== $period) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Run due work after the response is sent, so no visitor waits and no cron job is required. */
+    public static function runAfterResponse(): void
+    {
+        if (app()->bound('emwebe.due.queued')) {
+            return;
+        }
+        app()->instance('emwebe.due.queued', true);
+        app()->terminating(function (): void {
+            ignore_user_abort(true);
+            if (function_exists('set_time_limit')) {
+                set_time_limit(600);
+            }
+            try {
+                Artisan::call('emwebe:due');
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
+    }
+
+    /** Portal visits retry unfinished work at most once an hour. */
+    public static function runOnVisit(): void
+    {
+        if (config('app.maintenance_on_visit') && self::due() && Cache::add('emwebe:due:visit', true, 3600)) {
+            self::runAfterResponse();
+        }
     }
 
     /**

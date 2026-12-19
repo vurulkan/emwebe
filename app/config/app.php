@@ -3,6 +3,7 @@
 return [
 
     'turkish' => env('EMWEBE_TURKISH', false),
+    'maintenance_on_visit' => env('EMWEBE_MAINTENANCE_ON_VISIT', true),
 
     /*
     |--------------------------------------------------------------------------

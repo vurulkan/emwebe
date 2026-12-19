@@ -57,13 +57,22 @@ PHP işleminin emwebe/storage ve emwebe/bootstrap/cache dizinlerine yazabildiği
 
 ## Zamanlanmış görevler
 
-Aylık kullanım raporu, aylık çevrim içi envanter ve haftalık bakım hatırlatması Laravel zamanlayıcısıyla çalışır. Hosting panelinin zamanlanmış görev bölümüne saatte bir, dakika 0'da çalışan şu komutu ekle. Sürekli çalışan işçi gerekmez.
+Aylık kullanım raporu, aylık çevrim içi envanter ve haftalık bakım hatırlatması için **kurulum gerekmez**. Portala giriş yapan biri sayfa açtığında bekleyen iş varsa, sayfa gönderildikten sonra arka planda çalışır. Kullanıcı beklemez. Her iş kendi döneminde bir kez yapılır: önceki ayın raporu, bu ayın envanteri, bu haftanın hatırlatması. Başarısız iş ziyaretle en fazla saatte bir yeniden denenir. Paket bunu `EMWEBE_MAINTENANCE_ON_VISIT=true` ile açık getirir.
 
-```sh
-php /tam/yol/emwebe/artisan schedule:run
+Portal birkaç gün kullanılmayabilir. Hatırlatmaların zamanında gitmesi için panelde zamanlanmış görev tanımlamak önerilir. Görev yalnız bir adresi çağırır. PHP yolu, sürüm veya komut satırı gerekmez. Adres özel `.env` dosyasındaki CRON_TOKEN ile oluşur. Anahtarı kimseyle paylaşma. Yanlış anahtar 404 döner.
+
+```text
+https://ALAN-ADI/cron/CRON_TOKEN
 ```
 
-Komut web sitesinin PHP kullanıcısıyla çalışmalı. Aksi halde özel medya klasörü okunamaz ve envanter yanlış `review directory access` satırları üretir. Saatler UTC'dir: rapor her ayın 1'inde 03:00, envanter 04:00, hatırlatma pazartesi 07:00. Hatırlatmalar için SMTP ve geçerli MAIL_FROM_ADDRESS gerekir. Panel komutun çıktısını e-postayla gönderiyorsa alıcıyı teknik sorumlu yap. İlk kurulumdan sonra yönetici panelinde **Maintenance register** ekranında görevlerin tarihlerini ve sorumlularını onayla.
+| Panel | Ayar |
+|---|---|
+| cPanel | **Cron Jobs** → **Once Per Hour** → komut: `curl -fsS "https://ALAN-ADI/cron/CRON_TOKEN" > /dev/null 2>&1`. curl yoksa `wget -q -O /dev/null "..."` kullan. |
+| Plesk | **Scheduled Tasks** → **Add Task** → **Fetch a URL** → adresi yaz → **Hourly**. Bildirimleri yalnız hatada gönder. |
+| Diğer paneller | Saatlik “URL çağır” veya `curl` komutu. Dakika fark etmez. |
+| Zamanlanmış görev yoksa | cron-job.org veya UptimeRobot gibi ücretsiz bir servis adresi saatte bir çağırabilir. Adres anahtar içerdiği için yalnız proje hesabıyla kullan. |
+
+Adres hemen `Accepted` yanıtı verir. İş ardından sitenin kendi PHP sürümü ve dosya izinleriyle çalışır. Hatırlatmalar için SMTP ve geçerli MAIL_FROM_ADDRESS gerekir. Komut satırı kullanmak istersen `php artisan schedule:run` veya doğrudan `php artisan emwebe:due` da aynı işi yapar. Komutu web sitesinin PHP kullanıcısı ve sürümüyle çalıştır. İlk kurulumdan sonra **Maintenance register** ekranında görevlerin tarihlerini ve sorumlularını onayla.
 
 ## M3 medya koşulları
 
