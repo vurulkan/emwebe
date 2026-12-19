@@ -183,7 +183,7 @@ final class Maintenance
             $source = "inventory/$subject/$check/$result";
             $count += DB::table('maintenance_tasks')->insertOrIgnore([
                 'source' => $source,
-                'title' => trim("$check / $result $path".($post === '' && $kind !== '' ? " ($kind, $locale)" : '')),
+                'title' => implode(' ', array_filter(["$check / $result", $path, $post === '' && $kind !== '' ? "($kind, $locale)" : ''])),
                 'owner' => 'Publishing lead',
                 'due' => today()->toDateString(),
             ]);
