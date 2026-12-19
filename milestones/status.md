@@ -54,7 +54,7 @@ Prototip tarayıcıda çalışır. Yenileme, oturumu ve deneme kayıtlarını si
 
 ## Ortam ve açık kararlar
 
-Hedef [paylaşımlı hosting ve elle kurulum](../hosting/README.md). PHP 8.3 veya 8.4 ve MySQL 8 için özel emwebe dizini ve public_html içeren paket hazırlanır. Docker yalnızca yerel testlerde kullanılır. http://localhost:8088 adresindeki Laravel uygulaması yayın yoksa tasarım örneklerini gösterir. Canlı sitede örnek kayıtlar görünmez. Hosting sağlayıcısına ait SMTP, video kapasitesi, giderler ve kurum teyitleri bekleniyor.
+Hedef [paylaşımlı hosting ve elle kurulum](../hosting/README.md). PHP 8.3 veya 8.4 ve MySQL 8 için özel emwebe dizini ve public_html içeren paket hazırlanır. Geliştirme ve test ortamı Ubuntu üzerinde Nginx, PHP-FPM ve MySQL kullanır. Geliştirme sunucusundaki Laravel uygulaması yayın yoksa tasarım örneklerini gösterir. Canlı sitede örnek kayıtlar görünmez. Hosting sağlayıcısına ait SMTP, video kapasitesi, giderler ve kurum teyitleri bekleniyor.
 
 ## Güncelleme yöntemi
 
@@ -75,4 +75,5 @@ Hedef [paylaşımlı hosting ve elle kurulum](../hosting/README.md). PHP 8.3 vey
 | 19.12.2026 | M0.2–M0.3 | Docker Compose, MySQL, özel disk ve kuyruk denendi. Sentetik video testi geçti. Hedef ortam ve kurumsal kararlar açık. |
 | 19.12.2026 | M1 ve M2 | Laravel uygulamasında 8 test, 201 doğrulama geçti. Chrome'da geçici öğretmen hesabıyla 360 px genişlikte blok taşıma, otomatik kayıt, yenileme ve gönderim denendi. Composer bağımlılık denetiminde bilinen açık raporlanmadı. |
 | 19.12.2026 | Arayüz ve hosting | Laravel ana sayfası ve tam sayfa giriş Impeccable tasarımına bağlandı. Panelin yan menüsü ve mobil düzeni yenilendi. ZIP ayrı klasöre açıldı. Temiz MySQL'e SQL aktarımı, yönetici oluşturma, yerel posta günlüğü ile parola ve kod, yayın ve ziyaretçi görünümü denendi. Son test turunda 8 test ve 215 doğrulama geçti. Gerçek hosting ve SMTP denenmedi. |
+| 19.12.2026 | Geliştirme sunucusu | SSH anahtarıyla bağlanan uygulama kullanıcısı, Nginx, PHP 8.3, MySQL 8 ve FFmpeg kuruldu. 8 test ve 215 doğrulama geçti. İki yönetici ve iki öğretmenin girişi tarayıcıda denendi. Üç saniyelik sentetik video 0,872 saniyede 480p H.264 biçimine dönüştü. Canlı hosting ölçümü ayrıca yapılacak. |
 

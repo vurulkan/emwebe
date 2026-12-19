@@ -10,28 +10,21 @@ Hazır paket bilgisayarda `dist/EmWeBe-hosting.zip` yolundadır. Özel uygulama 
 
 Yerel Laravel sitesinde henüz yayın yoksa tasarım örnekleri gösterilir. Hosting paketinde yalnız onaylanmış yayınlar görünür. Kapak çizimleri temsilidir. Öğretmenlerin kendi dosyalarını yüklemesi M3 aşamasındadır.
 
-## İsteğe bağlı yerel MySQL testi
+## Geliştirme ve test
 
-Docker Desktop ile Linux kapsayıcılarını aç. İlk kurulum için PowerShell'de proje kökünden çalıştır.
+Geliştirme ortamı Ubuntu üzerinde doğrudan Nginx, PHP 8.3 FPM, MySQL 8 ve FFmpeg çalıştırır. Uygulama yolu `/srv/emwebe/app`, belge kökü `/srv/emwebe/app/public` dizinidir. PHP ve web sunucusu uygulama kodunu okuyabilir. Yazma yetkisi storage ve bootstrap/cache altında tanımlanır. Uygulamanın özel ayarları sunucudaki .env dosyasındadır. Sadece temsili içerik kullan.
 
-```powershell
-if (!(Test-Path .env)) { "DB_PASSWORD="+[guid]::NewGuid().ToString("N") | Set-Content .env -Encoding ascii }
-if (!(Test-Path app/.env)) {
-  Copy-Item app/.env.example app/.env
-  Get-Content .env | Add-Content app/.env -Encoding ascii
-}
-docker compose build web
-docker compose run --rm web composer install
-docker compose run --rm web php artisan key:generate
-docker compose run --rm web php artisan migrate --seed
-docker compose up -d db web
-docker compose exec web php artisan emwebe:admin
+Bu çalışma bilgisayarında `emwebe-dev` SSH bağlantısı ve `dev` Git hedefi tanımlıdır. Kod değişikliklerini yerelde kaydettikten sonra geliştirme sunucusunda doğrula.
+
+```sh
+git push dev main
+ssh emwebe-dev 'cd /srv/emwebe/app && composer install --no-interaction --prefer-dist && php artisan migrate --force && php artisan view:clear && php artisan test --compact'
 ```
 
-İlk yöneticiye gelen bağlantıdan parola oluştur. Yerel posta sürücüsü ile bağlantı ve ikinci adım kodu yalnız app/storage/logs/laravel.log dosyasına gider. Günlüğü paylaşma. Üretim için gerçek posta servisi ve HTTPS gerekir. Yeniden başlatırken anahtarı değiştirme.
+Sunucu Git çalışma ağacını yalnız temizse günceller. Bağımlılıklar ve şema değişmediyse yalnızca test komutunu çalıştırabilirsin. Testler geçici SQLite kullanır. Tarayıcıdan çalışan site MySQL kullanır. Test için geliştirme veritabanını sıfırlama. GitHub hedefi ayrı olan `origin` dalıdır.
 
-- http://localhost:8088 üzerinden uygulamayı aç.
-- `docker compose exec web php artisan test` geçici SQLite üzerinde çalışır. Yerel site MySQL 8.4 kullanır.
-- `docker compose down` servisleri durdurur. Yeniden başlatmak için `docker compose up -d db web` kullan.
-- Yalnızca yerel video ölçümünde `docker compose up -d worker` ile test işçisini başlat.
-- Statik tasarım referansı için kökteki index.html dosyasını doğrudan aç. Bu demo kayıtları kalıcı değildir. Web sunucusunun kökü yalnız app/public olmalı.
+[Giriş ve yerel hesap bilgileri](#test-hesapları) özel tutulur. Sunucu adresi ve test parolaları Git'e gönderilmez.
+
+### Test hesapları
+
+Çalışma klasöründeki TEST-ACCOUNTS.md dosyasını aç. Yönetici ikinci adım kodu sunucuda posta günlüğüne gider. Bu bilgisayardan `ssh emwebe-dev emwebe-code` komutu en son kodu gösterir. Tüm günlüğü paylaşma. Canlı hostingde gerçek SMTP kullanılır.

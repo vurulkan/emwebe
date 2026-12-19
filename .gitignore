@@ -9,7 +9,7 @@
 
 /app/.mcp.json
 /app/.claude/
-/app/public/assets/
+/app/public/assets
 /app/public/emwebe_logo.png
 /app/public/erasmus-logo.png
 /dist/
