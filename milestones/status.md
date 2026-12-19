@@ -2,7 +2,7 @@
 
 **Son güncelleme** — 20 Aralık 2026
 
-**Kaldığımız yer** — M4 dev kabulü tamamlandı. Sırada M5.1 kurum pilotu ve M5.2 elle erişilebilirlik testi var. M0.4–M0.6 hosting, maliyet ve kurum teyitlerini bekliyor. M5 ve M6 için yalnız dev provası yetkili. Canlı yayın yapılmadı.
+**Kaldığımız yer** — M4 dev kabulü tamamlandı. M5 dev pilotunda altı okulun tarayıcı döngüsü ve %200 yakınlaştırma geçti. M5.1 kurum pilotu ve M5.2 ekran okuyucu testi açık. M6 kullanıcı kararıyla durduruldu. M0.4–M0.6 hosting, maliyet ve kurum teyitlerini bekliyor. M5 ve M6 için yalnız dev provası yetkili. Canlı yayın yapılmadı.
 
 [Oturum rehberi](../AGENTS.md) · [Prototipi aç](../index.html) · [Ürün kararları](../PRODUCT.md) · [Tasarım](../DESIGN.md) · [Teknik plan](../tasks/plan.md)
 
@@ -80,3 +80,4 @@ Hedef [paylaşımlı hosting ve elle kurulum](../hosting/README.md). PHP 8.3 vey
 | 20.12.2026 | Portal ve kurulum | Kullanılan medya ve yayınlar silinmeye karşı korundu. Yönetici kodu testte kapalı. 14 test ve 334 doğrulama geçti. Altı okulda örnek içerikler, 10 ekran boyutunda giriş ve boş MySQL üzerinde PHP kurulumu denendi. |
 | 20.12.2026 | Oturum devri | AGENTS.md içinde kararlar, mevcut rotalar, yayın ve medya kuralları, test akışı, kurulum ve M4 kabul adımları bir araya getirildi. M4.1 sırada. |
 | 20.12.2026 | M4, M5, M6 | 10abc91. Genel site, çeviri grupları, karar bildirimi, sayaçlar, yönetici CSV'leri, geri dönüş betiği ve devir rehberi. PHP 8.3 üzerinde 20 test, 509 doğrulama. Chrome ve Edge sonuçları M4'te. İzole MySQL dönüşü 2,744 sn. M5.1–2 kurum ve erişilebilirlik pilotu açık. M6 bakım önerileri 21.12.2026 yedek, 04.01.2027 rapor, izin ve rol kontrolü, 20.01.2027 geri dönüş. Gerçek görevliler teyitsiz. |
+| 20.12.2026 | M5 dev teslimi | 24 test, 561 doğrulama. Altı ayrı tarayıcı oturumunda gönderim, iade, düzeltme, onay ve misafir görünümü geçti. Portal rehberi, odak düzenlemeleri, kurumsal metinlerin onay koşulu ve pilot dosyası ayrımı eklendi. M5.1–2 gerçek pilot ve ekran okuyucu, M5.5–6 kurum onayı ve canlı kabul bekliyor. |

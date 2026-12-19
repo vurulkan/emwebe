@@ -71,3 +71,10 @@ SQLite ve bellek içi posta kutusuyla altı ayrı yazar için gönderim, iade, d
 | Piešťany | Geçti | Cihaz ve posta teslimi | Piešťany okul görevlisi | Pilot günü |
 
 Her sorun için okul, tarih, tarayıcı ve cihaz, başarısız adım, beklenen ve gözlenen sonuç, sorumlu rol, düzeltme sürümü, yeniden test tarihi ve sonucunu kaydet. Kişisel bilgi, ekran görüntüsünde hesap bilgisi ve gerçek çocuk verisi ekleme. Erişim veya gizlilik hatası görülürse ilgili yayını kapatıp yöneticiye bildir. Düzeltmeyi aynı okulda ve yetkisiz ikinci bir hesapla yeniden doğrula.
+
+## M5 dev teslimi · 20 Aralık 2026
+
+- Chrome 159 üzerinde dev sunucusundaki geçici SQLite kopyasında altı ayrı öğretmen oturumundan altı etkinlik gönderildi. Yönetici her birini uyarlama isteğiyle iade etti. Altı yazar notu gördü, oturarak katılım ekledi ve yeniden gönderdi. Yönetici altısını da onayladı. Misafir listesinde altı yeni kayıt görüldü. Bellek içi posta kullanıldı. Kalıcı okul verileri değiştirilmedi.
+- Tarayıcı yakınlaştırması %200, 1280 px pencere, 631 CSS px içerik genişliğinde giriş, arşiv, detay, öğretmen paneli, editör, kuyruk, rehber ve kurum sayfasında yatay taşma yoktu. Erişilebilirlik ağacında başlıklar incelendi. Blok taşıma, kaldırma ve geri alma klavyeyle denendi. Geri almada odak geri yüklenen blok seçicisine döndü. Hareket azaltıldığında Esc sonrası fotoğraf düğmesi odak aldı. Bunlar ekran okuyucuyla dinleme veya fiziksel cihaz pilotu sayılmaz.
+- Öğretmen ve yönetici rehberi /portal/guide altında. /site-information yalnız onaylı yapılandırmayla açılır. İzole örnekte açılış, varsayılanda gizlilik test edildi. Statik prototip örnekleri ayrı dosyada. Hosting paketleyicisi pilot verisini reddeder. Gerçek kurum metinleri, SMTP, okul görevlileri, ekran okuyucu testi ve canlı kabul doğrulanmadı.
+- Dev paketi 24 test, 561 doğrulama. M5.3 ve M5.4 kapalı. M5.1, M5.2, M5.5 ve M5.6 için yukarıdaki dış ve elle yapılacak kontroller bekleniyor.

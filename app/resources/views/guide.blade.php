@@ -5,7 +5,7 @@
 @if(auth()->user()->admin)
 <section class="panel stack">
 <h2>Review a submission</h2>
-<p>In <strong>People</strong>, check the teacher?s school access. Invite each teacher individually and remove school access when their role changes.</p>
+<p>In <strong>People</strong>, check the teacher's school access. Invite each teacher individually and remove school access when their role changes.</p>
 <p>Choose <strong>Review</strong> in the queue. Check the school, language, links, descriptions and captions. Expand <strong>Publication permissions</strong> to check each reference and expiry date.</p>
 <p>To return the post, enter a specific private note and choose <strong>Request changes</strong>. Review the revised version before you choose <strong>Publish</strong>. If email fails, contact the author through the school.</p>
 <p>Open the published address while signed out. Check the links and media. To take a post offline and cancel its review, choose <strong>Move to draft</strong> in All posts.</p>
@@ -36,7 +36,7 @@
 @if(auth()->user()->admin)
 <p>Find the pilot activity for one school. Ask the author to add a seated option. When it returns, confirm the change and publish. Check that the private note stays hidden and only the author receives both emails. Record issues, assign a reviewer and repeat any failed steps before removing the pilot post.</p>
 @else
-<p>Use sample text only. Create an activity called ?Pilot? followed by your school?s city and today?s date. Describe a colour hunt and send it for review. After the return, add a seated option and resubmit. Check both decision emails and the published page. Report missing emails or unexpected access to your pilot coordinator.</p>
+<p>Use sample text only. Create an activity called “Pilot” followed by your school's city and today's date. Describe a colour hunt and send it for review. After the return, add a seated option and resubmit. Check both decision emails and the published page. Report missing emails or unexpected access to your pilot coordinator.</p>
 @endif
 </section>
 @endif
