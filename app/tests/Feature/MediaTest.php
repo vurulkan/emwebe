@@ -1,0 +1,127 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class MediaTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $teacher;
+
+    private User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed();
+        Storage::fake('local');
+        $this->teacher = User::factory()->create();
+        $this->admin = User::factory()->create(['admin' => true]);
+        DB::table('memberships')->insert(['user_id' => $this->teacher->id, 'school_id' => 2]);
+        $this->actingAs($this->teacher);
+    }
+
+    private function upload(array $fields)
+    {
+        return $this->postJson('/portal/library', $fields + ['school_id' => 2, 'permission' => 'school-ref-42', 'expires' => now()->addDay()->toDateString(), 'description' => 'Class activity', 'transcript' => 'Silent practice']);
+    }
+
+    private function publish(array $blocks, ?int $cover = null, ?int $post = null)
+    {
+        $this->flushSession()->actingAs($this->teacher)->postJson('/portal/posts'.($post ? '/'.$post : ''), compact('blocks', 'cover') + ['intent' => 'submit', 'kind' => 'news', 'school_id' => 2, 'title' => 'Practice', 'version' => $post ? DB::table('posts')->find($post)->latest : null])->assertOk();
+        $row = DB::table('posts')->find($post ?? DB::table('posts')->max('id'));
+        $this->flushSession()->actingAs($this->admin)->post("/portal/posts/$row->id/decision", ['action' => 'published', 'version' => $row->latest])->assertRedirect()->assertSessionHasNoErrors();
+
+        return '/news/'.$row->slug;
+    }
+
+    public function test_gallery_permissions_reuse_and_unpublished_changes()
+    {
+        Process::fake();
+        foreach (['ball', 'leaf'] as $name) {
+            $this->upload(['file' => UploadedFile::fake()->image("$name.png")])->assertCreated();
+        }
+        $this->upload(['file' => UploadedFile::fake()->createWithContent('guide.pdf', "%PDF-1.4\n1 0 obj\nendobj\n%%EOF")])->assertCreated();
+        $this->upload(['url' => 'https://youtu.be/ABCDEFGHIJK'])->assertCreated();
+        $this->getJson('/portal/library?school_id=2&kind=image&q=leaf')->assertJsonPath('total', 1);
+        $this->getJson('/portal/library?school_id=1')->assertForbidden();
+        $this->get('/media/1/thumb')->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $this->get('/published-media/1')->assertNotFound();
+        $this->get('/published-media/1/thumb')->assertNotFound();
+        $doc = ['type' => 'media', 'text' => '3'];
+        $video = ['type' => 'media', 'text' => '4'];
+        $blocks = [['type' => 'paragraph', 'text' => 'Start here'], ['type' => 'gallery', 'text' => '1,2'], ['type' => 'paragraph', 'text' => 'Next step'], $video, $doc, $doc];
+        $this->postJson('/portal/posts', ['intent' => 'draft', 'kind' => 'news', 'school_id' => 2, 'title' => 'Before', 'blocks' => $blocks, 'cover' => 1])->assertOk();
+        $this->get('/portal/posts/1')->assertOk()->assertSee('ball.jpg');
+        $this->get('/portal/posts/1/preview')->assertOk()->assertSeeInOrder(['Start here', '/media/2', 'Next step', 'Watch on YouTube', 'guide.pdf', 'Photo gallery', 'Video gallery', 'Files']);
+        $url = $this->publish($blocks, 1, 1);
+        $html = $this->get($url)->assertOk()->assertDontSee('school-ref-42')->assertSeeInOrder(['Start here', '/published-media/2', 'Next step', 'Watch on YouTube', 'guide.pdf', 'Photo gallery', 'Video gallery', 'Files'])->getContent();
+        $this->assertSame(3, substr_count($html, 'guide.pdf'));
+        $this->assertSame(2, substr_count($html, 'data-photo-index="1"'));
+        $this->get('/published-media/1/thumb')->assertOk()->assertHeader('cache-control', 'no-store, private');
+        $other = $this->publish([$doc]);
+        $only = $this->publish([$video]);
+        $this->get($only)->assertSee('Video gallery')->assertDontSee('Photo gallery')->assertDontSee('Files');
+        $this->publish([$video], null, 2);
+        $this->get($other)->assertDontSee('guide.pdf');
+        $this->get('/published-media/3')->assertDownload('guide.pdf');
+        $this->flushSession()->actingAs($this->teacher)->postJson('/portal/posts/1', ['title' => 'Pending', 'intent' => 'submit', 'blocks' => [$video], 'version' => DB::table('posts')->find(1)->latest])->assertOk();
+        $this->get($url)->assertSee('guide.pdf')->assertDontSee('Pending');
+        $this->post('/portal/library/1/revoke')->assertNoContent();
+        $this->get($url)->assertNotFound();
+        foreach (['1', '1/thumb', '2', '3'] as $path) {
+            $this->get('/published-media/'.$path)->assertNotFound();
+        }
+        $this->get($other)->assertOk();
+        $this->travel(2)->days();
+        $this->get($other)->assertNotFound();
+        $this->get($only)->assertNotFound();
+    }
+
+    public function test_scope_expiry_invalid_sources_and_scanner_errors()
+    {
+        foreach (['https://youtube.com.evil.invalid/watch?v=ABCDEFGHIJK', '<iframe></iframe>', 'https://youtu.be/abc'] as $url) {
+            $this->upload(compact('url'))->assertUnprocessable();
+        }
+        $url = 'https://www.youtube.com/watch?v=ABCDEFGHIJK&t=1';
+        $this->upload(['url' => $url, 'transcript' => ''])->assertUnprocessable();
+        $this->upload(['url' => $url, 'school_id' => 1])->assertForbidden();
+        $this->upload(['url' => $url])->assertCreated();
+        $entry = ['intent' => 'submit', 'kind' => 'news', 'school_id' => 2, 'title' => 'Test', 'blocks' => [['type' => 'media', 'text' => '1']]];
+        $this->postJson('/portal/posts', ['cover' => 1] + $entry)->assertUnprocessable();
+        $this->postJson('/portal/posts', ['blocks' => [['type' => 'gallery', 'text' => '1']]] + $entry)->assertUnprocessable();
+        $this->postJson('/portal/posts', ['blocks' => [['type' => 'media', 'text' => '1,2']]] + $entry)->assertUnprocessable();
+        DB::table('media')->update(['school_id' => 1]);
+        $this->postJson('/portal/posts', $entry)->assertUnprocessable();
+        DB::table('media')->update(['school_id' => 2, 'permission' => null]);
+        $this->postJson('/portal/posts', $entry)->assertUnprocessable();
+        $this->assertDatabaseCount('posts', 0);
+        DB::table('media')->update(['permission' => 'ref']);
+        $this->postJson('/portal/posts', $entry)->assertOk();
+        $this->travel(2)->days();
+        $this->flushSession()->actingAs($this->admin)->postJson('/portal/posts/1/decision', ['action' => 'published', 'version' => 1])->assertUnprocessable();
+        Process::fake(['*' => Process::result(exitCode: 1)]);
+        $this->upload(['file' => UploadedFile::fake()->image('test.jpg')])->assertUnprocessable();
+        $this->assertEmpty(Storage::disk('local')->allFiles());
+    }
+
+    public function test_invalid_types_and_size_limits()
+    {
+        Process::fake();
+        foreach (['test.jpg', 'test.pdf', 'test.doc', 'test.docx', 'test.ppt', 'test.pptx', 'test.mp4'] as $name) {
+            $this->upload(['file' => UploadedFile::fake()->createWithContent($name, 'Invalid contents')])->assertUnprocessable();
+        }
+        $this->upload(['file' => UploadedFile::fake()->image('ok.jpg')->size(51201)])->assertUnprocessable();
+        config(['media.quota_mb' => 0]);
+        $this->upload(['file' => UploadedFile::fake()->image('ok.jpg')])->assertUnprocessable();
+        $this->assertEmpty(Storage::disk('local')->allFiles());
+    }
+}
