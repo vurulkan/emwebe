@@ -64,4 +64,4 @@ PHP işleminin emwebe/storage ve emwebe/bootstrap/cache dizinlerine yazabildiği
 
 ## Güncelleme
 
-Önce yedek al. Uygulama kodu ve statik dosyaları yenilerken mevcut .env, storage ve veritabanını koru. İlk kurulum SQL dosyalarını yeniden çalıştırma. M2 kurulumu için phpMyAdmin üzerinden yalnızca upgrade-m3.sql dosyasını bir kez uygula. Yeni kurulumda install.sql bu şemayı zaten içerir. Laravel migrate çalıştırdıysan ek SQL çalıştırma.
+Önce yedek al. Uygulama kodu ve statik dosyaları yenilerken mevcut .env, storage ve veritabanını koru. Mevcut sitede /install ekranını kullanma. M2 kurulumu için phpMyAdmin üzerinden yalnızca upgrade-m3.sql dosyasını bir kez uygula. Yeni kurulumda PHP güncel şemayı oluşturur. Laravel migrate çalıştırdıysan ek SQL çalıştırma.

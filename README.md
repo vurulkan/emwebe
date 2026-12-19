@@ -8,7 +8,7 @@
 
 Hazır paket bilgisayarda `dist/EmWeBe-hosting.zip` yolundadır. Özel uygulama anahtarı içerdiği için GitHub'a eklenmez. Yeni kopya için bilgisayarında `php hosting/build.php /tam/yol/composer.phar` çalıştır.
 
-Yerel Laravel sitesinde henüz yayın yoksa tasarım örnekleri gösterilir. Hosting paketinde yalnız onaylanmış yayınlar görünür. Kapak seçilmediğinde temsili çizimler kullanılır.
+Geliştirme sunucusunda 20 tasarım örneği altı okulun hesaplarına bağlıdır. Her biri düzenlenebilir. Örnek Padlet kayıtları, proje panolarının adresleri verilene kadar padlet.com ana sayfasını kullanır. Hosting paketinde yalnız onaylanmış yayınlar görünür. Kapak seçilmediğinde temsili çizimler kullanılır.
 
 Yeni kurulumda boş MySQL veritabanı oluştur, .env ayarlarını gir ve `/install` ekranından ilk yönetici hesabını oluştur. PHP tabloları ve okul kayıtlarını hazırlar. Yönetici giriş kodu `ADMIN_SIGN_IN_CODE` ile yönetilir. Geliştirme sunucusunda kapalıdır.
 
@@ -43,4 +43,4 @@ Sunucu Git çalışma ağacını yalnız temizse günceller. Bağımlılıklar v
 
 ### Test hesapları
 
-Çalışma klasöründeki TEST-ACCOUNTS.md dosyasını aç. Yönetici ikinci adım kodu sunucuda posta günlüğüne gider. Bu bilgisayardan `ssh emwebe-dev emwebe-code` komutu en son kodu gösterir. Tüm günlüğü paylaşma. Canlı hostingde gerçek SMTP kullanılır.
+Çalışma klasöründeki TEST-ACCOUNTS.md dosyasını aç. Yönetici ikinci adım kodu testte kapalıdır. Etkinleştirilirse kod sunucuda posta günlüğüne gider. Bu bilgisayardan `ssh emwebe-dev emwebe-code` komutu en son kodu gösterir. Tüm günlüğü paylaşma. Canlı hostingde gerçek SMTP kullanılır.
