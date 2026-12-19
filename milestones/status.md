@@ -18,7 +18,7 @@
 | [M3 · Medya kütüphanesi ve metin içi ekler](M3-medya.md) | Tamamlandı | 6 / 6 | Arşiv ve kart görünümü doğrulandı |
 | [M4 · Ana sayfa, arşivler ve detay sayfaları](M4-genel-site.md) | Tamamlandı | 7 / 7 | Dev kabulü geçti |
 | [M5 · Pilot, erişilebilirlik ve yayına geçiş](M5-pilot-yayin.md) | Engelli | 2 / 6 | M5.2 fiziksel mobil ekran okuyucu, M5.1 görevliler, M5.5 kurum metinleri, M5.6 yayın yetkisi |
-| [M6 · Bakım, raporlama ve devir](M6-bakim-arsiv.md) | Sürüyor | 0 / 5 | Dev kabulü geçti. Canlı yayın, SMTP ve hosting zamanlayıcısı bekleniyor |
+| [M6 · Bakım, raporlama ve devir](M6-bakim-arsiv.md) | Sürüyor | 0 / 5 | Dev kabulü geçti. Canlı yayın, SMTP ve hostingde zamanlanmış çalışma kanıtı bekleniyor |
 
 Sayılar dosyalardaki işaretli görevleri gösterir. Görevlerin eforları farklıdır. Üretim geliştirmesi ve canlı yayın için ilerleme yüzdesi çıkarılmadı.
 
@@ -85,3 +85,4 @@ Hedef [paylaşımlı hosting ve elle kurulum](../hosting/README.md). PHP 8.3 vey
 | 20.12.2026 | M5.2 NVDA | cd0cda4. Chrome 159 ve NVDA 2026.3.2 ile giriş, arşiv, detay, galeri, editör, kuyruk ve iade normal ve azaltılmış hareketle, yavaş ağda dinlendi. Kanıt NVDA konuşma günlüğü. “1 items” ve iade hata metni düzeltildi. Fiziksel mobil cihaz açık. |
 | 20.12.2026 | M5.5 paket | d9e4bae. Paketleyicideki `count()` hatası nedeniyle f25a8d2'den beri paket üretilemiyordu, düzeltildi. Ayrı MySQL'de temiz kurulum geçti. Gönderen adresi eksikken yönetici girişindeki 500 hatası anlaşılır mesaja çevrildi. Kurum metinleri açık. |
 | 20.12.2026 | M6 dev | 5daa303, 8186980, 4933b63. Platform bazında dış toplamlar, önceki ay varsayılanı, `--import`, 30 günlük izin uyarısı, bağlantı ve konum denetimi, haftalık hatırlatma ve zamanlayıcı. Dev'de 29 test, 624 doğrulama. Dokuz migration ile paket provası tekrarlandı. Canlı bakım kanıtı yok. |
+| 20.12.2026 | M6 zamanlama | fcada0f. Paylaşımlı hosting için cron'suz düzen: `emwebe:due` dönem başına bir kez; portal ziyareti, gizli `/cron/{token}` adresi veya isteğe bağlı `schedule:run` tetikler. cPanel, Plesk ve dış servis rehberi. Dev'de 31 test, 650 doğrulama. Paket provasında `/cron` 404 ve 202, rapor ve envanter dosyaları oluştu. Canlı kanıt yok. |

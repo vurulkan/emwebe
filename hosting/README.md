@@ -72,7 +72,7 @@ https://ALAN-ADI/cron/CRON_TOKEN
 | Diğer paneller | Saatlik “URL çağır” veya `curl` komutu. Dakika fark etmez. |
 | Zamanlanmış görev yoksa | cron-job.org veya UptimeRobot gibi ücretsiz bir servis adresi saatte bir çağırabilir. Adres anahtar içerdiği için yalnız proje hesabıyla kullan. |
 
-Adres hemen `Accepted` yanıtı verir. İş ardından sitenin kendi PHP sürümü ve dosya izinleriyle çalışır. Hatırlatmalar için SMTP ve geçerli MAIL_FROM_ADDRESS gerekir. Komut satırı kullanmak istersen `php artisan schedule:run` veya doğrudan `php artisan emwebe:due` da aynı işi yapar. Komutu web sitesinin PHP kullanıcısı ve sürümüyle çalıştır. İlk kurulumdan sonra **Maintenance register** ekranında görevlerin tarihlerini ve sorumlularını onayla.
+Adres hemen `Accepted` yanıtı verir. İş ardından sitenin kendi PHP sürümü ve dosya izinleriyle çalışır. Hatırlatmalar için SMTP ve geçerli MAIL_FROM_ADDRESS gerekir. Posta ayarı yokken hatırlatma günlüğe hata yazar ve sonraki tetiklemede yeniden denenir. Rapor ve envanter bundan etkilenmez. Komut satırı kullanmak istersen `php artisan schedule:run` veya doğrudan `php artisan emwebe:due` da aynı işi yapar. Komutu web sitesinin PHP kullanıcısı ve sürümüyle çalıştır. İlk kurulumdan sonra **Maintenance register** ekranında görevlerin tarihlerini ve sorumlularını onayla.
 
 ## M3 medya koşulları
 
