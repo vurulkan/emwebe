@@ -206,11 +206,11 @@ class MediaTest extends TestCase
         $initial = DB::table('maintenance_tasks')->count();
         $this->artisan('emwebe:inventory --online --import')->expectsOutput('4 new or reopened inventory tasks.')->assertSuccessful();
         $csv = Storage::disk('local')->get('reports/inventory-'.today()->toDateString().'.csv');
-        $this->assertStringContainsString("media 1,review permission expires $soon", $csv);
-        $this->assertSame(2, substr_count($csv, 'link 1,HTTP OK'));
-        $this->assertStringContainsString('link 1,review HTTP 404', $csv);
-        $this->assertStringContainsString(',1 2,guidebook,en,,position 1,review duplicate position', $csv);
-        $this->assertStringContainsString(',,guidebook,en,,position 2,review missing position', $csv);
+        $this->assertStringContainsString('"media 1","review permission expires '.$soon.'"', $csv);
+        $this->assertSame(2, substr_count($csv, '"link 1","HTTP OK"'));
+        $this->assertStringContainsString('"link 1","review HTTP 404"', $csv);
+        $this->assertStringContainsString(',"1 2",guidebook,en,,"position 1","review duplicate position"', $csv);
+        $this->assertStringContainsString(',,guidebook,en,,"position 2","review missing position"', $csv);
         $this->assertSame($initial + 4, DB::table('maintenance_tasks')->count());
         $this->assertDatabaseHas('maintenance_tasks', ['source' => 'inventory/guidebook/en/position 2/review missing position', 'title' => 'position 2 / review missing position (guidebook, en)']);
         $this->artisan('emwebe:inventory --online --import')->expectsOutput('0 new or reopened inventory tasks.')->assertSuccessful();
