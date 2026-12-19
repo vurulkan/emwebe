@@ -14,6 +14,16 @@
   margin: 0;
   border-radius: 0;
 }
+.reading > .photo-link img,
+.inline-photos .photo-link img {
+  aspect-ratio: 2 / 1;
+  object-fit: contain;
+  background: var(--wash);
+}
+.reading video.attachment {
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
 .photo-link .icon {
   position: absolute;
   bottom: 10px;

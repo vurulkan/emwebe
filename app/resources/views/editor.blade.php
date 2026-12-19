@@ -7,11 +7,11 @@ $types=\App\Http\Controllers\PostController::TYPES;
 <a href="/portal">← Workspace</a>
 <h1>{{$p?'Edit post':'New post'}}</h1>
 @if($rev?->feedback)<p class="notice">{{$rev->feedback}}</p>@endif
-@if($alternate || $source)
-<div class="row" role="group" aria-label="Post language">
+@if($alternate || $source || (config('app.turkish') && !$p))
+<div class="row" id="postLanguage" role="group" aria-label="Post language" @if(!$alternate && !$source) hidden @endif>
 <strong>{{strtoupper($language)}}</strong>
-<a class="soft" href="{{$alternate ?? '/portal/posts/'.$source->id.'/preview'}}">{{$language==='en'?'TR':'EN'}}</a>
-<span>Each language is reviewed separately.</span>
+<a class="soft" target="_blank" rel="noopener" href="{{$alternate ?? ($source ? '/portal/posts/'.$source->id.'/preview' : '#')}}">{{$language==='en'?'TR':'EN'}}</a>
+<span>Opens in a new tab. Each language is reviewed separately.</span>
 </div>
 @endif
 <form id="composer" action="/portal/posts{{$p?'/'.$p->id:''}}" method="post" class="stack">@csrf

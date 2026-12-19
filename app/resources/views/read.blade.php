@@ -19,7 +19,7 @@
 @if($private && isset($data['topic']))<p class="notice">{{$data['topic']}} · {{$data['duration']}} min</p>@endif
 @if($private && !empty($data['materials']))<h2>Materials</h2><p>{{$data['materials']}}</p>@endif
 @if(isset($data['position']))<p>Part {{$data['position']}}</p>@endif
-@if(!empty($data['cover'])) @include('attachment',['m'=>$media[$data['cover']]]) @endif
+@if(!empty($data['cover'])) @include('attachment',['m'=>$media[$data['cover']],'priority'=>true]) @endif
 @foreach($data['blocks'] as $block)
 @switch($block['type'])
 @case('media') @include('attachment',['m'=>$media[$block['text']]]) @break

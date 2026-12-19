@@ -776,7 +776,18 @@ dialog .reading p.story {
 
 .school-link, #clearFilters { min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: 4px; }
 .archive .controls:has(#age) .filters { flex-basis: 100%; }
-.archive .controls select { min-height: 48px; flex: 1 1 145px; }
+.archive .controls select {
+  min-height: 48px;
+  flex: 1 1 145px;
+  padding-inline: 14px;
+  border: 1px solid var(--rule);
+  border-radius: 30px;
+  background: white;
+  font-weight: 800;
+}
+.archive.wrap section { max-width: 65ch; margin-top: 24px; }
+.archive.wrap #partners { max-width: none; padding-block: 0 28px; }
+.archive.wrap section p + p { margin-top: 16px; }
 .archive.wrap { overflow-wrap: anywhere; padding-bottom: 64px; }
 .archive.wrap > p { max-width: 64ch; margin-block: 20px; }
 .archive.wrap .cards { margin-top: 24px; }

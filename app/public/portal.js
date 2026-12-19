@@ -243,6 +243,11 @@ function setup(form) {
                     form.action = '/portal/posts/' + saved.id;
                     history.replaceState(null, '', form.action);
                     document.querySelector('h1').textContent = 'Edit post';
+                    const language = el('postLanguage');
+                    if (language?.hidden) {
+                        language.querySelector('a').href = '/portal/new?translate=' + saved.id;
+                        language.hidden = false;
+                    }
                 }
                 saveState.textContent = 'Saved ' + new Date().toLocaleTimeString();
                 failed = false;

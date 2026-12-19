@@ -4,6 +4,12 @@ Object.assign(paths, {
   calm: 'M12 20C4 19 2 15 2 9q10 1 10 11Zm0 0Q22 18 22 9q-9 1-10 11M7 10q1-4 5-7 4 3 5 7',
 });
 const site = window.publicSite;
+if (site) {
+  // Re-check publication and permissions when the browser restores an in-memory page.
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) location.reload();
+  });
+}
 const logo = `<a class="logo" href="#home" aria-label="Erasmus+ EmWeBe home">
  <img src="${site ? '/' : ''}erasmus-logo.png" alt="Erasmus+" width="283" height="235">
  <span class="children"><img src="${site ? '/' : ''}emwebe_logo.png" alt="" width="1386" height="1135"></span>
@@ -50,6 +56,11 @@ function navigation(open) {
   menu.innerHTML = icon(open ? 'close' : 'menu');
   if (!open) dropdown(false);
 }
+$('.skip').onclick = (event) => {
+  event.preventDefault();
+  navigation(false);
+  main.focus();
+};
 menu.onclick = () => {
   navigation(!$('#nav').classList.contains('open'));
   if ($('#nav').classList.contains('open')) $('#nav a').focus();
@@ -129,6 +140,11 @@ function followCard(link) {
   };
   history.replaceState(state, '');
   if (!link.hash) {
+    try {
+      sessionStorage.setItem('catalogueReturn', JSON.stringify({
+        detail: link.href, archive: location.href, page,
+      }));
+    } catch { /* Browser history still works without session storage. */ }
     location.assign(link.href);
     return;
   }
@@ -195,6 +211,19 @@ function showPage(p) {
       history.back();
     };
   $('#print').onclick = () => window.print();
+  try {
+    const previous = JSON.parse(sessionStorage.getItem('catalogueReturn'));
+    if (previous?.detail === location.href && previous.archive === document.referrer + new URL(previous.archive).hash) {
+      document.querySelectorAll('.trail a, .end-link').forEach(link => {
+        if (link.hash !== '#' + previous.page) return;
+        link.addEventListener('click', event => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || history.length < 2) return;
+          event.preventDefault();
+          history.back();
+        });
+      });
+    }
+  } catch { /* Keep ordinary archive links if storage is disabled. */ }
 }
 function shuffle(items) {
   const a = items.slice();
@@ -364,6 +393,8 @@ function route() {
     return;
   }
   const saved = history.state;
+  const switchLanguage = document.querySelector('[hreflang]');
+  if (switchLanguage) switchLanguage.hash = location.hash;
   const item = id ? published.get(Number(id)) : null;
   const active = Object.hasOwn(navPages, key) || resourceKeys.includes(key) ? key : 'home';
   page = ['project', 'partners'].includes(active) ? 'home' : active;
@@ -384,6 +415,7 @@ function route() {
     const heading = active === 'project' ? 'About EmWeBe' : 'Our partner schools';
     section.querySelector('h2').remove();
     section.removeAttribute('id');
+    section.classList.remove('wrap');
     const container = document.createElement('section');
     container.className = 'archive wrap';
     main.replaceChildren(container);
