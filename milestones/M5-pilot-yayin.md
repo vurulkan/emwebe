@@ -79,9 +79,50 @@ Her sorun için okul, tarih, tarayıcı ve cihaz, başarısız adım, beklenen v
 - Öğretmen ve yönetici rehberi /portal/guide altında. /site-information yalnız onaylı yapılandırmayla açılır. İzole örnekte açılış, varsayılanda gizlilik test edildi. Statik prototip örnekleri ayrı dosyada. Hosting paketleyicisi pilot verisini reddeder. Gerçek kurum metinleri, SMTP, okul görevlileri, ekran okuyucu testi ve canlı kabul doğrulanmadı.
 - Dev paketi 24 test, 561 doğrulama. M5.3 ve M5.4 kapalı. M5.1, M5.2, M5.5 ve M5.6 için yukarıdaki dış ve elle yapılacak kontroller bekleniyor.
 
+## 20 Aralık 2026 · M5.2 NVDA dinleme kaydı
+
+**Ortam** — Windows 11 Pro 26200, masaüstü bilgisayar, Chrome 159.0.8154.110, NVDA 2026.3.2 (Guidepup taşınabilir sürümü, oneCore en-GB ses, Windows dili Türkçe). Dev sitesi, sürüm cd0cda4. Betikler [app/tests/screen-reader](../app/tests/screen-reader). Her tur iki kez çalıştı. Birinci turda normal hareket kullanıldı. İkinci turda azaltılmış hareket ve yaklaşık yavaş 4G (150 ms gecikme, 1,6 Mbit/sn) kullanıldı. İki turda duyulan metinler aynıydı.
+
+**Kanıt** — Guidepup'ın kendi ifade kaydı, komuta bağlı olmayan canlı bölge duyurularını ve yer imi duyurusundan sonraki ifadeyi kaçırıyor. Bu nedenle NVDA'nın `IO` düzeyindeki konuşma günlüğü adım saatleriyle eşleştirildi. Betik yalnız test tarayıcısı ön plandayken tuş gönderir. Portal turu her çalıştırmada `SR check … delete after test` başlıklı tek bir gönderi açtı ve sonunda sildi. 23, 24 ve 25 numaralı test gönderilerinden veritabanında kayıt kalmadı. Posta sürücüsü `log`.
+
+| Ekran | Beklenen | Duyulan | Sonuç |
+|---|---|---|---|
+| Giriş · Tab sırası | Geri bağlantısı, Email, Password, Sign in, Forgot password? | “← Back to website, link”, “form landmark, Email, edit, required, blank”, “Password, edit, protected, required, blank”, “Sign in, button”, “Forgot password?, link” | Geçti |
+| Giriş · yanlış parola | Hata duyurulmalı | “alert, Check your email and password.” | Geçti |
+| Ana sayfa · H ve D | Başlık düzeyleri, yer imleri | h1 “Every child belongs here.”, h2 “Activities from our schools”, altı h3 kart bağlantısı, h2 “About EmWeBe”, footer yer imi | Geçti |
+| Arşiv · konu filtresi | Sonuç sayısı ve basılı durumu | “3 items shown. Clay colours and curls, …”, “Sports, toggle button, not pressed”, ardından “pressed” | Geçti |
+| Arşiv · arama ve ülke | Yazarken ve seçerken sonuç | Harf yankısından sonra “3 items shown. …”, “No matches. Change or clear your filters.”. Ülke okunla “2 items shown. …”, ardından “Latvia” | Geçti |
+| Arşiv · Clear filters | Sonuçlar ve odak | “9 items shown. …”, ardından “Search, edit” | Geçti |
+| Kılavuz detayı | h1, h2 sırası | “main landmark, Making art accessible, heading level 1”, “Photo gallery, heading level 2” | Geçti |
+| Fotoğraf görüntüleyici | Ad, sayaç, düğmeler, Esc ve odak dönüşü | “Photo gallery, dialog, 1 / 3 · A hand painting …”, “Close photo, button”. Next düğmesiyle “3 / 3 · Colourful clay shapes …”. Esc sonrasında “banner landmark, Skip to content” ve hemen ardından “Enlarge photo · …, button, opens dialog”. Açılırken 80 ms içinde Esc'de de aynı | Geçti, gözlemle |
+| Editör · başlıklar ve alanlar | Alan adları | “New post” h1, “Content” ve “Post settings” h2, “Block 1 of 1, grouping”, “Block type, combo box, Paragraph”, “Block text, edit, required, multi line”, “School”, “Content type” | Geçti, gözlemle |
+| Editör · blok işlemleri | Ekleme, taşıma, silme ve geri alma | “Added. Block 2 of 2”, “Moved. Block 1 of 2”, “Removed. Now on the next available block. Block 1 of 1”, “Restored. Block 1 of 2”. Odak her seferinde blok türü seçicisine gidiyor | Geçti |
+| Editör · otomatik kayıt | Durum duyurusu | “Unsaved changes”, “Saving…”, “Saved 02:13:20” | Geçti |
+| Kuyruk | Başlıklar ve inceleme | “Review queue” h1, gönderi başlığı h2 bağlantı. Review ile önizleme açılıyor, “Revision history” h2 | Geçti |
+| İade · boş not | Anlaşılır hata | İlk tur Laravel metnini okudu: “The feedback field is required when action is returned.” cd0cda4 sonrasında “alert, Add feedback for the author before requesting changes.” | Düzeltildi, geçti |
+| İade · öğretmen | Özel not | “Edit post” h1, ardından “SR check: please add a seated option.” | Geçti |
+
+**Bu turda düzeltilen** — Tek sonuçta “1 items shown” ve editör aramasında “1 results” tekil yapıldı. İade notu hata metni sadeleştirildi. `PortalTest` yeni metni doğruluyor. Dev paketi 24 test, 566 doğrulama.
+
+**Gözlemler ve kalan risk**
+
+- Esc sonrasındaki “Skip to content” duyurusu, en basit yerel `<dialog>` örneğinde de aynı biçimde çıktı. Dört farklı odak dönüşü sırası denendi, sonuç değişmedi. DOM odağı ve NVDA odağı doğru düğmede. Chrome ve NVDA sürümleri değişince yeniden kontrol et.
+- Fotoğraf görüntüleyicide sol ve sağ oklar tarama kipinde NVDA'ya gidiyor ve karakter okuyor. Previous photo ve Next photo düğmeleri çalışıyor. Odak kipinde, NVDA+Boşluk ile oklar da fotoğraf değiştirir.
+- Content type ilk odakta zorunlu ve boş olduğu için “invalid entry” olarak duyuruluyor. Chrome'un yerel `required` davranışı. Seçim yapılınca kalkar.
+- Yönlendirme sonrası “Sent for review.” ve “Decision recorded.” durum mesajı sayfa yüklenirken canlı bölge olarak duyurulmuyor. NVDA'nın sayfa açılışında otomatik okuma ayarı bu kurulumda kapalı. Kullanıcı ana içerikte ilk satırda duyar. Pilotta kullanıcıdan geri bildirim al.
+- Otomatik ölçüm, gerçek kullanıcının dinleme hızını, ses tercihlerini ve anlama güçlüğünü ölçmez. Fiziksel mobil cihaz, TalkBack veya VoiceOver, Windows Ekran Okuyucusu ve Edge ile dinleme yapılmadı. Bu nedenle M5.2 açık kaldı. AA uygunluğu ilan edilmedi.
+
+## 20 Aralık 2026 · M5.5 temiz paket provası
+
+- `php hosting/build.php` ilk denemede durdu. f25a8d2'de eklenen özel medya denetimi `count()` ile bir `FilesystemIterator` sayıyordu. PHP 8'de bu TypeError verir. Bu sürümden beri paket üretilemiyordu. `iterator_count()` ile düzeltildi. Ters denemede staging klasörüne konan özel medya dosyası ve `prototype-data.js` paketlemeyi durdurdu. Mevcut ZIP değişmedi.
+- Yerel PHP 8.4.29 ile üretilen pakette 7.594 giriş ve 8 migration var. `tests`, prototip verisi, test hesapları, örnek içerik betikleri, PHPUnit, Pint, Faker, `.git`, `.impeccable` ve özel medya yok. Composer platform denetimi PHP 8.3 alt sınırını korur. `.env` değerleri: `APP_ENV=production`, `APP_DEBUG=false`, `INSTITUTION_APPROVED=false`, `ADMIN_SIGN_IN_CODE=true`, `MEDIA_FFMPEG=false`. APP_KEY ve SETUP_TOKEN pakete özel üretildi. ZIP yalnız yerel `dist/` içinde. Kopyası prova sonunda dev sunucusundan silindi.
+- Dev sunucusunda `bash app/tests/install-rehearsal.sh /tmp/EmWeBe-hosting.zip` ile ayrı ve ağa kapalı MySQL 8.0.46 ve PHP 8.3.6 yerel sunucusunda kurulum yapıldı. `/install` 200, yanlış anahtar 403, geçerli kurulum 302, ikinci açılış 404 döndü. Kurulum 4,1 sn sürdü. Sonuç 8 migration, 5 ülke, 6 okul, 1 yönetici, 0 üyelik, 0 gönderi, 0 sürüm, 0 medya, 0 özel dosya. 12 kayıt genel bakım takvimidir. `/`, `/login`, `/up`, varlıklar ve logolar 200, `/site-information` 404, `/.env` 404, `/storage/...` 403 döndü.
+- Provada ilk yönetici girişi 500 verdi. Şablondaki `MAIL_FROM_ADDRESS="CHANGE_ME"` geçersiz olduğu için giriş kodu e-postası hata fırlatıyordu. Hata artık özel günlüğe yazılıyor. Kullanıcı giriş sayfasına “We could not email your sign-in code. Ask the site administrator to check the mail settings.” mesajıyla dönüyor. Geçerli gönderen adresiyle `/verify` açıldı. `PortalTest::test_admin_code_mail_failure_returns_to_sign_in` eklendi.
+- Prova HTTP üzerinden, Apache `.htaccess` olmadan ve bellek içi posta ile yapıldı. Gerçek hosting paneli, HTTPS, SMTP ve dosya izinleri denenmedi. Kurum metinleri, onaylar ve gerçek kaldırma kanalı gelmediği için M5.5 açık.
+
 ## Sonraki oturum için kabul sırası
 
-1. **M5.2** Windows Ekran Okuyucusu veya NVDA ile giriş, arşiv, detay, blok editörü ve dolu onay kuyruğunu dinle. Tab ve Shift+Tab ile sırayı, başlık ve alan adlarını, filtre sonucu bildirimini, fotoğraf sayacını ve Esc sonrası odağı kontrol et. Blok taşıma, silme, geri alma, kayıt durumu ve iade hatalarının duyulmasını doğrula. Normal ve azaltılmış hareketi yavaş ağda karşılaştır. Kullanılan sürümleri, fiziksel cihazı, beklenen ve duyulan sonucu kaydet. Erişilebilirlik ağacının okunması tek başına yeterli değil.
+1. **M5.2** Masaüstü NVDA dinlemesi tamamlandı. Yukarıdaki tabloya bakın. Açık kalanlar: fiziksel Android cihazda TalkBack ve Chrome, iPhone'da VoiceOver ve Safari. Aynı giriş, arşiv, detay, fotoğraf, editör ve kuyruk adımlarını izleyin. Dokunarak kaydırma, çift dokunma ve rotor/başlık gezinmesi kontrol edilmeli. Cihaz modelini, işletim sistemi ve tarayıcı sürümünü, beklenen ve duyulan sonucu kaydedin. İsteğe bağlı olarak Windows Ekran Okuyucusu ile Edge'de bir kısa tur yapın.
 2. **M5.1** Okullar görevlileri bildirdiğinde yukarıdaki altı satırı gerçek katılım ve teslim sonuçlarıyla güncelle. SMTP hazır olsa bile kullanıcıdan gönderim yetkisi almadan gerçek kişilere ileti gönderme.
-3. **M5.5** [Hosting rehberindeki](../hosting/README.md) temiz kurulum provasını güncel sekiz migration ile ayrı boş ortamda tekrarla. Eski ZIP'i kullanma. Deneme hesapları, haberler ve özel dosyalar taşınmamalı. Metinleri kurum teyidine kadar kapalı tut.
+3. **M5.5** Sekiz migration ile temiz paket provası 20 Aralık'ta geçti. Yukarıdaki kayda bakın. Açık kalanlar: beş kurum metni, onaylayan kurum, sürüm ve tarih, gerçek kaldırma kanalı. Yayın adayı değişirse paketi ve `app/tests/install-rehearsal.sh` provasını yeniden çalıştırın. Eski ZIP'i kullanmayın. Metinleri kurum teyidine kadar kapalı tutun.
 4. **M5.6** Yalnız açık yayın yetkisi, hedef alan adı ve geri dönüş sorumlusu teyit edildiğinde canlı kabul yap. Yayın tarihi, sürüm, misafir, giriş, gönderim, onay, medya, kaldırma ve geri dönüş sonuçlarını kaydet. Şu an bu adım için yetki yok.

@@ -1,0 +1,10 @@
+{
+  "name": "emwebe-screen-reader-check",
+  "private": true,
+  "type": "module",
+  "description": "NVDA speech checks for M5.2. Dev only.",
+  "devDependencies": {
+    "@guidepup/guidepup": "0.41.0",
+    "@playwright/test": "1.66.1"
+  }
+}

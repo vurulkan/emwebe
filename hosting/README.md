@@ -4,7 +4,7 @@ Bu rehber ilk kurulum içindir. Sunucuda Docker, SSH, Node.js, Composer, FFmpeg 
 
 ## 1. Paketi hazırla
 
-Yalnız teslim edilecek sürümden üretilmiş ve denenmiş `EmWeBe-hosting.zip` varsa 2. adıma geç. Önceki beş migration ile yapılan paket denemesi güncel sekiz migration için tekrarlanmalı. GitHub'ın kaynak kodu ZIP'i bağımlılıkları içermez.
+Yalnız teslim edilecek sürümden üretilmiş ve denenmiş `EmWeBe-hosting.zip` varsa 2. adıma geç. Sekiz migration ile temiz paket provası 20 Aralık 2026'da dev sunucusunda ayrı bir MySQL üzerinde geçti. Yayın adayı değişirse paketi yeniden üret ve provayı tekrarla. GitHub'ın kaynak kodu ZIP'i bağımlılıkları içermez.
 
 Yeni paket oluşturmak için bilgisayarında PHP 8.3 veya 8.4, ZIP uzantısı ve Composer PHAR kullan. Depo kökünde çalıştır.
 
@@ -44,7 +44,7 @@ PHP işleminin emwebe/storage ve emwebe/bootstrap/cache dizinlerine yazabildiği
 
 1. Hosting panelinde boş bir MySQL veritabanı ve yalnızca bu veritabanı için yetkili bir kullanıcı oluştur. SQL dosyası içe aktarman gerekmez.
 2. Özel `emwebe/.env` dosyasına APP_URL için sitenin HTTPS adresini, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME ve DB_PASSWORD için paneldeki değerleri gir. APP_ENV=production, APP_DEBUG=false ve paketteki APP_KEY değerini koru.
-3. Davet ve parola sıfırlama için MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, MAIL_FROM_ADDRESS ve MAIL_SCHEME ayarlarını yap. Yönetici girişinde e-posta kodu varsayılan olarak açık. Kapatmak için ADMIN_SIGN_IN_CODE=false kullan.
+3. Davet ve parola sıfırlama için MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, MAIL_FROM_ADDRESS ve MAIL_SCHEME ayarlarını yap. MAIL_FROM_ADDRESS şablonda `CHANGE_ME` olarak gelir. Geçerli bir adres girilmezse yönetici giriş kodu gönderilemez ve giriş ekranı posta ayarlarını kontrol etme uyarısı verir. Yönetici girişinde e-posta kodu varsayılan olarak açık. Kapatmak için ADMIN_SIGN_IN_CODE=false kullan.
 4. HTTPS üzerinden `/install` adresini aç. Özel .env dosyasındaki SETUP_TOKEN değerini kurulum anahtarı alanına yapıştır. İlk yöneticinin adını, e-postasını ve parolasını gir. Uygulama tabloları, beş ülkeyi, altı okulu ve ilk yöneticiyi oluşturur. Örnek içerikler ve test kullanıcıları yüklenmez.
 5. Başarılı kurulumdan sonra /login açılır. /install otomatik kapanır. .env içindeki SETUP_TOKEN değerini boşalt. People ekranından diğer kullanıcıları davet et.
 6. Kurulum engellenirse veritabanının boş olduğunu, bağlantı ayarlarını, PHP yazma yetkilerini ve özel storage/logs kayıtlarını kontrol et. Mevcut sitelerde kurulum ekranını kullanma.

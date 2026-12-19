@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use Throwable;
 
 class AccessController extends Controller
 {
@@ -28,7 +29,14 @@ class AccessController extends Controller
             $code = (string) random_int(100000, 999999);
             $r->session()->regenerate();
             $r->session()->put('challenge', [$user->id, Hash::make($code), time() + 300, hash('sha256', $user->password)]);
-            Mail::raw("Your EmWeBe sign-in code is $code. It expires in five minutes.", fn ($m) => $m->to($user->email)->subject('EmWeBe sign-in'));
+            try {
+                Mail::raw("Your EmWeBe sign-in code is $code. It expires in five minutes.", fn ($m) => $m->to($user->email)->subject('EmWeBe sign-in'));
+            } catch (Throwable $e) {
+                report($e);
+                $r->session()->forget('challenge');
+
+                return back()->withErrors(['email' => 'We could not email your sign-in code. Ask the site administrator to check the mail settings.']);
+            }
 
             return redirect('/verify');
         }

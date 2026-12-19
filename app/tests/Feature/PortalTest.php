@@ -200,6 +200,17 @@ class PortalTest extends TestCase
         $this->assertAuthenticatedAs($this->a);
     }
 
+    public function test_admin_code_mail_failure_returns_to_sign_in()
+    {
+        config(['auth.admin_sign_in_code' => true]);
+        Mail::shouldReceive('raw')->once()->andThrow(new \RuntimeException('Invalid sender'));
+        $this->from('/login')->post('/login', ['email' => $this->a->email, 'password' => 'password'])
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors(['email' => 'We could not email your sign-in code. Ask the site administrator to check the mail settings.'])
+            ->assertSessionMissing('challenge');
+        $this->assertGuest();
+    }
+
     public function test_review_and_version_conflicts()
     {
         foreach (array_keys(PostController::TYPES) as $kind) {
