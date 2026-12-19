@@ -48,6 +48,9 @@ class MediaController extends Controller
         $path = 'library/'.Str::uuid();
         try {
             $meta = isset($data['file']) ? $upload->store($data['file'], $path) : $upload->youtube($data['url']);
+            if (in_array($meta['kind'], ['video', 'youtube'])) {
+                $r->validate(['captions' => 'accepted']);
+            }
             if (in_array($meta['kind'], ['video', 'youtube']) && empty($data['transcript'])) {
                 throw ValidationException::withMessages(['transcript' => 'Add a transcript or a description of the silent video.']);
             }
@@ -95,7 +98,7 @@ class MediaController extends Controller
         if (! in_array($m->kind, ['image', 'video'])) {
             return $disk->download($path, $m->name, $headers);
         }
-        $response = response()->file($disk->path($path),['Content-Type' => $variant ? 'image/jpeg' : $m->mime]);
+        $response = response()->file($disk->path($path), ['Content-Type' => $variant ? 'image/jpeg' : $m->mime]);
         $response->headers->add($headers);
 
         return $response;

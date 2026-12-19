@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/storage/{path}', fn () => abort(403))->where('path', '.*');
 Route::get('/published-media/{id}/{variant?}', [Media::class, 'file'])->whereNumber('id')->where('variant', 'thumb')->name('published-media');
-Route::get('/', [Post::class, 'home']);
+Route::get('/', [Post::class, 'home'])->middleware('cache.headers:private;no_store');
 Route::middleware('guest')->group(function () {
     Route::view('/login', 'access', ['mode' => 'login'])->name('login');
     Route::view('/verify', 'access', ['mode' => 'verify']);
@@ -40,5 +40,5 @@ Route::middleware(['auth', 'auth.session', Member::class])->group(function () {
         Route::post('/portal/posts/{id}/decision', [Post::class, 'decide']);
     });
 });
-Route::get('/{kind}/{slug}', [Post::class, 'read'])->where('kind', 'activities|news');
-Route::get('/resources/{kind}/{slug}', [Post::class, 'read'])->where('kind', 'guidebook|course|padlet');
+Route::get('/{kind}/{slug}', [Post::class, 'read'])->middleware('cache.headers:private;no_store')->where('kind', 'activities|news');
+Route::get('/resources/{kind}/{slug}', [Post::class, 'read'])->middleware('cache.headers:private;no_store')->where('kind', 'guidebook|course|padlet');

@@ -10,6 +10,7 @@
 @else
 <figure>
 @if($m->kind==='youtube')
+<button type="button" class="external" data-youtube="{{$m->youtube}}">Load YouTube player</button>
 <a class="external" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v={{$m->youtube}}">Watch on YouTube ↗</a>
 @else
 <video class="attachment" style="width:100%" src="{{$src}}" controls playsinline preload="metadata" aria-label="{{$m->description}}"></video>

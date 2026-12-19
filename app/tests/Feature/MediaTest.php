@@ -31,7 +31,7 @@ class MediaTest extends TestCase
 
     private function upload(array $fields)
     {
-        return $this->postJson('/portal/library', $fields + ['school_id' => 2, 'permission' => 'school-ref-42', 'expires' => now()->addDay()->toDateString(), 'description' => 'Class activity', 'transcript' => 'Silent practice']);
+        return $this->postJson('/portal/library', $fields + ['school_id' => 2, 'permission' => 'school-ref-42', 'expires' => now()->addDay()->toDateString(), 'description' => 'Class activity', 'transcript' => 'Silent practice', 'captions' => 'yes']);
     }
 
     private function publish(array $blocks, ?int $cover = null, ?int $post = null)
@@ -92,6 +92,7 @@ class MediaTest extends TestCase
             $this->upload(compact('url'))->assertUnprocessable();
         }
         $url = 'https://www.youtube.com/watch?v=ABCDEFGHIJK&t=1';
+        $this->upload(['url' => $url, 'captions' => 'no'])->assertUnprocessable();
         $this->upload(['url' => $url, 'transcript' => ''])->assertUnprocessable();
         $this->upload(['url' => $url, 'school_id' => 1])->assertForbidden();
         $this->upload(['url' => $url])->assertCreated();
