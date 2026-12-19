@@ -124,13 +124,13 @@ final class MediaUpload
             } else {
                 $expected = $ext === 'doc' ? 'application/msword' : 'application/vnd.ms-powerpoint';
                 $marker = mb_convert_encoding($ext === 'doc' ? 'WordDocument' : 'PowerPoint Document', 'UTF-16LE');
-                $this->ensure(in_array($mime, [$expected, 'application/x-ole-storage', 'application/CDFV2']) && str_starts_with($head, hex2bin('d0cf11e0a1b11ae1')) && str_contains(file_get_contents($source),$marker));
+                $this->ensure(in_array($mime, [$expected, 'application/x-ole-storage', 'application/CDFV2']) && str_starts_with($head, hex2bin('d0cf11e0a1b11ae1')) && str_contains(file_get_contents($source), $marker));
                 $mime = $expected;
             }
-            $this->ensure($disk->put($path,fopen($source,'rb')),'Could not store this file.');
+            $this->ensure($disk->put($path, fopen($source, 'rb')), 'Could not store this file.');
         }
         $bytes = $disk->size($path);
 
-        return compact('name','mime','bytes','kind','thumb');
+        return compact('name', 'mime', 'bytes', 'kind', 'thumb');
     }
 }
