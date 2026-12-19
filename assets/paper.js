@@ -211,19 +211,6 @@ function showPage(p) {
       history.back();
     };
   $('#print').onclick = () => window.print();
-  try {
-    const previous = JSON.parse(sessionStorage.getItem('catalogueReturn'));
-    if (previous?.detail === location.href && previous.archive === document.referrer + new URL(previous.archive).hash) {
-      document.querySelectorAll('.trail a, .end-link').forEach(link => {
-        if (link.hash !== '#' + previous.page) return;
-        link.addEventListener('click', event => {
-          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || history.length < 2) return;
-          event.preventDefault();
-          history.back();
-        });
-      });
-    }
-  } catch { /* Keep ordinary archive links if storage is disabled. */ }
 }
 function shuffle(items) {
   const a = items.slice();
@@ -485,6 +472,19 @@ if (!site?.detail) {
   route();
 } else {
   $('#print').onclick = () => window.print();
+  try {
+    const previous = JSON.parse(sessionStorage.getItem('catalogueReturn'));
+    if (previous?.detail === location.href && previous.archive === document.referrer + new URL(previous.archive).hash) {
+      document.querySelectorAll('.trail a, .end-link').forEach(link => {
+        if (link.hash !== '#' + previous.page) return;
+        link.addEventListener('click', event => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || history.length < 2) return;
+          event.preventDefault();
+          history.back();
+        });
+      });
+    }
+  } catch { /* Keep ordinary archive links if storage is disabled. */ }
   const relatedLinks = [...document.querySelectorAll('.related-activities a')];
   relatedLinks.forEach((link, index) => link.addEventListener('click', () => {
     history.replaceState({ scroll: scrollY, related: index }, '');
