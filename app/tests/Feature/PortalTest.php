@@ -116,6 +116,7 @@ class PortalTest extends TestCase
 
     public function test_admin_second_step()
     {
+        config(['auth.admin_sign_in_code' => true]);
         Mail::shouldReceive('raw')->twice()->andReturnUsing(function ($text) use (&$code) {
             preg_match('/[0-9]{6}/', $text, $matches);
             $code = $matches[0];

@@ -322,3 +322,31 @@ input[type='checkbox'] {
 #screen .reading .photo-link .icon {
     color: white;
 }
+#screen .danger { color:#9c2942 }
+#signin { width:min(100%,390px); padding-block:clamp(10px,3vh,28px) }
+#signin h1 {font-size:clamp(1.85rem,min(4vw,6vh),2.65rem)}
+.access .gateway,.access .welcome { min-width:0 }
+.access .welcome-content { padding-block:clamp(8px,3vh,30px); width:100% }
+.access .access-art { max-width:min(620px,69vh); object-fit:contain }
+.access .welcome-content p { font-size:clamp(1.6rem,min(3vw,4.6vh),3rem);margin-top:2vh }
+@media(min-width:801px){
+.access .welcome,.access .gateway {padding-block:clamp(12px,3vh,34px)}
+.access .welcome .logo {font-size:clamp(1.35rem,2.4vw,2.2rem)}
+}
+@media(max-height:700px){
+#signin .field {margin-top:12px}
+#signin .btn {margin:16px 0 4px}
+.access .gateway .back-link {margin-top:0}
+.access .welcome {padding-block:10px}
+.access .gateway {padding-bottom:5px}
+#signin {padding-block:6px}
+}
+@media(max-height:510px){
+.access .welcome {display:none}
+.access {display:block}
+.access .gateway {padding:0 6%}
+#signin > p:first-of-type:not(.notice) {display:none}
+#signin .field {margin-top:6px}
+#signin .btn {margin-top:10px}
+}
+

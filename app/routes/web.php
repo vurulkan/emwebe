@@ -24,6 +24,7 @@ Route::middleware(['auth', 'auth.session', Member::class])->group(function () {
     Route::get('/media/{id}/{variant?}', [Media::class, 'file'])->whereNumber('id')->where('variant', 'thumb');
     Route::get('/portal/library', [Media::class, 'index']);
     Route::post('/portal/library', [Media::class, 'upload'])->middleware('throttle:30,1');
+    Route::delete('/portal/library/{id}', [Media::class, 'destroy'])->whereNumber('id');
     Route::post('/portal/library/{id}/revoke', [Media::class, 'revoke'])->whereNumber('id');
     Route::get('/portal/new', [Post::class, 'create']);
     Route::post('/portal/posts', [Post::class, 'store']);
@@ -31,6 +32,8 @@ Route::middleware(['auth', 'auth.session', Member::class])->group(function () {
     Route::get('/portal/posts/{id}', [Post::class, 'edit']);
     Route::get('/portal/posts/{id}/preview', [Post::class, 'preview']);
     Route::post('/portal/posts/{id}', [Post::class, 'save']);
+    Route::delete('/portal/posts/{id}', [Post::class, 'destroy'])->whereNumber('id');
+    Route::post('/portal/posts/{id}/draft', [Post::class, 'draft'])->whereNumber('id');
     Route::post('/portal/posts/{id}/submit', [Post::class, 'submit']);
     Route::middleware(Member::class.':admin')->group(function () {
         Route::post('/portal/posts/{id}/withdraw', [Post::class, 'withdraw']);

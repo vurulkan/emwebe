@@ -24,7 +24,7 @@ class AccessController extends Controller
         if (! $user->email_verified_at) {
             return back()->withErrors(['email' => 'Complete your invitation first.']);
         }
-        if ($user->admin) {
+        if ($user->admin && config('auth.admin_sign_in_code')) {
             $code = (string) random_int(100000, 999999);
             $r->session()->regenerate();
             $r->session()->put('challenge', [$user->id, Hash::make($code), time() + 300, hash('sha256', $user->password)]);

@@ -17,6 +17,34 @@ class MediaController extends Controller
         return DB::table('schools')->when(! auth()->user()->admin, fn ($q) => $q->whereIn('id', DB::table('memberships')->select('school_id')->where('user_id', auth()->id())));
     }
 
+    private function usage(array $ids)
+    {
+        return DB::table('revision_media as link')->join('revisions as r', 'r.id', '=', 'link.revision_id')
+            ->join('posts as p', 'p.id', '=', 'r.post_id')
+            ->whereIn('link.media_id', $ids)
+            ->where(fn ($q) => $q->whereColumn('p.live', 'r.id')->orWhereColumn('p.latest', 'r.id'));
+    }
+
+    public function destroy(int $id)
+    {
+        return DB::transaction(function () use ($id) {
+            $m = DB::table('media')->lockForUpdate()->find($id);
+            abort_unless($m, 404);
+            abort_unless(auth()->user()->admin || ($m->author_id === auth()->id() && $this->schools()->where('id', $m->school_id)->exists()), 403);
+            abort_if($this->usage([$id])->exists(), 409, 'This file is in use. Remove it from current versions first.');
+            // Historical snapshots retain their immutable IDs but never authorize downloads.
+            DB::table('revision_media')->where('media_id', $id)->delete();
+            DB::table('media')->where('id', $id)->delete();
+            DB::afterCommit(function () use ($m) {
+                if (! $m->youtube) {
+                    Storage::disk('local')->delete(array_filter([$m->path, $m->thumb]));
+                }
+            });
+
+            return response()->noContent();
+        });
+    }
+
     public function index(Request $r)
     {
         $schools = $this->schools()->get();
@@ -30,7 +58,16 @@ class MediaController extends Controller
             ->when($r->kind, fn ($q, $type) => $q->where('kind', $type))
             ->when($r->q, fn ($q, $term) => $q->where(fn ($q) => $q->where('name', 'like', "%$term%")->orWhere('description', 'like', "%$term%")))
             ->orderByDesc('id')->paginate(12, ['id', 'author_id', 'name', 'description', 'kind', 'youtube', 'bytes', 'permission', 'expires', 'revoked_at']);
-        $items->through(function ($m) {
+        $usage = $this->usage($items->pluck('id')->all())->get(['link.media_id', 'p.id', 'p.kind', 'p.slug', 'p.live', 'p.latest', 'p.user_id', 'r.title', 'r.state', 'r.id as revision'])->groupBy('media_id');
+        $items->through(function ($m) use ($usage) {
+            $m->uses = $usage->get($m->id, collect())->map(function ($post) {
+                $live = $post->revision === $post->live;
+                $allowed = auth()->id() === $post->user_id || (auth()->user()->admin && $post->state !== 'draft');
+
+                return ['title' => $allowed || $live ? $post->title : 'Private post #'.$post->id, 'state' => $live ? 'Published' : ucfirst($post->state),
+                    'url' => $live ? PostController::url($post) : ($allowed ? "/portal/posts/$post->id/preview" : null)];
+            })->values();
+            $m->canDelete = $m->uses->isEmpty() && (auth()->user()->admin || auth()->id() === $m->author_id);
             $m->usable = MediaAccess::available($m);
             $m->canRevoke = ! $m->revoked_at && (auth()->user()->admin || auth()->id() === $m->author_id);
 

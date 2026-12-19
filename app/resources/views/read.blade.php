@@ -50,7 +50,7 @@
 @if($rev->state==='pending')<label>Feedback for the author<textarea name="feedback"></textarea></label>
 <div class="row"><button class="soft" name="action" value="returned">Request changes</button>
 <button class="btn" name="action" value="published" data-confirm="Publish this version?">Publish</button></div>@endif
-@if($p->live)<button name="action" value="withdrawn" data-confirm="Remove this post from the website?">Unpublish</button>@endif</form>
+@if($p->live)<button name="action" value="withdrawn" data-confirm="Remove this post from the website?">Move to draft</button>@endif</form>
 @elseif($rev->state==='draft')
 <form method="post" action="/portal/posts/{{$p->id}}/submit">@csrf<input type="hidden" name="version" value="{{$rev->id}}"><button class="btn">Send for review</button></form>
 @endif

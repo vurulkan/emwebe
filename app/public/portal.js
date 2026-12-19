@@ -395,7 +395,29 @@ function setupLibrary(insert) {
             };
             info.append(button);
         }
-        tile.append(info);
+        const uses = element('details');
+        uses.append(element('summary', m.uses.length ? 'Used in ('+m.uses.length+')' : 'Not in use'));
+        for (const use of m.uses) {
+            const line = element(use.url ? 'a' : 'span',use.title+' · '+use.state);
+            if (use.url) line.href=use.url;
+            const row=element('p');row.append(line);uses.append(row);
+        }
+        tile.append(uses,info);
+        if(m.canDelete && !insert){
+            const remove=element('button','Delete media','soft danger');
+            remove.onclick=async()=>{
+                if(!confirm('Permanently delete this unused item?'))return;
+                remove.disabled=true;
+                try{
+                    const response=await fetch('/portal/library/'+m.id,{method:'DELETE',headers:{'X-CSRF-TOKEN':csrf,Accept:'application/json'}});
+                    if(response.status===409){await load();status('File in use. Remove it from its posts first.');return;}
+                    if(!response.ok)throw Error();
+                    if(el('collection').children.length===1 && page>1)page--;
+                    await load();
+                }catch{status('Could not delete media. Refresh and try again.');remove.disabled=false}
+            };
+            tile.append(remove);
+        }
         return tile;
     }
     async function load() {

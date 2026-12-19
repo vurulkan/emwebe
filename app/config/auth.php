@@ -3,6 +3,8 @@
 use App\Models\User;
 
 return [
+    'admin_sign_in_code' => env('ADMIN_SIGN_IN_CODE', true),
+    'setup_token' => env('SETUP_TOKEN'),
 
     /*
     |--------------------------------------------------------------------------

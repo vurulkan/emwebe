@@ -48,7 +48,7 @@ class PostController extends Controller
                 'id' => $post->id, 'title' => $post->title, 'kind' => $post->kind,
                 'href' => self::url($post), 'city' => $post->city,
                 'category' => $content->topic ?? null, 'duration' => $content->duration ?? null,
-                'position' => $content->position ?? null,
+                'position' => $content->position ?? null, 'collection' => $content->board ?? null,
                 'coverId' => $content->cover ?? null,
                 'illustration' => $this->illustration($post),
             ];
@@ -56,7 +56,7 @@ class PostController extends Controller
 
         return view('home', [
             'posts' => $posts,
-            'samples' => app()->environment('local') && $posts->isEmpty(),
+            'samples' => false,
         ]);
     }
 
@@ -81,7 +81,7 @@ class PostController extends Controller
         $queue = $admin && ! request()->boolean('all');
         $posts = DB::table('posts as p')->join('revisions as r', 'r.id', '=', 'p.latest')->join('users as u', 'u.id', '=', 'p.user_id')->join('schools as s', 's.id', '=', 'p.school_id')->select('p.*', 'r.title', 'r.state', 'u.name', 's.city')
             ->when(! $admin, fn ($q) => $q->where('p.user_id', auth()->id())->whereIn('p.school_id', $this->schools()->select('id')))
-            ->when($admin, fn ($q) => $q->where('r.state', '!=', 'draft'))
+            ->when($admin, fn ($q) => $q->where(fn ($visible) => $visible->where('r.state', '!=', 'draft')->orWhereIn('r.user_id', DB::table('users')->select('id')->where('admin', true))))
             ->when($queue, fn ($q) => $q->where('r.state', 'pending')->orderBy('r.id'), fn ($q) => $q->orderByDesc('r.id'))
             ->when(request('q'), fn ($q, $term) => $q->where('r.title', 'like', "%$term%"))
             ->paginate(15)->withQueryString();
@@ -95,7 +95,7 @@ class PostController extends Controller
         abort_unless($p, 404);
         abort_unless(auth()->user()->admin || ($p->user_id === auth()->id() && $this->schools()->where('id', $p->school_id)->exists()), 403);
         $rev = DB::table('revisions')->find($p->latest);
-        abort_if(auth()->user()->admin && $rev->state === 'draft', 403);
+        abort_if(auth()->user()->admin && $rev->state === 'draft' && ! DB::table('users')->where('admin', true)->where('id', $rev->user_id)->exists(), 403);
 
         return [$p, $rev];
     }
@@ -227,10 +227,40 @@ class PostController extends Controller
         });
     }
 
-    private function append($id, $state, $title, $content, $feedback = null)
+    public function destroy(Request $request, int $id)
+    {
+        return DB::transaction(function () use ($request, $id) {
+            [$post,$rev] = $this->getPost($id, true);
+            abort_unless(! $post->live && $rev->state === 'draft' && $post->latest === $request->integer('version'), 409, 'Move this post to draft and reload before deleting.');
+            DB::table('revisions')->where('post_id', $id)->delete();
+            DB::table('posts')->where('id', $id)->delete();
+
+            return redirect(auth()->user()->admin ? '/portal?all=1' : '/portal')->with('status', 'Draft deleted.');
+        });
+    }
+
+    public function draft(Request $request, int $id)
+    {
+        return DB::transaction(function () use ($request, $id) {
+            [$post,$rev] = $this->getPost($id, true);
+            abort_unless($post->latest === $request->integer('version') && ($post->live || $rev->state !== 'draft'), 409);
+            $this->toDraft($post, $rev);
+
+            return redirect(auth()->user()->admin ? '/portal?all=1' : '/portal')->with('status', 'Moved to draft. The post is no longer public.');
+        });
+    }
+
+    private function toDraft($post, $rev)
+    {
+        // Keep even revoked attachments editable when taking a post offline.
+        $this->append($post->id, 'draft', $rev->title, $rev->content, $rev->feedback, true);
+        DB::table('posts')->where('id', $post->id)->update(['live' => null]);
+    }
+
+    private function append($id, $state, $title, $content, $feedback = null, bool $copy = false)
     {
         $payload = json_decode($content, true);
-        $ids = in_array($state, ['withdrawn', 'returned']) ? MediaAccess::ids($payload) : MediaAccess::check($payload, DB::table('posts')->where('id', $id)->value('school_id'), $state !== 'draft');
+        $ids = $copy || in_array($state, ['withdrawn', 'returned']) ? MediaAccess::ids($payload) : MediaAccess::check($payload, DB::table('posts')->where('id', $id)->value('school_id'), $state !== 'draft');
         $latest = DB::table('revisions')->insertGetId(compact('state', 'title', 'content', 'feedback') + ['post_id' => $id, 'user_id' => auth()->id(), 'created_at' => now(), 'updated_at' => now()]);
         if ($ids) {
             DB::table('revision_media')->insert(array_map(fn ($media) => ['revision_id' => $latest, 'media_id' => $media], $ids));
@@ -253,7 +283,11 @@ class PostController extends Controller
             $post = DB::table('posts')->lockForUpdate()->find($id);
             abort_unless($post && $post->live && $post->live === $request->integer('version'), 409);
             $live = DB::table('revisions')->find($post->live);
-            $this->append($id, 'withdrawn', $live->title, $live->content);
+            if ($post->latest === $post->live) {
+                $this->toDraft($post, $live);
+            } else {
+                $this->append($id, 'withdrawn', $live->title, $live->content);
+            }
             // The author's unpublished work remains editable.
             if ($post->latest !== $post->live) {
                 DB::table('posts')->where('id', $id)->update(['latest' => $post->latest]);
@@ -272,6 +306,11 @@ class PostController extends Controller
             abort_unless($p->latest === $r->integer('version'), 409, 'Another reviewer updated this post.');
             $state = $d['action'];
             abort_unless($state === 'withdrawn' ? $p->live !== null : $rev->state === 'pending', 409);
+            if ($state === 'withdrawn') {
+                $this->toDraft($p, $rev);
+
+                return redirect('/portal?all=1')->with('status', 'Moved to draft.');
+            }
             if ($state === 'published' && $p->kind === 'news') {
                 $ids = json_decode($rev->content)->related ?? [];
                 abort_if(count($ids) !== $this->related($ids)->count(), 409, 'A related activity is no longer available.');
