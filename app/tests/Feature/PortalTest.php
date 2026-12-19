@@ -215,7 +215,8 @@ class PortalTest extends TestCase
             $this->post($decision, ['action' => 'published'])->assertForbidden();
             $this->asUser($this->a)->get('/portal')->assertSee('First title');
             $version = fn () => DB::table('posts')->find($p->id)->latest;
-            $this->post($decision, ['action' => 'returned', 'version' => $version()])->assertSessionHasErrors();
+            $this->post($decision, ['action' => 'returned', 'version' => $version()])
+                ->assertSessionHasErrors(['feedback' => 'Add feedback for the author before requesting changes.']);
             $this->post($decision, ['action' => 'returned', 'feedback' => 'Please clarify', 'version' => $version()])->assertRedirect();
             $this->asUser($this->teacher)->get($base)->assertSee('Please clarify');
             $this->post($base, ['version' => $version(), 'intent' => 'submit'] + $entry)->assertRedirect();

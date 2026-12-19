@@ -386,7 +386,10 @@ class PostController extends Controller
 
     public function decide(Request $r, int $id)
     {
-        $d = $r->validate(['action' => 'required|in:published,returned,withdrawn', 'feedback' => 'required_if:action,returned|nullable|string|max:3000']);
+        $d = $r->validate(
+            ['action' => 'required|in:published,returned,withdrawn', 'feedback' => 'required_if:action,returned|nullable|string|max:3000'],
+            ['feedback.required_if' => 'Add feedback for the author before requesting changes.'],
+        );
 
         return DB::transaction(function () use ($id, $r, $d) {
             [$p,$rev] = $this->getPost($id, true);

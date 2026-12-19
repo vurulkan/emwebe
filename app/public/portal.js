@@ -182,7 +182,7 @@ function setup(form) {
                     el('resultsList').append(label);
                 }
                 el('count').textContent = data.total
-                    ? `${page} / ${data.pages} · ${data.total} results`
+                    ? `${page} / ${data.pages} · ${data.total} ${data.total === 1 ? 'result' : 'results'}`
                     : 'No matches. Try another title.';
                 el('next').disabled = page >= data.pages;
                 el('prev').disabled = page <= 1;

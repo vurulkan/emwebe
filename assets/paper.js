@@ -293,7 +293,7 @@ function draw(refresh = false, restore) {
   $('.cards').innerHTML = selection.map(card).join('');
   if (restore?.scroll == null) revealOnScroll('.cards article');
   $('#results').innerHTML = rows.length
-    ? `<span class="sr">${refresh ? 'Shuffled. ' : ''}${selection.length} items shown. ${selection.map((p) => esc(p.title)).join(', ')}</span>`
+    ? `<span class="sr">${refresh ? 'Shuffled. ' : ''}${selection.length} ${selection.length === 1 ? 'item' : 'items'} shown.${selection.map((p) => esc(p.title)).join(', ')}</span>`
     : !list(page === 'home' ? 'activities' : page).length
       ? '<p>Our partner schools will share their first posts here soon.</p>'
       : !$('#clearFilters') ? '<p>No matches. Try another country or topic.</p><button class="btn" id="reset">Clear filters</button>' : '<p>No matches. Change or clear your filters.</p>';
