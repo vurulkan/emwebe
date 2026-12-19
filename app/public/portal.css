@@ -349,4 +349,12 @@ input[type='checkbox'] {
 #signin .field {margin-top:6px}
 #signin .btn {margin-top:10px}
 }
+.access {min-height:calc(100dvh - 1px)}
+@media(max-height:410px) and (min-width:580px){
+.access .gateway {position:relative}
+.access .gateway > .back-link {position:absolute;right:4%;top:0}
+#signin { padding-top:36px;display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-items:center; width:min(100%,540px)}
+#signin h1,#signin .notice {grid-column:1/-1}
+#signin .back-link {margin:0}
+}
 

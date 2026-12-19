@@ -211,4 +211,14 @@ class PortalTest extends TestCase
         $this->assertTrue(Hash::check($data['password'], $user->fresh()->password));
         $this->assertTrue(Hash::check('password', $this->other->fresh()->password));
     }
+
+    public function test_optional_code_and_disabled_setup()
+    {
+        config(['auth.admin_sign_in_code' => false, 'auth.setup_token' => null]);
+        $this->get('/install')->assertNotFound();
+        Mail::fake();
+        $this->post('/login', ['email' => $this->a->email, 'password' => 'password'])->assertRedirect('/portal');
+        $this->assertAuthenticatedAs($this->a);
+        $this->assertFalse(session()->has('challenge'));
+    }
 }

@@ -40,14 +40,14 @@ Web kökünün adı httpdocs ise aynı düzen geçerlidir. index.php kardeş diz
 
 PHP işleminin emwebe/storage ve emwebe/bootstrap/cache dizinlerine yazabildiğini kontrol et. Dosya yöneticisi boş klasörleri atladıysa storage/app/private, storage/framework/cache/data, storage/framework/sessions, storage/framework/views, storage/logs ve bootstrap/cache klasörlerini oluştur. Herkese yazma izni verme.
 
-## 3. Veritabanı ve posta
+## 3. İlk kurulumu PHP ile yap
 
-1. phpMyAdmin'de yeni veritabanını seç. UTF-8 ile **install.sql** dosyasını bir kez içe aktar. Beş ülke, altı okul ve sıfır kullanıcı beklenir. Mevcut veritabanına bu dosyayı yeniden uygulama.
-2. emwebe/.env içinde APP_URL değerini sitenin tam HTTPS adresiyle değiştir. Sonuna eğik çizgi ekleme. APP_ENV=production, APP_DEBUG=false ve üretilen APP_KEY korunmalı.
-3. DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME ve DB_PASSWORD değerlerini panelden al. Panelin eklediği hesap öneklerini de yaz. Parolayı tırnak içinde tut.
-4. MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD ve MAIL_FROM_ADDRESS alanlarını e-posta sağlayıcına göre doldur. STARTTLS için genellikle smtp ve 587, doğrudan TLS için smtps ve 465 kullanılır. MAIL_SCHEME alanını sağlayıcının verdiği bağlantı biçimine ayarla. Davet, parola yenileme ve yönetici kodu bu hesaptan gönderilir.
-5. phpMyAdmin'de SQL sekmesine **first-admin.sql** içeriğini yapıştır. Adı ve e-postayı kendi bilgilerinle değiştir. Geçerli ve yalnız senin erişebildiğin adresi doğruladıktan sonra çalıştır. Bu adım yönetici kaydını oluşturur.
-6. Sitede /forgot adresine git. Yönetici e-postasına parola bağlantısı iste. Yeni parolayı belirle. /login üzerinden giriş yap ve e-postana gelen altı haneli kodu gir. People ekranından diğer yöneticileri ve öğretmenleri davet et.
+1. Hosting panelinde boş bir MySQL veritabanı ve yalnızca bu veritabanı için yetkili bir kullanıcı oluştur. SQL dosyası içe aktarman gerekmez.
+2. Özel `emwebe/.env` dosyasına APP_URL için sitenin HTTPS adresini, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME ve DB_PASSWORD için paneldeki değerleri gir. APP_ENV=production, APP_DEBUG=false ve paketteki APP_KEY değerini koru.
+3. Davet ve parola sıfırlama için MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, MAIL_FROM_ADDRESS ve MAIL_SCHEME ayarlarını yap. Yönetici girişinde e-posta kodu varsayılan olarak açık. Kapatmak için ADMIN_SIGN_IN_CODE=false kullan.
+4. HTTPS üzerinden `/install` adresini aç. Özel .env dosyasındaki SETUP_TOKEN değerini kurulum anahtarı alanına yapıştır. İlk yöneticinin adını, e-postasını ve parolasını gir. Uygulama tabloları, beş ülkeyi, altı okulu ve ilk yöneticiyi oluşturur. Örnek içerikler ve test kullanıcıları yüklenmez.
+5. Başarılı kurulumdan sonra /login açılır. /install otomatik kapanır. .env içindeki SETUP_TOKEN değerini boşalt. People ekranından diğer kullanıcıları davet et.
+6. Kurulum engellenirse veritabanının boş olduğunu, bağlantı ayarlarını, PHP yazma yetkilerini ve özel storage/logs kayıtlarını kontrol et. Mevcut sitelerde kurulum ekranını kullanma.
 
 ## 4. Kontrol
 

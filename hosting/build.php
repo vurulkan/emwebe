@@ -31,7 +31,7 @@ foreach (glob("$root/assets/*") as $file) {
 $index = str_replace("__DIR__.'/../", "__DIR__.'/../emwebe/",file_get_contents("$root/app/public/index.php"));
 $index = str_replace('$app->handleRequest', '$app->usePublicPath(__DIR__);'.PHP_EOL.'$app->handleRequest',$index);
 file_put_contents("$public/index.php",$index);
-file_put_contents("$core/.env",str_replace('GENERATE_LOCALLY','base64:'.base64_encode(random_bytes(32)),file_get_contents(__DIR__.'/production.env.example')));
+file_put_contents("$core/.env",str_replace(['GENERATE_LOCALLY','GENERATE_SETUP_KEY'],['base64:'.base64_encode(random_bytes(32)),bin2hex(random_bytes(32))],file_get_contents(__DIR__.'/production.env.example')));
 echo $out.PHP_EOL;
 $proc=proc_open([PHP_BINARY,$composer,'install','--no-dev','--no-scripts','--no-plugins','--prefer-dist','--no-progress','--no-interaction','--optimize-autoloader'],[STDIN,STDOUT,STDERR],$pipes,$core);
 if (proc_close($proc)!==0) throw new RuntimeException('Composer failed');

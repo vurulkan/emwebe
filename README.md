@@ -10,6 +10,14 @@ Hazır paket bilgisayarda `dist/EmWeBe-hosting.zip` yolundadır. Özel uygulama 
 
 Yerel Laravel sitesinde henüz yayın yoksa tasarım örnekleri gösterilir. Hosting paketinde yalnız onaylanmış yayınlar görünür. Kapak seçilmediğinde temsili çizimler kullanılır.
 
+Yeni kurulumda boş MySQL veritabanı oluştur, .env ayarlarını gir ve `/install` ekranından ilk yönetici hesabını oluştur. PHP tabloları ve okul kayıtlarını hazırlar. Yönetici giriş kodu `ADMIN_SIGN_IN_CODE` ile yönetilir. Geliştirme sunucusunda kapalıdır.
+
+## Silme ve kullanım bilgisi
+
+**My posts** veya **All posts** içinde **Move to draft** ile yayını kaldır. Yalnız yayında sürümü kalmamış taslaklarda **Delete draft** görünür. Silme işlemi yazının sürüm geçmişini de kaldırır.
+
+**Media library → Used in** güncel sürümlerdeki kullanım yerlerini gösterir. Kapak, galeri ve metin içindeki ekler dahildir. Henüz onaylanmamış düzenlemelerde önceki yayının ekleri korunur. Güncel sürümlerde kullanılmayan medyayı yükleyen kişi veya yönetici silebilir. Eski sürüm kayıtları tek başına silmeyi engellemez.
+
 ## Medya ekleme
 
 Partner portalında **Media library** ile okul arşivini aç veya yazı içinde **Add media** seç. **Upload files or add YouTube** ile her dosyaya açıklama, izin kaydı ve son geçerlilik tarihini ekle. Videolar için metin dökümü veya sessiz video açıklaması gir ve altyazı kontrolünü onayla. Çocukların adlarını, iletişim bilgilerini veya imzalı izin belgelerini yükleme.

@@ -125,4 +125,37 @@ class MediaTest extends TestCase
         $this->upload(['file' => UploadedFile::fake()->image('ok.jpg')])->assertUnprocessable();
         $this->assertEmpty(Storage::disk('local')->allFiles());
     }
+
+    public function test_used_media_and_live_posts_require_explicit_removal()
+    {
+        Process::fake();
+        $this->upload(['file' => UploadedFile::fake()->image('cover.jpg')])->assertCreated();
+        $photo = DB::table('media')->find(1);
+        $url = $this->publish([['type' => 'paragraph', 'text' => 'Start']], 1);
+        $this->getJson('/portal/library?school_id=2')->assertJsonPath('data.0.uses.0.url', $url)->assertJsonPath('data.0.canDelete', false);
+        $this->deleteJson('/portal/library/1')->assertConflict();
+        $this->deleteJson('/portal/posts/1', ['version' => 2])->assertConflict();
+        $this->flushSession()->actingAs($this->teacher)->postJson('/portal/posts/1', ['intent' => 'draft', 'version' => 2, 'title' => 'Updated', 'blocks' => [['type' => 'paragraph', 'text' => 'No cover']]])->assertOk();
+        $this->deleteJson('/portal/library/1')->assertConflict();
+        $this->deleteJson('/portal/posts/1', ['version' => 3])->assertConflict();
+        $this->post('/portal/posts/1/draft', ['version' => 3])->assertRedirect();
+        $this->get($url)->assertNotFound();
+        $this->deleteJson('/portal/library/1')->assertNoContent();
+        Storage::disk('local')->assertMissing([$photo->path, $photo->thumb]);
+        $this->deleteJson('/portal/posts/1', ['version' => 3])->assertConflict();
+        $this->delete('/portal/posts/1', ['version' => 4])->assertRedirect();
+        $this->assertDatabaseCount('posts', 0);
+        $this->assertDatabaseCount('revisions', 0);
+    }
+
+    public function test_administrator_can_delete_only_after_moving_to_draft()
+    {
+        $this->upload(['url' => 'https://youtu.be/ABCDEFGHIJK'])->assertCreated();
+        $this->publish([['type' => 'media', 'text' => '1']]);
+        $this->post('/portal/posts/1/draft', ['version' => 2])->assertRedirect();
+        $this->get('/portal?all=1')->assertSee('Delete draft');
+        $this->deleteJson('/portal/library/1')->assertConflict();
+        $this->delete('/portal/posts/1', ['version' => 3])->assertRedirect();
+        $this->deleteJson('/portal/library/1')->assertNoContent();
+    }
 }
