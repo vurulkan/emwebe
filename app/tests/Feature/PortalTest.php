@@ -48,7 +48,9 @@ class PortalTest extends TestCase
 
     public function test_home_and_access()
     {
-        $this->get('/')->assertOk();
+        $this->get('/')->assertOk()->assertViewHas('samples', false)
+            ->assertSee('id="homepage"', false)->assertSee('/assets/paper.js')
+            ->assertDontSee('/assets/portal.js');
         $this->get('/login')->assertOk();
         $this->get('/portal')->assertRedirect('/login');
         $this->assertDatabaseCount('schools', 6);
@@ -154,6 +156,9 @@ class PortalTest extends TestCase
             $this->get($url)->assertOk()->assertSee('Approved')->assertDontSee('Please clarify');
             $this->asUser($this->teacher)->postJson($base, ['version' => $version(), 'title' => 'Future'] + $entry)->assertOk();
             $this->get($url)->assertSee('Approved')->assertDontSee('Future');
+            $this->get('/')->assertViewHas('posts', fn ($posts) => $posts->count() === 1 && $posts->first()['title'] === 'Approved'
+                && $posts->first()['href'] === $url
+            )->assertDontSee('Future');
             $this->post($base.'/submit', ['version' => $version()])->assertRedirect();
             $this->asUser($this->b)->post($decision, ['version' => $version(), 'action' => 'withdrawn'])->assertRedirect();
             $this->get($url)->assertNotFound();
@@ -202,7 +207,7 @@ class PortalTest extends TestCase
         $token = Notification::sent($user, ResetPassword::class)->last()->token;
         $data['password'] = $data['password_confirmation'] = 'another-password-55';
         $this->post('/reset', $data + compact('token'))->assertRedirect('/login');
-        $this->assertTrue(Hash::check($data['password'],$user->fresh()->password));
-        $this->assertTrue(Hash::check('password',$this->other->fresh()->password));
+        $this->assertTrue(Hash::check($data['password'], $user->fresh()->password));
+        $this->assertTrue(Hash::check('password', $this->other->fresh()->password));
     }
 }

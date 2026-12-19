@@ -3,9 +3,10 @@ Object.assign(paths, {
   shuffle: 'M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c1.5 0 2.7-1 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3',
   calm: 'M12 20C4 19 2 15 2 9q10 1 10 11Zm0 0Q22 18 22 9q-9 1-10 11M7 10q1-4 5-7 4 3 5 7',
 });
+const site = window.publicSite;
 const logo = `<a class="logo" href="#home" aria-label="Erasmus+ EmWeBe home">
- <img src="erasmus-logo.png" alt="Erasmus+" width="283" height="235">
- <span class="children"><img src="emwebe_logo.png" alt="" width="1386" height="1135"></span>
+ <img src="${site ? '/' : ''}erasmus-logo.png" alt="Erasmus+" width="283" height="235">
+ <span class="children"><img src="${site ? '/' : ''}emwebe_logo.png" alt="" width="1386" height="1135"></span>
  <b><span>Em</span><span>We</span><span>Be</span></b></a>`;
 const navPages = {
   home: 'Home',
@@ -27,10 +28,15 @@ $('header').innerHTML = `<a class="skip" href="#main">Skip to content</a>
    .join('')}
  <div class="drop"><button id="resourceToggle" aria-expanded="false" aria-controls="links">Resources ${icon('down')}</button>
  <div id="links" hidden>${resourceKeys.map((k) => `<a href="#${k}">${types[k]}</a>`).join('')}</div></div></nav>
- <div class="actions"><a href="#portal" class="btn login">${icon('user')}<span>Partner portal</span></a>
+ <div class="actions"><a href="${site?.portal || '#portal'}" class="btn login">${icon('user')}<span>Partner portal</span></a>
  <button id="menu" aria-label="Menu" aria-controls="nav" aria-expanded="false">${icon('menu')}</button></div></div>`;
 $('footer').innerHTML =
   `<div class="wrap">${logo}<span>Empowering Schools to Promote SEN Students Wellbeing</span><a href="#home">Home ${icon('arrow')}</a></div>`;
+if (site?.detail) {
+  document
+    .querySelectorAll('header a[href^="#"]:not(.skip), footer a')
+    .forEach((a) => (a.href = '/' + a.hash));
+}
 const menu = $('#menu'),
   drop = $('.drop'),
   trigger = $('#resourceToggle');
@@ -89,18 +95,20 @@ document.addEventListener('keydown', (e) => {
 function card(p) {
   const country = countryOf(p),
     image = p.files?.find((m) => m.type === 'image');
-  const cover = image?.pic
-    ? photo(image.pic)
-    : image
-      ? `<img class="photo" loading="lazy" decoding="async" src="${image.url}" alt="">`
-      : p.pic
-        ? photo(p.pic)
-        : `<div class="photo fallback">${icon('book')}</div>`;
+  const cover = p.illustration
+    ? `<div class="photo pic${p.illustration}" aria-hidden="true"></div>`
+    : image?.pic
+      ? photo(image.pic)
+      : image
+        ? `<img class="photo" loading="lazy" decoding="async" src="${image.url}" alt="">`
+        : p.pic
+          ? photo(p.pic)
+          : `<div class="photo fallback">${icon('book')}</div>`;
   return `<article>${cover}<div class="caption"><div class="meta">${flag(country)}${countries()[country]}<span>${p.topic ? topics[p.topic] : schools[p.school][2]}${p.duration ? ' · ' + p.duration + ' min' : ''}</span></div>
  <h3><a href="${detailLink(p)}" data-card="${p.id}">${esc(p.title)}${icon('arrow')}</a></h3></div></article>`;
 }
 
-const detailLink = (p) => `#${p.kind}/${p.id}`;
+const detailLink = (p) => p.href || `#${p.kind}/${p.id}`;
 const sectionName = (kind) => navPages[kind] || types[kind];
 history.scrollRestoration = 'manual';
 
@@ -116,6 +124,10 @@ function followCard(link) {
     focus: link.dataset.card,
   };
   history.replaceState(state, '');
+  if (!link.hash) {
+    location.assign(link.href);
+    return;
+  }
   history.pushState({ origin: current }, '', link.hash);
   route();
 }
@@ -258,8 +270,10 @@ function draw(refresh = false, restore) {
   if (restore?.scroll == null) revealOnScroll('.cards article');
   $('#results').innerHTML = rows.length
     ? `<span class="sr">${refresh ? 'Shuffled. ' : ''}${selection.length} items shown. ${selection.map((p) => esc(p.title)).join(', ')}</span>`
-    : '<p>No matches. Try another country or topic.</p><button class="btn" id="reset">Clear filters</button>';
-  if (!rows.length)
+    : !list(page === 'home' ? 'activities' : page).length
+      ? '<p>Our partner schools will share their first posts here soon.</p>'
+      : '<p>No matches. Try another country or topic.</p><button class="btn" id="reset">Clear filters</button>';
+  if ($('#reset'))
     $('#reset').onclick = () => {
       topic = 0;
       filters();
@@ -318,6 +332,7 @@ function route() {
   main.classList.toggle('restoring', history.state?.scroll != null);
   const [key, id] = location.hash.slice(1).split('/');
   document.body.classList.toggle('in-portal', key === 'portal');
+  if (key === 'portal' && site) return location.replace(site.portal);
   if (key === 'portal') {
     navigation(false);
     portalRoute();
@@ -339,6 +354,7 @@ function route() {
   trigger.classList.toggle('active', resourceKeys.includes(active));
   topic = saved?.topic || 0;
   if (id) {
+    if (item?.href && item.kind === key) return location.replace(item.href);
     if (item?.kind === key) showPage(item);
     else
       main.innerHTML =
@@ -359,10 +375,16 @@ function route() {
  </div></section>`;
   }
   if (!id) filters(saved);
-  main.insertAdjacentHTML(
-    'beforeend',
-    '<p class="sample-note">Demo · Stories, activities and resources are examples. Images are AI-generated.</p>',
-  );
+  if (site && !site.samples && published.size)
+    main.insertAdjacentHTML(
+      'beforeend',
+      '<p class="sample-note">Cover images are AI-generated illustrations.</p>',
+    );
+  if (!site || site.samples)
+    main.insertAdjacentHTML(
+      'beforeend',
+      '<p class="sample-note">Demo · Stories, activities and resources are examples. Images are AI-generated.</p>',
+    );
   const focusTarget = saved?.focus && main.querySelector('[data-card="' + saved.focus + '"]');
   (focusTarget || main).focus({ preventScroll: true });
   if (saved?.scroll != null) window.scrollTo({ top: saved.scroll, behavior: 'instant' });
@@ -374,5 +396,10 @@ function route() {
       '#project, #partners h2, #partners li, .detail .reading > :not(section), .detail .reading section > :not(.cards), .detail .cards article',
     );
 }
-window.addEventListener('hashchange', route);
-route();
+if (!site?.detail) {
+  window.addEventListener('hashchange', route);
+  route();
+} else {
+  $('#print').onclick = () => window.print();
+  revealOnScroll('.reading > p, .reading > h2, .related-activities');
+}

@@ -15,16 +15,16 @@ main.wrap {
 .between {
     justify-content: space-between;
 }
-main h1 {
+#screen h1 {
     width: auto;
     max-width: none;
     font-size: clamp(2.25rem, 5vw, 4.4rem);
     margin: 12px 0 24px;
 }
-main h2 {
+#screen h2 {
     font-size: 1.6rem;
 }
-main a,
+#screen a,
 header .row a:not(.btn),
 button {
     color: var(--primary);
@@ -34,7 +34,7 @@ main a:hover,
 button:hover {
     text-decoration: underline;
 }
-main .btn,
+#screen .btn,
 header .btn {
     color: white;
 }
@@ -46,23 +46,11 @@ header .btn {
     grid-template-columns: minmax(0, 1fr);
 }
 .columns,
-.access,
 .tiles {
     display: grid;
     gap: 24px;
     align-items: start;
     grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
-}
-.access {
-    align-items: center;
-}
-.access img {
-    width: 100%;
-    height: auto;
-}
-.access h2 {
-    text-align: center;
-    font-size: 2rem;
 }
 .tiles {
     grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
@@ -177,12 +165,8 @@ input[type='checkbox'] {
     scroll-margin-block: 160px;
 }
 @media (max-width: 800px) {
-    .columns,
-    .access {
+    .columns {
         grid-template-columns: minmax(0, 1fr);
-    }
-    .access:not(.hero) > div {
-        display: none;
     }
     .row {
         gap: 10px;
@@ -204,5 +188,43 @@ input[type='checkbox'] {
     .block:last-child,
     .panel.stack form {
         animation: settle 0.2s ease-out;
+    }
+}
+#composer.stack {
+    grid-template-columns: minmax(0, 1fr);
+}
+#signin .field {
+    margin-top: 20px;
+}
+#signin .btn {
+    margin: 26px 0 16px;
+}
+#signin .back-link {
+    display: inline-flex;
+    padding: 10px 0;
+}
+#signin .notice {
+    margin-top: 16px;
+    display: block;
+}
+#screen .panel h2 {
+    font-size: 1.35rem;
+}
+#screen .btn,
+#screen .btn:hover {
+    color: white;
+}
+#screen .block {
+    background: var(--soft);
+}
+#screen .block select {
+    width: auto;
+}
+#screen .soft {
+    color: var(--accent);
+}
+@media (max-width: 800px) {
+    #composer .columns > aside {
+        grid-row: 1;
     }
 }

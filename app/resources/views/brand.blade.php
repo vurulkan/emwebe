@@ -1,0 +1,1 @@
+<a class="logo" href="/" aria-label="EmWeBe home"><img src="/erasmus-logo.png" width="283" height="235" alt="Erasmus+"><span class="children"><img src="/emwebe_logo.png" width="1386" height="1135" alt=""></span><b><span>Em</span><span>We</span><span>Be</span></b></a>

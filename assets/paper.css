@@ -622,6 +622,22 @@ a[data-card]:focus-visible::after {
   grid-column: 1;
   grid-row: 1;
 }
+.text-cover {
+  margin: 0 0 24px;
+}
+.text-cover .photo {
+  border-radius: 22px;
+}
+.text-cover figcaption {
+  font-size: 0.85rem;
+  margin-top: 5px;
+  color: var(--copy);
+}
+@media print {
+  .text-cover {
+    display: none;
+  }
+}
 .reading > p.story,
 .reading section > p {
   font-size: 1.17rem;

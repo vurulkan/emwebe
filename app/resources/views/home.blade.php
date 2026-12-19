@@ -1,10 +1,24 @@
-@extends('layout')
+@extends('public')
 @section('body')
-<div class="access hero"><div><h1>Every child <em>belongs here.</em></h1>
-<p>Six schools in five countries support children with special educational needs through art, sport, relaxation and outdoor learning.</p></div>
-<img width="680" height="454" src="/assets/play.webp" alt=""></div>
-<div class="stack"><h2>From our schools</h2>
-<div class="row"><a href="/">All</a>@foreach(\App\Http\Controllers\PostController::TYPES as $key=>$label)<a class="soft" href="/?kind={{$key}}">{{$label}}</a>@endforeach</div>
-<div class="tiles">@forelse($posts as $item) @include('tile') @empty<p>Published posts will appear here.</p>@endforelse</div>
-{{$posts->links('pager')}}</div>
+<noscript><h1>Every child belongs here.</h1>
+@foreach($posts as $post)<p><a href="{{$post['href']}}">{{$post['title']}}</a></p>@endforeach
+<a href="/login">Partner portal</a></noscript>
 @endsection
+@push('templates')
+<template id="homepage">
+      <section class="hero">
+        <div class="intro"></div>
+        <img src="assets/play.webp" width="1536" height="1024" alt="" fetchpriority="high" />
+      </section>
+      <section id="activities" aria-labelledby="activity-title">
+        <div class="wrap">
+          <div class="tools"></div>
+          <div id="results" aria-live="polite"></div>
+          <div class="cards"></div>
+          <p class="note"></p>
+        </div>
+      </section>
+      <section id="project" class="wrap"></section>
+      <section id="partners" class="wrap"></section>
+    </template>
+@endpush

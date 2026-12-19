@@ -2,7 +2,15 @@
 
 İngilizce eğitim ve etkinlik portalı. [Durum ve aşamalar](milestones/status.md) · [Tasarım](DESIGN.md)
 
-## Yerel geliştirme
+## Paylaşımlı hosting
+
+**[Elle kurulum rehberi](hosting/README.md)** adımlarını izle. Hosting paketi PHP 8.3 veya 8.4, MySQL 8 ve Apache uyumlu web kökü için hazırlanır. Docker, SSH, Composer veya kalıcı kuyruk işlemi sunucuda gerekmez. Özel uygulama dizini web kökünün yanında durur.
+
+Hazır paket bilgisayarda `dist/EmWeBe-hosting.zip` yolundadır. Özel uygulama anahtarı içerdiği için GitHub'a eklenmez. Yeni kopya için bilgisayarında `php hosting/build.php /tam/yol/composer.phar` çalıştır.
+
+Yerel Laravel sitesinde henüz yayın yoksa tasarım örnekleri gösterilir. Hosting paketinde yalnız onaylanmış yayınlar görünür. Kapak çizimleri temsilidir. Öğretmenlerin kendi dosyalarını yüklemesi M3 aşamasındadır.
+
+## İsteğe bağlı yerel MySQL testi
 
 Docker Desktop ile Linux kapsayıcılarını aç. İlk kurulum için PowerShell'de proje kökünden çalıştır.
 
@@ -16,7 +24,7 @@ docker compose build web
 docker compose run --rm web composer install
 docker compose run --rm web php artisan key:generate
 docker compose run --rm web php artisan migrate --seed
-docker compose up -d
+docker compose up -d db web
 docker compose exec web php artisan emwebe:admin
 ```
 
@@ -24,6 +32,6 @@ docker compose exec web php artisan emwebe:admin
 
 - http://localhost:8088 üzerinden uygulamayı aç.
 - `docker compose exec web php artisan test` geçici SQLite üzerinde çalışır. Yerel site MySQL 8.4 kullanır.
-- `docker compose down` servisleri durdurur. Yeniden başlatmak için `docker compose up -d` kullan.
-- Kuyruk işçisini kod değiştiğinde `docker compose restart worker` ile yenile.
+- `docker compose down` servisleri durdurur. Yeniden başlatmak için `docker compose up -d db web` kullan.
+- Yalnızca yerel video ölçümünde `docker compose up -d worker` ile test işçisini başlat.
 - Statik tasarım referansı için kökteki index.html dosyasını doğrudan aç. Bu demo kayıtları kalıcı değildir. Web sunucusunun kökü yalnız app/public olmalı.

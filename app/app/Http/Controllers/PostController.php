@@ -13,6 +13,20 @@ class PostController extends Controller
 
     const TOPICS = ['Arts', 'Sports', 'Relaxation', 'Outdoor'];
 
+    // Decorative artwork for text-only posts, separate from documentary photos.
+    private function illustration($post): int
+    {
+        $choices = match (json_decode($post->content)->topic ?? $post->kind) {
+            'Arts' => [1, 5, 9],
+            'Sports' => [3, 6],
+            'Relaxation' => [7, 8],
+            'Outdoor' => [2, 4],
+            default => [1, 2, 3, 7, 9],
+        };
+
+        return $choices[($post->id - 1) % count($choices)];
+    }
+
     public static function url($p): string
     {
         return (in_array($p->kind, ['news', 'activities']) ? '/' : '/resources/').$p->kind.'/'.$p->slug;
@@ -20,18 +34,35 @@ class PostController extends Controller
 
     private function published()
     {
-        return DB::table('posts as p')->join('revisions as r', 'r.id', '=', 'p.live')->join('schools as s', 's.id', '=', 'p.school_id')->join('countries as c', 'c.id', '=', 's.country_id')->select('p.*', 'r.title', 'r.content', 's.city', 'c.name as country');
+        return DB::table('posts as p')->join('revisions as r', 'r.id', '=', 'p.live')->join('schools as s', 's.id', '=', 'p.school_id')->join('countries as c', 'c.id', '=', 's.country_id')->select('p.*', 'r.title', 'r.content', 's.city', 's.name as school', 'c.name as country');
     }
 
     public function home()
     {
-        return view('home', ['posts' => $this->published()->when(request('kind'), fn ($q, $k) => $q->where('p.kind', $k))->orderByDesc('r.id')->paginate(12)->withQueryString()]);
+        $posts = $this->published()->orderBy('p.id')->get()->map(function ($post) {
+            $content = json_decode($post->content);
+
+            return [
+                'id' => $post->id, 'title' => $post->title, 'kind' => $post->kind,
+                'href' => self::url($post), 'city' => $post->city,
+                'category' => $content->topic ?? null, 'duration' => $content->duration ?? null,
+                'position' => $content->position ?? null,
+                'illustration' => $this->illustration($post),
+            ];
+        });
+
+        return view('home', [
+            'posts' => $posts,
+            'samples' => app()->environment('local') && $posts->isEmpty(),
+        ]);
     }
 
     public function read(string $kind, string $slug)
     {
         $p = $this->published()->where(['kind' => $kind, 'slug' => $slug])->first();
         abort_unless($p, 404);
+
+        $p->illustration = $this->illustration($p);
 
         return $this->show($p, $p, false);
     }
@@ -227,7 +258,7 @@ class PostController extends Controller
             }
             $this->append($id, $state, $rev->title, $rev->content, $d['feedback'] ?? null);
 
-            return redirect('/portal')->with('status','Decision recorded.');
+            return redirect('/portal')->with('status', 'Decision recorded.');
         });
     }
 }

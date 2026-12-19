@@ -6,6 +6,8 @@
 
 [Prototipi aç](../index.html) · [Ürün kararları](../PRODUCT.md) · [Tasarım](../DESIGN.md) · [Teknik plan](../tasks/plan.md)
 
+[Laravel ana sayfası](../.impeccable/review/laravel-live1.png) · [Giriş](../.impeccable/review/laravel-live2.png) · [Yönetici](../.impeccable/review/laravel-realadmin.png) · [Editör](../.impeccable/review/laravel-realedit.png) · [Yayımlanmış etkinlik](../.impeccable/review/laravel-finalreal.png)
+
 ## Aşamalar
 
 | Aşama ve görevler | Durum | Biten / toplam | Sıradaki iş |
@@ -52,7 +54,7 @@ Prototip tarayıcıda çalışır. Yenileme, oturumu ve deneme kayıtlarını si
 
 ## Ortam ve açık kararlar
 
-Docker Compose altında PHP 8.5, Composer 2, Laravel 13, MySQL 8.4, FFmpeg ve kuyruk işçisi çalışıyor. Uygulama http://localhost:8088 adresinde. İlk yönetici, kurulum rehberindeki komutla oluşturulur. SMTP teslimi, hedef sunucudaki medya ölçümleri, gerçek maliyetler ve kurumlar arası teyitler bekleniyor. Yerel ölçümü [M0](M0-hazirlik.md) dosyasında bulabilirsin.
+Hedef [paylaşımlı hosting ve elle kurulum](../hosting/README.md). PHP 8.3 veya 8.4 ve MySQL 8 için özel emwebe dizini ve public_html içeren paket hazırlanır. Docker yalnızca yerel testlerde kullanılır. http://localhost:8088 adresindeki Laravel uygulaması yayın yoksa tasarım örneklerini gösterir. Canlı sitede örnek kayıtlar görünmez. Hosting sağlayıcısına ait SMTP, video kapasitesi, giderler ve kurum teyitleri bekleniyor.
 
 ## Güncelleme yöntemi
 
@@ -72,4 +74,5 @@ Docker Compose altında PHP 8.5, Composer 2, Laravel 13, MySQL 8.4, FFmpeg ve ku
 | 19.12.2026 | Geçişler | index.html, motion.css, paper.js, portal.js ve gallery.js güncellendi. Ana sayfa ve fotoğraf penceresinin standart ve azaltılmış hareket kayıtları incelendi. Mobil genişlikte bir kez belirme ve geri dönüş, hızlı Esc ve ok tuşları denendi. Üretim görevleri açık kaldı. |
 | 19.12.2026 | M0.2–M0.3 | Docker Compose, MySQL, özel disk ve kuyruk denendi. Sentetik video testi geçti. Hedef ortam ve kurumsal kararlar açık. |
 | 19.12.2026 | M1 ve M2 | Laravel uygulamasında 8 test, 201 doğrulama geçti. Chrome'da geçici öğretmen hesabıyla 360 px genişlikte blok taşıma, otomatik kayıt, yenileme ve gönderim denendi. Composer bağımlılık denetiminde bilinen açık raporlanmadı. |
+| 19.12.2026 | Arayüz ve hosting | Laravel ana sayfası ve tam sayfa giriş Impeccable tasarımına bağlandı. Panelin yan menüsü ve mobil düzeni yenilendi. ZIP ayrı klasöre açıldı. Temiz MySQL'e SQL aktarımı, yönetici oluşturma, yerel posta günlüğü ile parola ve kod, yayın ve ziyaretçi görünümü denendi. Son test turunda 8 test ve 215 doğrulama geçti. Gerçek hosting ve SMTP denenmedi. |
 

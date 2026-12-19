@@ -1,16 +1,39 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{ $title ?? 'EmWeBe' }} · EmWeBe</title>
-<link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/paper.css">
-<link rel="stylesheet" href="/assets/motion.css"><link rel="stylesheet" href="/portal.css">
+<title>{{ $title ?? 'Partner portal' }} · EmWeBe</title>
+@foreach(['site','paper','portal','motion'] as $css)
+<link rel="stylesheet" href="/assets/{{$css}}.css">
+@endforeach
+<link rel="stylesheet" href="/portal.css">
 <script src="/portal.js" defer></script></head>
-<body class="paper"><header><div class="wrap bar">
-<a class="logo" href="/" aria-label="EmWeBe home"><img src="/erasmus-logo.png" alt="Erasmus+"><span class="children"><img src="/emwebe_logo.png" alt=""></span><b><span>Em</span><span>We</span><span>Be</span></b></a>
-<div class="row">@auth<a href="/portal">My workspace</a>@if(auth()->user()->admin)<a href="/people">People</a>@endif
-<form method="post" action="/logout">@csrf<button>Sign out</button></form>
-@else<a class="btn" href="/login">Partner portal</a>@endauth</div></div></header>
-<main id="main" class="wrap">
-@if(session('status'))<p class="notice" role="status">{{session('status')}}</p>@endif
-@if($errors->any())<div class="notice error" role="alert">@foreach($errors->all() as $error)<p>{{$error}}</p>@endforeach</div>@endif
+<body class="paper in-portal">
+<main id="main" tabindex="-1">
+@guest
 @yield('body')
+@else
+@php($user=auth()->user())
+@php($queuePage=request()->is('portal')&&!request()->boolean('all')&&$user->admin)
+<div class="workspace">
+<aside class="rail"><div class="rail-brand">@include('brand')</div>
+<div class="rail-menu" role="navigation" aria-label="Portal">
+@if($user->admin)
+<a href="/portal" @if($queuePage)aria-current="page"@endif>Review queue</a>
+@endif
+<a href="/portal{{$user->admin?'?all=1':''}}" @if(!$queuePage && request()->is('portal'))aria-current="page"@endif>{{$user->admin?'All posts':'My posts'}}</a>
+<a href="/portal/new" @if(request()->is('portal/new'))aria-current="page"@endif>New post</a>
+@if($user->admin)<a href="/people" @if(request()->is('people'))aria-current="page"@endif>People</a>@endif
+<a class="siteLink" href="/">View website ↗</a>
+</div>
+<div class="rail-foot"><img src="/assets/play.webp" alt=""><p>Every child belongs here.</p></div>
+</aside>
+<div class="desk">
+<div class="deskbar">
+<a class="miniBrand" href="/">EmWeBe</a>
+<strong>{{$user->admin?'Admin panel':'Partner portal'}}</strong>
+<div class="identity"><span class="initial">{{mb_substr($user->name,0,1)}}</span><div>{{$user->name}}<small>{{$user->admin?'Administrator':'Teacher'}}</small></div></div>
+<form method="post" action="/logout">@csrf<button id="logout" aria-label="Sign out"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H4v16h6M10 12h11m-5-5 5 5-5 5"/></svg><span>Sign out</span></button></form>
+</div>
+<div class="workarea">@include('alerts')<div id="screen">@yield('body')</div></div>
+</div></div>
+@endguest
 </main></body></html>

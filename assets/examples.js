@@ -268,7 +268,15 @@ examples.find((p) => p.id === 18).gallery = [6];
 examples.find((p) => p.id === 19).gallery = [4, 7];
 examples.find((p) => p.id === 16).collection = 1;
 examples.find((p) => p.id === 17).collection = 2;
-const published = new Map(examples.map((x) => [x.id, { ...x, locale: 'en' }]));
+const catalog =
+  window.publicSite && !window.publicSite.samples
+    ? window.publicSite.posts.map((post) => ({
+        ...post,
+        school: schools.findIndex((school) => school[2] === post.city),
+        topic: Math.max(0, topics.indexOf(post.category)),
+      }))
+    : examples;
+const published = new Map(catalog.map((x) => [x.id, { ...x, locale: 'en' }]));
 const esc = (value) =>
   String(value ?? '').replace(
     /[&<>"']/g,
@@ -276,4 +284,8 @@ const esc = (value) =>
   );
 const countryOf = (p) => schools[p.school][0];
 const photo = (n) => `<div role="img" aria-label="${photos[n]}" class="photo pic${n}"></div>`;
-const list = (kind) => [...published.values()].filter((p) => p.kind === kind).reverse();
+const list = (kind) => {
+  const rows = [...published.values()].filter((p) => p.kind === kind).reverse();
+  if (['course', 'guidebook'].includes(kind)) rows.sort((a, b) => (a.position || 0) - (b.position || 0));
+  return rows;
+};

@@ -1,24 +1,28 @@
 @extends('layout')
 @section('body')
 <div class="access">
-<div><img width="680" height="454" src="/assets/play.webp" alt=""><h2>Every child <em>belongs here.</em></h2></div>
-<form class="panel stack" method="post" action="/{{$mode}}">@csrf
-<h1>{{['login'=>'Partner sign in','verify'=>'Check your email','reset'=>'Set your password','forgot'=>'Reset password'][$mode]}}</h1>
+<div class="welcome">@include('brand')
+<div class="welcome-content"><img class="access-art" width="1536" height="1024" src="/assets/play.webp" alt=""><p>Every child <em>belongs here.<svg class="line" viewBox="0 0 350 28" aria-hidden="true" preserveAspectRatio="none"><path fill="#ffcb38" d="M1 18Q130-10 333 8L343 11Q226 4 83 17Q215 4 349 17L343 22Q207 11 28 27L17 24L39 19L4 23Z"/></svg></em></p></div></div>
+<div class="gateway"><a href="/" class="back-link">← Back to website</a>
+<form id="signin" method="post" action="/{{$mode}}">@csrf
+<h1>{{['login'=>'Partner portal','verify'=>'Check your email','reset'=>'Set your password','forgot'=>'Reset password'][$mode]}}</h1>
+@if($mode==='login')<p>Sign in to manage your school’s posts.</p>@endif
+@include('alerts')
 @if($mode==='verify')
 <p>Enter the six-digit code we sent you. It expires in five minutes.</p>
-<label>Sign-in code<input name="code" required inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+<label class="field">Sign-in code<input name="code" required inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
 @else
-<label>Email<input type="email" name="email" required value="{{old('email',request('email'))}}" autocomplete="username"></label>
+<label class="field">Email<input type="email" name="email" required value="{{old('email',request('email'))}}" autocomplete="username"></label>
 @if($mode!=='forgot')
-<label>Password<input type="password" name="password" required autocomplete="{{$mode==='login'?'current-password':'new-password'}}"></label>
+<label class="field">Password<input type="password" name="password" required autocomplete="{{$mode==='login'?'current-password':'new-password'}}"></label>
 @endif
 @if($mode==='reset')
 <input type="hidden" name="token" value="{{request()->route('token')}}">
-<label>Confirm password<input type="password" name="password_confirmation" required autocomplete="new-password"></label>
+<label class="field">Confirm password<input type="password" name="password_confirmation" required autocomplete="new-password"></label>
 <p>Use at least 12 characters.</p>
 @endif
 @endif
 <button class="btn">{{['login'=>'Sign in','verify'=>'Verify code','reset'=>'Save password','forgot'=>'Email me a link'][$mode]}}</button>
-<a href="{{$mode==='login'?'/forgot':'/login'}}">{{$mode==='login'?'Forgot password?':'Back to sign in'}}</a>
-</form></div>
+<a class="back-link" href="{{$mode==='login'?'/forgot':'/login'}}">{{$mode==='login'?'Forgot password?':'Back to sign in'}}</a>
+</form></div></div>
 @endsection

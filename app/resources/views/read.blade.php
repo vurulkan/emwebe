@@ -1,14 +1,22 @@
-@extends('layout',['title'=>$rev->title])
+@extends($private?'layout':'public',['title'=>$rev->title])
 @section('body')
-<div class="reader stack">
-@if($private)<a href="/portal">← Workspace</a><p>{{ucfirst($rev->state)}} · English</p>
-@else<a href="/">← Home</a><p>{{$p->country}} · {{$p->city}}</p>@endif
+@if($private)
+<div class="reader stack"><a href="/portal">← Workspace</a><p>{{ucfirst($rev->state)}} · English</p><h1>{{$rev->title}}</h1>
+@else
+<div class="wrap detail">
+<div class="trail"><a class="more" href="/#{{$p->kind}}">← Back to {{$p->kind==='activities'?'Activities':\App\Http\Controllers\PostController::TYPES[$p->kind]}}</a><button id="print" class="textbtn">Print</button></div>
 <h1>{{$rev->title}}</h1>
-@if(!$private && auth()->user()?->admin && auth()->user()->active)
-<form method="post" action="/portal/posts/{{$p->id}}/withdraw">@csrf<input type="hidden" name="version" value="{{$p->live}}"><button class="soft" data-confirm="Remove this published version?">Unpublish</button></form>
-@endif
-@if(isset($data['topic']))<p class="notice">{{$data['topic']}} · {{$data['duration']}} min</p>@endif
+<div class="spread"><aside class="sheet"><strong>{{$p->country}} · {{$p->city}}</strong><p>{{$p->school}}</p>
+@if(isset($data['topic']))<div class="quick">{{$data['topic']}} · {{$data['duration']}} min</div>@endif
 @if(!empty($data['materials']))<h2>Materials</h2><p>{{$data['materials']}}</p>@endif
+</aside><div class="reading">
+<figure class="text-cover"><div class="photo pic{{$p->illustration}}" aria-hidden="true"></div><figcaption>AI-generated illustration</figcaption></figure>
+@endif
+@if(!$private && auth()->user()?->admin && auth()->user()->active)
+<form method="post" action="/portal/posts/{{$p->id}}/withdraw">@csrf<input type="hidden" name="version" value="{{$p->live}}"><button class="soft" onclick="return confirm('Remove this published version?')">Unpublish</button></form>
+@endif
+@if($private && isset($data['topic']))<p class="notice">{{$data['topic']}} · {{$data['duration']}} min</p>@endif
+@if($private && !empty($data['materials']))<h2>Materials</h2><p>{{$data['materials']}}</p>@endif
 @if(isset($data['position']))<p>Part {{$data['position']}}</p>@endif
 @foreach($data['blocks'] as $block)
 @switch($block['type'])
@@ -20,8 +28,8 @@
 @endforeach
 @if(!empty($data['adapt']))<h2>Ways to adapt</h2><p>{{$data['adapt']}}</p>@endif
 @if(isset($data['url']))<a href="{{$data['url']}}">Open Padlet · Board {{$data['board']}} ↗</a>@endif
-@if(!$private && $p->kind==='news')<a href="/?kind=news">Browse News →</a>@endif
-@if($related->count())<section class="related-activities stack"><h2>Related activities</h2><div class="tiles">@foreach($related as $item) @include('tile') @endforeach</div></section>@endif
+@if(!$private && $p->kind==='news')<a class="external end-link" href="/#news">Browse News →</a>@endif
+@if($related->count())<section class="related-activities stack"><h2>Related activities</h2><div class="cards">@foreach($related as $item) @include('tile') @endforeach</div></section>@endif
 @if($private)
 <div class="panel stack">
 @if($p->live)<a href="{{\App\Http\Controllers\PostController::url($p)}}">View published version</a>@endif
@@ -38,5 +46,5 @@
 <h2>Revision history</h2>
 @foreach($history as $event)<details><summary>{{$event->created_at}} · {{$event->name}} · {{$event->state}}</summary>
 <strong>{{$event->title}}</strong><p>{{$event->feedback}}</p>@foreach(json_decode($event->content)->blocks as $b)<p>{{$b->text}}</p>@endforeach</details>@endforeach
-</div>@endif</div>
+</div>@else</div></div>@endif</div>
 @endsection

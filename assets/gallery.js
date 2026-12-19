@@ -1,5 +1,6 @@
 'use strict';
 
+paths.back = 'M20 12H4m7-7-7 7 7 7';
 paths.expand = 'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5';
 paths.download = 'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5';
 

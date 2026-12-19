@@ -50,7 +50,7 @@ Okuma ekranı sitedeki standart üst ve alt menüleri korur. Metin, fotoğraf ga
 
 ## Önerilen teknik yapı
 
-Tek Laravel uygulaması, PHP, Blade, etkileşimli alanlarda Livewire, MySQL, veritabanı kuyruğu, zamanlanmış işler ve özel dosya deposu. Görseller ve video için S3 uyumlu depolama veya web kökü dışında disk kullanılabilir. Yerel kurulumda da aynı erişim politikası uygulanır. Video işleme için sunucuda sürekli kuyruk işçisi ve FFmpeg desteği M0'da denenir. Bu imkan yoksa desteklenen MP4 profilini daraltıp doğrulama, yeniden deneme ve YouTube alternatifini koru. Başarısız dosyanın nedenini öğretmene açıkça göster.
+Hedef ortam paylaşımlı PHP ve MySQL hostingidir. [Elle kurulum](../hosting/README.md) için üretim bağımlılıklarını yerelde paketle. Sunucuda Docker, SSH, Node, Composer veya sürekli kuyruk işçisi gerektirme. Uygulama Laravel, Blade ve JavaScript kullanır. Yalnız public_html dışarıya açıktır. Veritabanı MySQL, oturum ve önbellek veritabanı tabanlı, posta SMTP üzerinden çalışır. M3 için hosting yükleme sınırlarını ölç. FFmpeg ve zamanlanmış iş desteği yoksa doğrulanmış, tarayıcıyla uyumlu MP4 ve YouTube eklemeyi destekle. Dönüştürme servisini ancak kapasite ve maliyet teyidinden sonra seç. Docker yerel MySQL ve medya testlerinde kullanılabilir.
 
 | Kayıt | Ana alanlar ve ilişkiler |
 |---|---|
