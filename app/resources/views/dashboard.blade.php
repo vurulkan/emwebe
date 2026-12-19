@@ -1,4 +1,4 @@
-@extends('layout')
+@extends('layout', ['title' => $queue ? 'Review queue' : ($admin ? 'All posts' : 'My posts')])
 @section('body')
 <div class="stack">
 <div class="row between"><h1>{{$queue?'Review queue':($admin?'All posts':'My posts')}}</h1><a class="btn" href="/portal/new">+ New post</a></div>
@@ -7,6 +7,7 @@
 @if($admin && !$queue)
 <details class="panel" @if($errors->hasAny(['month','external','duplicates'])) open @endif>
 <summary>Reports and maintenance</summary>
+<p><a class="soft" href="/portal/maintenance">Maintenance register</a></p>
 <form class="stack" action="/portal/reports/usage">
 <p>Guest requests include repeat visits. Enter cumulative counts through the selected month.</p>
 <div class="row">

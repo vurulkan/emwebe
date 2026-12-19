@@ -54,3 +54,20 @@ Koordinatör ve ilgili kurumlar iletişim adresini, erişilebilirlik bildirim ka
 2. Open **Review queue → Review**. Check the school, language, accuracy, permissions, descriptions, captions, attachments and related links. Choose **Request changes** with an actionable private note or **Publish**. If email fails, contact the author through the school.
 3. Check the published URL while signed out. Use **All posts → Move to draft** to remove a publication and cancel review. For a withdrawn permission, review **Used in**, revoke the media permission permanently and check every affected page and file while signed out. Record the outcome and follow up separately on external copies.
 
+
+## 20 Aralık 2026 · Okul bazında pilot izleme
+
+Portal menüsünde **Quick guide** rol bazında açılır. Yerel ve test ortamındaki **School pilot exercise** bölümünü her okul kendi hesabıyla uygular. Her şehir için temsili renk avı etkinliğini gönder, oturarak katılım seçeneği isteyerek iade et, düzeltilmiş sürümü onayla. Yazarın iki bildirimi aldığını, başka bir öğretmenin almadığını ve özel notun misafire görünmediğini doğrula. Sonunda yalnız bu pilot kaydını taslağa taşı ve kaldır.
+
+SQLite ve bellek içi posta kutusuyla altı ayrı yazar için gönderim, iade, düzeltme, onay ve alıcı kontrolü geçti. Gerçek SMTP teslimi ve görevlilerin katılımı bekleniyor. Aşağıdaki sorumlular önerilen rollerdir. Pilot tarihi kurumlarca belirlenecek.
+
+| Okul | Otomatik prova | Açık kontrol | Önerilen sorumlu | Yeniden test |
+|---|---|---|---|---|
+| Tukums | Geçti | Cihaz ve posta teslimi | Letonya okul görevlisi | Pilot günü |
+| İstanbul | Geçti | Cihaz ve posta teslimi | Türkiye okul görevlisi | Pilot günü |
+| Poznań | Geçti | Cihaz ve posta teslimi | Polonya okul görevlisi | Pilot günü |
+| Katerini | Geçti | Cihaz ve posta teslimi | Yunanistan okul görevlisi | Pilot günü |
+| Námestovo | Geçti | Cihaz ve posta teslimi | Námestovo okul görevlisi | Pilot günü |
+| Piešťany | Geçti | Cihaz ve posta teslimi | Piešťany okul görevlisi | Pilot günü |
+
+Her sorun için okul, tarih, tarayıcı ve cihaz, başarısız adım, beklenen ve gözlenen sonuç, sorumlu rol, düzeltme sürümü, yeniden test tarihi ve sonucunu kaydet. Kişisel bilgi, ekran görüntüsünde hesap bilgisi ve gerçek çocuk verisi ekleme. Erişim veya gizlilik hatası görülürse ilgili yayını kapatıp yöneticiye bildir. Düzeltmeyi aynı okulda ve yetkisiz ikinci bir hesapla yeniden doğrula.

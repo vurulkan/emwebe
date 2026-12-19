@@ -17,6 +17,7 @@
 @else
 @php($user=auth()->user())
 @php($queuePage=request()->is('portal')&&!request()->boolean('all')&&$user->admin)
+<a class="skip" href="#screen">Skip to content</a>
 <div class="workspace">
 <aside class="rail"><div class="rail-brand">@include('brand')</div>
 <div class="rail-menu" role="navigation" aria-label="Portal">
@@ -27,6 +28,7 @@
 <a href="/portal/new" @if(request()->is('portal/new'))aria-current="page"@endif>New post</a>
 <a href="/portal/library" @if(request()->is('portal/library'))aria-current="page"@endif>Media library</a>
 @if($user->admin)<a href="/people" @if(request()->is('people'))aria-current="page"@endif>People</a>@endif
+<a href="/portal/guide" @if(request()->is('portal/guide'))aria-current="page"@endif>Quick guide</a>
 <a class="siteLink" href="/">View website ↗</a>
 </div>
 <div class="rail-foot"><img src="/assets/play.webp" alt=""><p>Every child belongs here.</p></div>
@@ -38,7 +40,7 @@
 <div class="identity"><span class="initial">{{mb_substr($user->name,0,1)}}</span><div>{{$user->name}}<small>{{$user->admin?'Administrator':'Teacher'}}</small></div></div>
 <form method="post" action="/logout">@csrf<button id="logout" aria-label="Sign out"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H4v16h6M10 12h11m-5-5 5 5-5 5"/></svg><span>Sign out</span></button></form>
 </div>
-<div class="workarea">@include('alerts')<div id="screen">@yield('body')</div></div>
+<div class="workarea">@include('alerts')<div id="screen" tabindex="-1">@yield('body')</div></div>
 </div></div>
 @endguest
 </main></body></html>

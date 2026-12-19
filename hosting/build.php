@@ -4,6 +4,7 @@ if (PHP_SAPI !== 'cli') exit(1);
 $root = dirname(__DIR__);
 $composer = realpath($argv[1] ?? 'composer.phar') ?: throw new RuntimeException('Pass the path to composer.phar.');
 $out = $root.'/dist/'.date('Ymd-His');
+if (file_exists($out)) throw new RuntimeException('Choose a fresh staging directory');
 $core = $out.'/emwebe';
 $public = $out.'/public_html';
 function folder($path) {
@@ -24,9 +25,14 @@ foreach (['app','config','routes','resources/views','database/migrations','datab
 foreach (['.htaccess','portal.css','portal.js','favicon.ico'] as $path) transfer("$root/app/public/$path","$public/$path");
 foreach (['emwebe_logo.png','erasmus-logo.png'] as $path) transfer("$root/$path","$public/$path");
 folder("$public/assets");
-foreach (glob("$root/assets/*") as $file) {
-    if (in_array(basename($file),['portal.js','prompts.md','site.js','clay.webp'])) continue;
-    transfer($file,"$public/assets/".basename($file));
+foreach ([
+    'activities.webp','play.webp','wellbeing.webp','workshop.webp',
+    'common.js','examples.js','gallery.js','paper.js',
+    'site.css','gallery.css','motion.css','paper.css','portal.css',
+    'fredoka-latin-ext-wght-normal.woff2','fredoka-latin-wght-normal.woff2','fredoka-LICENSE.txt',
+    'nunito-latin-ext-wght-normal.woff2','nunito-latin-wght-normal.woff2','nunito-LICENSE.txt',
+] as $file) {
+    transfer("$root/assets/$file","$public/assets/$file");
 }
 $index = str_replace("__DIR__.'/../", "__DIR__.'/../emwebe/",file_get_contents("$root/app/public/index.php"));
 $index = str_replace('$app->handleRequest', '$app->usePublicPath(__DIR__);'.PHP_EOL.'$app->handleRequest',$index);

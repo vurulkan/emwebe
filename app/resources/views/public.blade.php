@@ -12,7 +12,7 @@ window.publicSite = {
   language: @js($language ?? 'en'),
   portal: @js(auth()->check() ? '/portal' : '/login'),
   samples: @js($samples ?? false),
-  detail: @js(isset($rev)),
+  detail: @js(isset($rev) || isset($sections)),
   partners: @js($partners ?? null),
   ages: @js(\App\Http\Controllers\PostController::AGES),
   posts: @js($posts ?? [])
@@ -32,5 +32,8 @@ window.publicSite = {
 @endif
 <main id="main" tabindex="-1">@yield('body')</main>
 @stack('templates')
+@if(config('institution.sections') && !isset($sections))
+<p class="wrap"><a class="more" href="/site-information">Site information</a></p>
+@endif
 <footer></footer>
 </body></html>

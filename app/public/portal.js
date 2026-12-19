@@ -30,6 +30,8 @@ function setup(form) {
         failed = false;
     function order() {
         Array.from(blocks.children).forEach((row, index) => {
+            row.setAttribute('role', 'group');
+            row.setAttribute('aria-label', `Block ${index + 1} of ${blocks.children.length}`);
             row.querySelector('select').name = `blocks[${index}][type]`;
             row.querySelector('textarea').name = `blocks[${index}][text]`;
             for (const button of row.querySelectorAll('button')) {
@@ -41,6 +43,10 @@ function setup(form) {
                           : blocks.children.length === 1 && !row.querySelector('select').hidden;
             }
         });
+    }
+    function focusBlock(row, action) {
+        row.querySelector('select:not([hidden]),button:not(:disabled)')?.focus();
+        el('blockUpdate').textContent = action + '. ' + row.getAttribute('aria-label');
     }
     const template = blocks.firstElementChild.cloneNode(true);
     const trash = [];
@@ -97,6 +103,7 @@ function setup(form) {
         blocks.insertBefore(row, blocks.children[index] || null);
         el('undo').disabled = !trash.length;
         order();
+        focusBlock(row, 'Restored');
         changed();
     };
     order();
@@ -106,7 +113,7 @@ function setup(form) {
         block.querySelector('select').selectedIndex = 0;
         blocks.append(block);
         order();
-        block.querySelector('select').focus();
+        focusBlock(block, 'Added');
         changed();
     };
     blocks.onclick = (e) => {
@@ -128,10 +135,14 @@ function setup(form) {
             }
         }
         order();
-        focus.querySelector('select:not([hidden]),button:not(:disabled)')?.focus();
+        focusBlock(focus, op === 'remove' ? 'Removed. Now on the next available block' : 'Moved');
         changed();
     };
-    function load() {
+    function load(paginating = false) {
+        if (paginating) {
+            el('count').tabIndex = -1;
+            el('count').focus();
+        }
         clearTimeout(timer);
         request?.abort();
         request = new AbortController();
@@ -175,6 +186,9 @@ function setup(form) {
                     : 'No matches. Try another title.';
                 el('next').disabled = page >= data.pages;
                 el('prev').disabled = page <= 1;
+                if (paginating && document.activeElement === el('count')) {
+                    (el('resultsList').querySelector('input') || search).focus();
+                }
             } catch (e) {
                 if (e.name !== 'AbortError') el('count').textContent = 'Unable to load. Search again.';
             }
@@ -201,11 +215,11 @@ function setup(form) {
     };
     el('next').onclick = () => {
         page++;
-        load();
+        load(true);
     };
     el('prev').onclick = () => {
         page--;
-        load();
+        load(true);
     };
     kind.onchange = () => {
         form.querySelectorAll('[data-kind]').forEach(

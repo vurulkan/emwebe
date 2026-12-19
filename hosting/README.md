@@ -64,6 +64,24 @@ PHP işleminin emwebe/storage ve emwebe/bootstrap/cache dizinlerine yazabildiği
 
 ## Güncelleme
 
+### Kurum bilgileri ve pilot ayrımı
+
+Özel `.env` dosyasındaki `INSTITUTION_APPROVED=false` ayarını kurum teyidi gelene kadar koru. Bu durumda `/site-information` 404 döner ve ziyaretçi bağlantıyı görmez. İngilizce onaylanmış düz metinleri çift tırnak içinde gir. HTML çalıştırılmaz. Onaylayan kurumu, tarihi ve sürümü kurum kaydında sakla.
+
+| Değişken | İçerik |
+|---|---|
+| `INSTITUTION_CONTACT` | Kamuya açık kurum iletişim kanalı |
+| `INSTITUTION_PRIVACY` | Veri sorumlusu, işleme amaçları, saklama süresi ve başvuru kanalı |
+| `INSTITUTION_ACCESSIBILITY` | Erişilebilirlik durumu, bilinen kısıtlar ve destek kanalı |
+| `INSTITUTION_REMOVAL` | İçerik kaldırma başvuru yöntemi |
+| `INSTITUTION_VISIBILITY` | Onaylanmış Erasmus+ görünürlük metni |
+
+Tüm girilen metinler onaylandığında `INSTITUTION_APPROVED=true` yap. Boş bölümler gizli kalır. Yapılandırma önbelleği kullanılıyorsa yenile. Misafir olarak sayfa altındaki **Site information** bağlantısını, sayfanın yazdırılmasını ve metinleri kontrol et. Onay geri çekilirse ayarı kapatıp adresin tekrar 404 döndüğünü doğrula.
+
+Paketleyici yalnız izin verilen statik dosyaları kopyalar. Prototip verisi, test dizini, yerel SQLite dosyası veya özel medya varsa arşivlemeyi durdurur. Temiz kurulumda boş veritabanı seç. Pilot haberleri, hesapları ve medyayı taşımadan ilk yöneticiyle **People**, **All posts** ve kütüphaneyi kontrol et. Mevcut kurulumda canlı verileri koru.
+
+### Uygulama sürümü
+
 Önce yedek al. Uygulama kodu ve statik dosyaları yenilerken mevcut .env, storage ve veritabanını koru. Mevcut sitede /install ekranını kullanma. M2 kurulumu için phpMyAdmin üzerinden yalnızca upgrade-m3.sql dosyasını bir kez uygula. Yeni kurulumda PHP güncel şemayı oluşturur. Laravel migrate çalıştırdıysan ek SQL çalıştırma.
 
 M3 şemasından güncellerken siteyi bakıma alıp yeni kodla uygulama dizininde `php artisan migrate --force` çalıştır. SSH yoksa hosting panelinin tek seferlik PHP görevini kullan. Önce eski migration kayıtlarının mevcut şemayla eşleştiğini doğrula. Çeviri grubu ve kaynak sayaçları için iki yeni migration gerekir. `php artisan view:clear` çalıştır. İngilizce tek dil için EMWEBE_TURKISH kapalı kalır. İkinci dili açtıktan sonra eski uygulamaya dönerken dil görünürlüğünü tekrar denetle. Yönetici panelinde All posts altında CSV indirmelerini kontrol et. Gerçek SMTP alıcılarını ve okul yetkilerini doğrulamadan pilot bildirimlerini canlı postaya bağlama.

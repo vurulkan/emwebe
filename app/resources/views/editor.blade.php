@@ -1,4 +1,4 @@
-@extends('layout')
+@extends('layout', ['title' => $p ? 'Edit post' : 'New post'])
 @section('body')
 @php
 $kind=$source?->kind??$p?->kind??old('kind','');
@@ -24,6 +24,7 @@ $types=\App\Http\Controllers\PostController::TYPES;
 <script>window.postMedia=@js($library);</script>
 <input type="hidden" name="cover" value="{{old('cover',$data['cover']??'')}}">
 <div id="coverView" class="row"></div>
+<span class="sr" role="status" id="blockUpdate"></span>
 <div id="blocks" class="stack">
 @foreach(old('blocks',$data['blocks']??[['type'=>'paragraph','text'=>'']]) as $block)
 <div class="block stack">

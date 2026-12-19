@@ -105,6 +105,16 @@ class PortalTest extends TestCase
         $this->get(PostController::url($en))->assertOk()->assertDontSee('Content language');
     }
 
+    public function test_site_information_is_hidden_until_approval_and_escaped(): void
+    {
+        $this->get('/')->assertDontSee('/site-information');
+        $this->get('/site-information')->assertNotFound();
+        config(['institution.sections' => ['Contact' => 'Office <em>test</em>', 'Content removal' => 'School desk']]);
+        $this->get('/')->assertSee('/site-information');
+        $this->get('/site-information')->assertOk()->assertSeeInOrder(['Contact', 'Office <em>test</em>', 'Content removal', 'School desk'])
+            ->assertDontSee('<em>test</em>', false)->assertDontSee('Erasmus+ visibility');
+    }
+
     public function test_home_and_access()
     {
         $this->get('/')->assertOk()->assertViewHas('samples', false)

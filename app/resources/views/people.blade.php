@@ -1,4 +1,4 @@
-@extends('layout')
+@extends('layout', ['title' => 'People'])
 @section('body')
 <h1>People</h1>
 <div class="columns"><div class="stack">@foreach($people as $person)

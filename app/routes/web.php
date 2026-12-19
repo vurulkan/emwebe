@@ -1,14 +1,22 @@
 <?php
 
 use App\Http\Controllers\AccessController as Access;
+use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\MediaController as Media;
 use App\Http\Controllers\Member;
 use App\Http\Controllers\PostController as Post;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/storage/{path}', fn () => abort(403))->where('path', '.*');
 Route::get('/published-media/{id}/{variant?}', [Media::class, 'file'])->whereNumber('id')->where('variant', 'thumb')->name('published-media');
 Route::get('/', [Post::class, 'home'])->middleware('cache.headers:private;no_store');
+Route::get('/site-information', function (): View {
+    $sections = config('institution.sections');
+    abort_if(empty($sections), 404);
+
+    return view('information', compact('sections'));
+})->middleware('cache.headers:private;no_store');
 Route::middleware('guest')->group(function () {
     Route::view('/login', 'access', ['mode' => 'login'])->name('login');
     Route::view('/verify', 'access', ['mode' => 'verify']);
@@ -22,6 +30,7 @@ Route::post('/logout', [Access::class, 'logout'])->middleware('auth');
 Route::middleware(['auth', 'auth.session', Member::class])->group(function () {
     Route::get('/portal', [Post::class, 'dashboard'])->name('dashboard');
     Route::get('/media/{id}/{variant?}', [Media::class, 'file'])->whereNumber('id')->where('variant', 'thumb');
+    Route::view('/portal/guide', 'guide')->middleware('cache.headers:private;no_store');
     Route::get('/portal/library', [Media::class, 'index']);
     Route::post('/portal/library', [Media::class, 'upload'])->middleware('throttle:30,1');
     Route::delete('/portal/library/{id}', [Media::class, 'destroy'])->whereNumber('id');
@@ -37,6 +46,9 @@ Route::middleware(['auth', 'auth.session', Member::class])->group(function () {
     Route::post('/portal/posts/{id}/submit', [Post::class, 'submit']);
     Route::middleware(Member::class.':admin')->group(function () {
         Route::post('/portal/posts/{id}/withdraw', [Post::class, 'withdraw']);
+        Route::get('/portal/maintenance', [MaintenanceController::class, 'index']);
+        Route::post('/portal/maintenance/scan', [MaintenanceController::class, 'scan'])->middleware('throttle:6,1');
+        Route::post('/portal/maintenance/{id}', [MaintenanceController::class, 'update'])->whereNumber('id');
         Route::get('/portal/reports/{type}', [Post::class, 'report'])->whereIn('type', ['usage', 'inventory']);
         Route::get('/people', [Access::class, 'people']);
         Route::post('/people', [Access::class, 'invite'])->middleware('throttle:20,1');

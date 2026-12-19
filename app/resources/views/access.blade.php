@@ -1,4 +1,4 @@
-@extends('layout')
+@extends('layout', ['title' => ['login'=>'Sign in','verify'=>'Check your email','reset'=>'Set your password','forgot'=>'Reset password'][$mode]])
 @section('body')
 <div class="access">
 <div class="welcome">@include('brand')
