@@ -23,8 +23,8 @@ class MediaTest extends TestCase
         parent::setUp();
         $this->seed();
         Storage::fake('local');
-        $this->teacher = User::factory()->create();
-        $this->admin = User::factory()->create(['admin' => true]);
+        $this->teacher = User::factory()->create()->fresh();
+        $this->admin = User::factory()->create(['admin' => true])->fresh();
         DB::table('memberships')->insert(['user_id' => $this->teacher->id, 'school_id' => 2]);
         $this->actingAs($this->teacher);
     }

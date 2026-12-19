@@ -210,6 +210,8 @@ class PostController extends Controller
                 'padlet' => ['board' => 'required|in:1,2', 'url' => ['required', 'url:https', 'regex:~^https://(?:[a-z0-9-]+\.)*padlet\.com/~i']]
             };
             $d = $r->validate($rules);
+            // Explicit per-block rules are validated before wildcard rules.
+            ksort($d['blocks'], SORT_NUMERIC);
             if (count($d['related'] ?? []) !== $this->related($d['related'] ?? [])->count()) {
                 throw ValidationException::withMessages(['related' => 'Select published activities only.']);
             }
