@@ -24,7 +24,7 @@ Bu belge üretim uygulamasının planıdır. Mevcut HTML örnekleri yerelde çal
 
 ## İçerik ve yayın kuralları
 
-**Tam sayfa Partner Portal.** Yerel örnek giriş adresi index.html#portal. Üretimde /portal/login, /portal/posts, /portal/posts/new, /portal/posts/{id}/edit, /portal/posts/{id}/preview, /portal/media ve /portal/review ayrı sayfalar olmalı. Her istekte oturum ve yetki doğrula. Rolü kişisel hesaptan al. Örnek hesap, rol seçimi ve demo parolasını canlı uygulamaya taşıma. Öğretmeni kendi yazılarına, yöneticiyi inceleme kuyruğuna yönlendir. Oturum sonrası ekranlarda panelin gezinme menüsünü koru.
+**Tam sayfa Partner Portal.** Yerel örnek giriş adresi index.html#portal. Laravel uygulamasında giriş /login, öğretmen listesi ve yönetici kuyruğu /portal, yönetici tüm gönderiler listesi /portal?all=1, yeni kayıt /portal/new, düzenleme /portal/posts/{id}, önizleme /portal/posts/{id}/preview, okul kütüphanesi /portal/library ve kullanıcı yönetimi /people adreslerindedir. Her istekte oturum ve yetki doğrula. Rolü kişisel hesaptan al. Örnek hesap, rol seçimi ve demo parolasını canlı uygulamaya taşıma. Öğretmeni kendi yazılarına, yöneticiyi inceleme kuyruğuna yönlendir. Oturum sonrası ekranlarda panelin gezinme menüsünü koru.
 
 **Öğretmen hesapları ve geri bildirim.** Aynı ülkede ve aynı okulda çok sayıda öğretmen ayrı hesap kullanabilir. “My posts” sorgusu oturumdaki yazarın kimliği ve etkin okul üyelikleriyle sınırlıdır. Okul üyeliği başka bir yazarın taslağını açma veya değiştirme hakkı vermez. Ziyaretçi yorumları beş türde de kapalıdır. Genel yorum API'si, formu veya sayacı oluşturma. İnceleme gerekçelerini yalnız yazara ve yetkili yöneticilere göster.
 
@@ -51,6 +51,8 @@ Okuma ekranı sitedeki standart üst ve alt menüleri korur. Metin, fotoğraf ga
 ## Önerilen teknik yapı
 
 Hedef ortam paylaşımlı PHP ve MySQL hostingidir. [Elle kurulum](../hosting/README.md) için üretim bağımlılıklarını yerelde paketle. Sunucuda Docker, SSH, Node, Composer veya sürekli kuyruk işçisi gerektirme. Uygulama Laravel, Blade ve JavaScript kullanır. Yalnız public_html dışarıya açıktır. Veritabanı MySQL, oturum ve önbellek veritabanı tabanlı, posta SMTP üzerinden çalışır. M3 için hosting yükleme sınırlarını ölç. FFmpeg ve zamanlanmış iş desteği yoksa doğrulanmış, tarayıcıyla uyumlu MP4 ve YouTube eklemeyi destekle. Dönüştürme servisini ancak kapasite ve maliyet teyidinden sonra seç. Geliştirme, tarayıcı ve medya testlerini doğrudan Ubuntu geliştirme sunucusunda çalıştır.
+
+Aşağıdaki tablo hedef modeli gösterir. M3 uygulamasında okul üyeliği memberships ile, dil posts.locale ile, yayın ve çalışma sürümleri posts.live ve posts.latest ile tutulur. Kaynak alanları ve haber ilişkileri revisions.content içindedir. Mevcut şema için [migration dosyalarını](../app/database/migrations) incele.
 
 | Kayıt | Ana alanlar ve ilişkiler |
 |---|---|
@@ -85,7 +87,7 @@ Hedef ortam paylaşımlı PHP ve MySQL hostingidir. [Elle kurulum](../hosting/RE
 | Sıra | Teslim | Geçiş testi |
 |---|---|---|
 | M0 · Hazırlık | Tasarım tercihi, okul ve dil listesi, kurumsal sorumlular, alan adı, barındırma, medya sınırları ve bütçe | Hedef sunucuda örnek video yüklenir, işlenir ve oynar. Aylık depolama, trafik, yedekleme ve işçi maliyeti hesaplanır. |
-| M1 · Yetkiler | Uygulama iskeleti, davet, oturum, parola sıfırlama, yönetici için iki adımlı giriş, okul üyelikleri | İki Slovak okulunun hesapları doğrudan istekle de birbirinin taslak ve dosyalarına erişemez. İki yönetici bağımsız giriş yapar. |
+| M1 · Yetkiler | Uygulama iskeleti, davet, oturum, parola sıfırlama, yönetici için isteğe bağlı iki adımlı giriş, okul üyelikleri | İki Slovak okulunun hesapları doğrudan istekle de birbirinin taslak ve dosyalarına erişemez. İki yönetici bağımsız giriş yapar. |
 | M2 · İlk uçtan uca yayın | Blok editörü, otomatik kayıt, önizleme, inceleme kuyruğu, iade, sürüm geçmişi ve basit genel sayfa | Öğretmen taslağı telefondan gönderir. Yönetici iade eder, yeni sürümü düzenleyip yayımlar. Onaysız düzenleme ziyaretçiye sızmaz. |
 | M3 · Medya | Metin arasına görsel, galeri, video, YouTube ve belge ekleme, alternatif metinler, izin kontrolü ve erişim iptali | Karma gönderide blok sırası korunur. Yalnız video içeren yazı denenir. Yarım yükleme yeniden başlar. Taslak bağlantısı misafire kapalıdır. İzin geri çekilince tüm kopyalar site üzerinden erişime kapanır. |
 | M4 · Açık arşiv | Ana sayfa, etkinlik, haber, proje, ortak ve kaynak sayfaları, yazdırma, arama, filtre ve dil altyapısı | Ziyaretçi telefonda İngilizce etkinliği bulup yazdırır. Kaynaklar girişsiz açılır. İkinci dil yalnız test ortamında etkinleştirilerek sınanır. |
@@ -96,4 +98,4 @@ Başvurudaki kaynak yayın dönemi 1 Kasım 2027 – 31 Temmuz 2028, son site g�
 
 ## Kodlama aracına başlangıç talimatı
 
-> Önce milestones/status.md dosyasını ve orada belirtilen sıradaki aşamayı oku. PRODUCT.md, DESIGN.md ve tasks/plan.md içindeki kararları koru. HTML dosyalarını ve assets klasörünü referans olarak sakla. Uygulamayı ayrı app/ dizininde geliştir. Sıradaki açık görevin ön koşullarını doğrula, uygula ve test et. Gerçek çocuk verisi kullanma. Yalnız kabul kontrolü geçen görevleri aşama dosyasında işaretle. milestones/status.md içinde sayıları, son doğrulamayı, engelleri ve sonraki görev numarasını güncelle.
+> Önce milestones/status.md dosyasını ve orada belirtilen sıradaki aşamayı oku. PRODUCT.md, DESIGN.md ve tasks/plan.md içindeki kararları koru. Kökteki AGENTS.md rehberini izle. HTML prototiplerini koru. Laravel uygulaması app/ içinde, genel sitenin ortak JavaScript ve CSS dosyaları kökteki assets/ içindedir. Sıradaki açık görevin ön koşullarını doğrula, uygula ve test et. Gerçek çocuk verisi kullanma. Yalnız kabul kontrolü geçen görevleri aşama dosyasında işaretle. milestones/status.md içinde sayıları, son doğrulamayı, engelleri ve sonraki görev numarasını güncelle.

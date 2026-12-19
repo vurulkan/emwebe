@@ -4,7 +4,7 @@
 
 **Kaldığımız yer** — M0–M3 kapsamında 22/25 görev tamamlandı. [Laravel uygulamasında](../README.md) okul medya kütüphanesi ve sürümlü yayın onayı çalışıyor. M0.4–M0.6 üretim hostingi, maliyet ve kurum bilgilerini bekliyor. Sıradaki iş [M4.1 · Genel site](M4-genel-site.md).
 
-[Prototipi aç](../index.html) · [Ürün kararları](../PRODUCT.md) · [Tasarım](../DESIGN.md) · [Teknik plan](../tasks/plan.md)
+[Oturum rehberi](../AGENTS.md) · [Prototipi aç](../index.html) · [Ürün kararları](../PRODUCT.md) · [Tasarım](../DESIGN.md) · [Teknik plan](../tasks/plan.md)
 
 [Laravel ana sayfası](../.impeccable/review/laravel-live1.png) · [Giriş](../.impeccable/review/laravel-live2.png) · [Yönetici](../.impeccable/review/laravel-realadmin.png) · [Editör](../.impeccable/review/laravel-realedit.png) · [Yayımlanmış etkinlik](../.impeccable/review/laravel-finalreal.png)
 
@@ -26,7 +26,7 @@ Sayılar dosyalardaki işaretli görevleri gösterir. Görevlerin eforları fark
 
 | Alan | Yerel prototipte | Üretimde kalan |
 |---|---|---|
-| Ana sayfa ve arşiv | Impeccable tasarımı, logolar, ülke dengeli altı kart, Shuffle, konu ve ülke filtreleri | M4 kapsamında gerçek yayın verisi ve kalıcı adresler |
+| Ana sayfa ve arşiv | Impeccable tasarımı, logolar, ülke dengeli altı kart, Shuffle, konu ve ülke filtreleri | Laravel onaylı yayınları kullanıyor. M4 kapsamında kalıcı arşiv adresleri, filtreler ve seçim kontrolleri |
 | İçerik sayfaları | Etkinlik, haber, kılavuz, kurs ve Padlet için tam sayfa detay, haberden etkinliğe geçiş, geri dönüş ve yazdırma | Kalıcı sürümler hazır. M4 kapsamında genel sayfalar ve filtreler tamamlanacak |
 | [Galeri örneği](../index.html#guidebook/10) | Photo gallery, Video gallery ve Files bölümleri, fotoğraf büyütme, oklarla gezinme ve dokunarak kaydırma | Gerçek yükleme ve erişim iptali denendi. M4 kapsamında arşiv bağlantıları |
 | [Haber sonu](../.impeccable/review/browse-news.png) ve [etkinlik seçimi](../.impeccable/review/mobilepicker.png) | Browse News bağlantısı, ayırıcı, ilgili kartlar ve editörde aramalı çoklu seçim | Sunucuda arama ve sayfalama hazır. M4.5 kapsamında gezinme kontrolü |
@@ -78,4 +78,5 @@ Hedef [paylaşımlı hosting ve elle kurulum](../hosting/README.md). PHP 8.3 vey
 | 19.12.2026 | Geliştirme sunucusu | SSH anahtarıyla bağlanan uygulama kullanıcısı, Nginx, PHP 8.3, MySQL 8 ve FFmpeg kuruldu. 8 test ve 215 doğrulama geçti. İki yönetici ve iki öğretmenin girişi tarayıcıda denendi. Üç saniyelik sentetik video 0,872 saniyede 480p H.264 biçimine dönüştü. Canlı hosting ölçümü ayrıca yapılacak. |
 | 20.12.2026 | M3 | 11 test ve 296 doğrulama geçti. Chrome’da kesintili yükleme, tek video, karma medya, yayın ve izin iptali denendi. MySQL 8 üzerinde yeni kurulum ve M2 güncellemesi doğrulandı. |
 | 20.12.2026 | Portal ve kurulum | Kullanılan medya ve yayınlar silinmeye karşı korundu. Yönetici kodu testte kapalı. 14 test ve 334 doğrulama geçti. Altı okulda örnek içerikler, 10 ekran boyutunda giriş ve boş MySQL üzerinde PHP kurulumu denendi. |
+| 20.12.2026 | Oturum devri | AGENTS.md içinde kararlar, mevcut rotalar, yayın ve medya kuralları, test akışı, kurulum ve M4 kabul adımları bir araya getirildi. M4.1 sırada. |
 

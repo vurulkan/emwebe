@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Seçilen örnek Impeccable tabanlı [index.html](index.html). Pro Max önceki görsel alternatif olarak kalır. Üretim için PHP, Laravel, Blade, gerektiği yerde Livewire ve MySQL ile özel bir uygulama öneriyorum. WordPress kullanım kolaylığına referanstır. Başvuru s. 48'de site yapımı ve bakımına ayrılan tutar 1.000 avro. Video depolama ve trafik maliyeti ayrıca hesaplanmalı.
+Seçilen örnek Impeccable tabanlı [index.html](index.html). Pro Max önceki görsel alternatif olarak kalır. Uygulama PHP, Laravel, Blade, JavaScript ve MySQL ile geliştiriliyor. WordPress kullanım kolaylığına referanstır. Başvuru s. 48'de site yapımı ve bakımına ayrılan tutar 1.000 avro. Video depolama ve trafik maliyeti ayrıca hesaplanmalı.
 
 ## Users
 
@@ -22,7 +22,7 @@ EmWeBe, özel eğitim gereksinimi olan öğrencilerin iyi oluşunu sanat, spor, 
 
 ## Operating Context
 
-Başvuruya göre Türkiye siteyi oluşturur, günceller ve sürdürür. Letonya koordinatör, Slovakya'daki Piešťany okulu çevirileri koordine eder. Beş ülke ve altı okul var. İki Slovak okulunu ayırabilmek için hesapları bir veya daha fazla okula bağlamak öneriliyor. Ülke okul kaydından gelir.
+Başvuruya göre Türkiye siteyi oluşturur, günceller ve sürdürür. Letonya koordinatör, Slovakya'daki Piešťany okulu çevirileri koordine eder. Beş ülke ve altı okul var. İki Slovak okulunu ayırabilmek için hesaplar bir veya daha fazla okula bağlanır. Ülke okul kaydından gelir.
 
 ## Capabilities and Constraints
 
