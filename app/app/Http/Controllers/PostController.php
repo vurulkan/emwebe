@@ -1,0 +1,233 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+
+class PostController extends Controller
+{
+    const TYPES = ['activities' => 'Activity', 'news' => 'News', 'guidebook' => 'Teacher guidebook', 'course' => '36-hour teacher course', 'padlet' => 'Padlet'];
+
+    const TOPICS = ['Arts', 'Sports', 'Relaxation', 'Outdoor'];
+
+    public static function url($p): string
+    {
+        return (in_array($p->kind, ['news', 'activities']) ? '/' : '/resources/').$p->kind.'/'.$p->slug;
+    }
+
+    private function published()
+    {
+        return DB::table('posts as p')->join('revisions as r', 'r.id', '=', 'p.live')->join('schools as s', 's.id', '=', 'p.school_id')->join('countries as c', 'c.id', '=', 's.country_id')->select('p.*', 'r.title', 'r.content', 's.city', 'c.name as country');
+    }
+
+    public function home()
+    {
+        return view('home', ['posts' => $this->published()->when(request('kind'), fn ($q, $k) => $q->where('p.kind', $k))->orderByDesc('r.id')->paginate(12)->withQueryString()]);
+    }
+
+    public function read(string $kind, string $slug)
+    {
+        $p = $this->published()->where(['kind' => $kind, 'slug' => $slug])->first();
+        abort_unless($p, 404);
+
+        return $this->show($p, $p, false);
+    }
+
+    private function schools()
+    {
+        return DB::table('schools')->when(! auth()->user()->admin, fn ($q) => $q->whereIn('id', DB::table('memberships')->select('school_id')->where('user_id', auth()->id())));
+    }
+
+    public function dashboard()
+    {
+        $admin = auth()->user()->admin;
+        $queue = $admin && ! request()->boolean('all');
+        $posts = DB::table('posts as p')->join('revisions as r', 'r.id', '=', 'p.latest')->join('users as u', 'u.id', '=', 'p.user_id')->join('schools as s', 's.id', '=', 'p.school_id')->select('p.*', 'r.title', 'r.state', 'u.name', 's.city')
+            ->when(! $admin, fn ($q) => $q->where('p.user_id', auth()->id())->whereIn('p.school_id', $this->schools()->select('id')))
+            ->when($admin, fn ($q) => $q->where('r.state', '!=', 'draft'))
+            ->when($queue, fn ($q) => $q->where('r.state', 'pending')->orderBy('r.id'), fn ($q) => $q->orderByDesc('r.id'))
+            ->when(request('q'), fn ($q, $term) => $q->where('r.title', 'like', "%$term%"))
+            ->paginate(15)->withQueryString();
+
+        return view('dashboard', compact('posts', 'queue', 'admin'));
+    }
+
+    private function getPost(int $id, bool $lock = false)
+    {
+        $p = DB::table('posts')->when($lock, fn ($q) => $q->lockForUpdate())->find($id);
+        abort_unless($p, 404);
+        abort_unless(auth()->user()->admin || ($p->user_id === auth()->id() && $this->schools()->where('id', $p->school_id)->exists()), 403);
+        $rev = DB::table('revisions')->find($p->latest);
+        abort_if(auth()->user()->admin && $rev->state === 'draft', 403);
+
+        return [$p, $rev];
+    }
+
+    public function activities(Request $r)
+    {
+        $r->validate(['q' => 'nullable|string|max:150']);
+        $q = $this->published()->where('p.kind', 'activities');
+        foreach (preg_split('/\s+/', trim((string) $r->input('q'))) as $word) {
+            $term = "%$word%";
+            $q->where(fn ($query) => $query->where('r.title', 'like', $term)->orWhere('s.city', 'like', $term)->orWhere('c.name', 'like', $term)->orWhere('r.content->topic', 'like', $term));
+        }
+        $result = $q->orderByDesc('p.id')->paginate(5);
+
+        return response()->json(['items' => collect($result->items())->map(fn ($i) => ['id' => $i->id, 'title' => $i->title, 'country' => $i->country, 'topic' => json_decode($i->content)->topic ?? '']), 'pages' => $result->lastPage(), 'total' => $result->total()]);
+    }
+
+    private function related($ids)
+    {
+        $items = $this->published()->where('p.kind', 'activities')->whereIn('p.id', $ids)->get()->keyBy('id');
+
+        return collect($ids)->map(fn ($id) => $items->get($id))->filter()->values();
+    }
+
+    public function create()
+    {
+        return $this->form(null, null);
+    }
+
+    public function edit(int $id)
+    {
+        [$p,$rev] = $this->getPost($id);
+        abort_if(! auth()->user()->admin && $rev->state === 'pending', 403);
+
+        return $this->form($p, $rev);
+    }
+
+    private function form($p, $rev)
+    {
+        $data = $rev ? json_decode($rev->content, true) : [];
+
+        return view('editor', ['p' => $p, 'rev' => $rev, 'data' => $data, 'schools' => $this->schools()->get(), 'selected' => $this->related(old('related', $data['related'] ?? []))->map(fn ($item) => ['id' => $item->id, 'title' => $item->title])]);
+    }
+
+    public function preview(int $id)
+    {
+        [$p,$rev] = $this->getPost($id);
+
+        return $this->show($p, $rev, true);
+    }
+
+    private function show($p, $rev, $private)
+    {
+        $data = json_decode($rev->content, true);
+        $related = $this->related($data['related'] ?? []);
+        $history = $private ? DB::table('revisions')->join('users', 'users.id', '=', 'revisions.user_id')->where('post_id', $p->id)->when(auth()->user()->admin, fn ($q) => $q->where('state', '!=', 'draft'))->orderByDesc('revisions.id')->get(['revisions.*', 'users.name']) : [];
+
+        return view('read', compact('p', 'rev', 'data', 'private', 'related', 'history'));
+    }
+
+    public function store(Request $r)
+    {
+        return $this->save($r);
+    }
+
+    public function submit(Request $r, int $id)
+    {
+        return DB::transaction(function () use ($r, $id) {
+            [$p,$rev] = $this->getPost($id, true);
+            abort_unless($rev->state === 'draft' && $p->latest === $r->integer('version'), 409);
+            $this->append($id, 'pending', $rev->title, $rev->content);
+
+            return redirect('/portal')->with('status', 'Sent for review.');
+        });
+    }
+
+    public function save(Request $r, ?int $id = null)
+    {
+        return DB::transaction(function () use ($r, $id) {
+            $admin = auth()->user()->admin;
+            if ($id) {
+                [$p,$rev] = $this->getPost($id, true);
+                abort_unless($p->latest === $r->integer('version'), 409, 'Newer version available. Reload this post.');
+                abort_if(! $admin && $rev->state === 'pending', 403);
+                $kind = $p->kind;
+            } else {
+                $fields = $r->validate(['kind' => ['required', Rule::in(array_keys(self::TYPES))], 'school_id' => 'required|integer']);
+                abort_unless($this->schools()->where('id', $fields['school_id'])->exists(), 403);
+                $kind = $fields['kind'];
+                $id = DB::table('posts')->insertGetId($fields + ['user_id' => auth()->id(), 'slug' => (string) Str::ulid(), 'created_at' => now(), 'updated_at' => now()]);
+            }
+            $rules = ['title' => 'required|string|max:200', 'blocks' => 'required|array|list|max:150', 'blocks.*' => 'array:type,text', 'blocks.*.type' => 'required|in:paragraph,heading,list,link', 'blocks.*.text' => 'required|string|max:15000', 'intent' => ['required', Rule::in($admin ? ['preview'] : ['draft', 'preview', 'submit'])]];
+            foreach ($r->array('blocks') as $k => $b) {
+                if (($b['type'] ?? '') === 'link') {
+                    $rules["blocks.$k.text"] = 'required|url:http,https|max:2048';
+                }
+            }
+            $rules += match ($kind) {
+                'activities' => ['topic' => ['required', Rule::in(self::TOPICS)], 'duration' => 'required|integer|min:1|max:1440', 'materials' => 'nullable|string|max:3000', 'adapt' => 'nullable|string|max:3000'],
+                'news' => ['related' => 'sometimes|array|max:100', 'related.*' => 'integer|distinct|min:1'],
+                'course','guidebook' => ['position' => 'required|integer|min:1'],
+                'padlet' => ['board' => 'required|in:1,2', 'url' => ['required', 'url:https', 'regex:~^https://(?:[a-z0-9-]+\.)*padlet\.com/~i']]
+            };
+            $d = $r->validate($rules);
+            if (count($d['related'] ?? []) !== $this->related($d['related'] ?? [])->count()) {
+                return back()->withInput()->withErrors(['related' => 'Select published activities only.']);
+            }
+            $state = $admin || $d['intent'] === 'submit' ? 'pending' : 'draft';
+            $title = $d['title'];
+            unset($d['title'],$d['intent']);
+            $version = $this->append($id, $state, $title, json_encode($d, JSON_THROW_ON_ERROR));
+            if ($r->expectsJson()) {
+                return response()->json(compact('version', 'id'));
+            }
+
+            return redirect($r->intent === 'preview' ? "/portal/posts/$id/preview" : '/portal')->with('status', $state === 'draft' ? 'Draft saved.' : 'Saved for review.');
+        });
+    }
+
+    private function append($id, $state, $title, $content, $feedback = null)
+    {
+        $latest = DB::table('revisions')->insertGetId(compact('state', 'title', 'content', 'feedback') + ['post_id' => $id, 'user_id' => auth()->id(), 'created_at' => now(), 'updated_at' => now()]);
+        $update = ['latest' => $latest, 'updated_at' => now()];
+        if ($state === 'published') {
+            $update['live'] = $latest;
+        }
+        if ($state === 'withdrawn') {
+            $update['live'] = null;
+        }
+        DB::table('posts')->where('id', $id)->update($update);
+
+        return $latest;
+    }
+
+    public function withdraw(Request $request, int $id)
+    {
+        return DB::transaction(function () use ($request, $id) {
+            $post = DB::table('posts')->lockForUpdate()->find($id);
+            abort_unless($post && $post->live && $post->live === $request->integer('version'), 409);
+            $live = DB::table('revisions')->find($post->live);
+            $this->append($id, 'withdrawn', $live->title, $live->content);
+            // The author's unpublished work remains editable.
+            if ($post->latest !== $post->live) {
+                DB::table('posts')->where('id', $id)->update(['latest' => $post->latest]);
+            }
+
+            return redirect('/portal')->with('status', 'Publication removed.');
+        });
+    }
+
+    public function decide(Request $r, int $id)
+    {
+        $d = $r->validate(['action' => 'required|in:published,returned,withdrawn', 'feedback' => 'required_if:action,returned|nullable|string|max:3000']);
+
+        return DB::transaction(function () use ($id, $r, $d) {
+            [$p,$rev] = $this->getPost($id, true);
+            abort_unless($p->latest === $r->integer('version'), 409, 'Another reviewer updated this post.');
+            $state = $d['action'];
+            abort_unless($state === 'withdrawn' ? $p->live !== null : $rev->state === 'pending', 409);
+            if ($state === 'published' && $p->kind === 'news') {
+                $ids = json_decode($rev->content)->related ?? [];
+                abort_if(count($ids) !== $this->related($ids)->count(), 409, 'A related activity is no longer available.');
+            }
+            $this->append($id, $state, $rev->title, $rev->content, $d['feedback'] ?? null);
+
+            return redirect('/portal')->with('status','Decision recorded.');
+        });
+    }
+}

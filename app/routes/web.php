@@ -1,0 +1,38 @@
+<?php
+
+use App\Http\Controllers\AccessController as Access;
+use App\Http\Controllers\Member;
+use App\Http\Controllers\PostController as Post;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', [Post::class, 'home']);
+Route::middleware('guest')->group(function () {
+    Route::view('/login', 'access', ['mode' => 'login'])->name('login');
+    Route::view('/verify', 'access', ['mode' => 'verify']);
+    Route::view('/forgot', 'access', ['mode' => 'forgot']);
+    Route::view('/reset/{token}', 'access', ['mode' => 'reset'])->name('password.reset');
+    foreach (['login', 'verify', 'forgot', 'reset'] as $action) {
+        Route::post('/'.$action, [Access::class, $action])->middleware('throttle:8,1,'.$action);
+    }
+});
+Route::post('/logout', [Access::class, 'logout'])->middleware('auth');
+Route::middleware(['auth', 'auth.session', Member::class])->group(function () {
+    Route::get('/portal', [Post::class, 'dashboard'])->name('dashboard');
+    Route::get('/media/{id}', [Access::class, 'media']);
+    Route::get('/portal/new', [Post::class, 'create']);
+    Route::post('/portal/posts', [Post::class, 'store']);
+    Route::get('/portal/activities', [Post::class, 'activities']);
+    Route::get('/portal/posts/{id}', [Post::class, 'edit']);
+    Route::get('/portal/posts/{id}/preview', [Post::class, 'preview']);
+    Route::post('/portal/posts/{id}', [Post::class, 'save']);
+    Route::post('/portal/posts/{id}/submit', [Post::class, 'submit']);
+    Route::middleware(Member::class.':admin')->group(function () {
+        Route::post('/portal/posts/{id}/withdraw', [Post::class, 'withdraw']);
+        Route::get('/people', [Access::class, 'people']);
+        Route::post('/people', [Access::class, 'invite'])->middleware('throttle:20,1');
+        Route::delete('/people/{user}/{school?}', [Access::class, 'revoke']);
+        Route::post('/portal/posts/{id}/decision', [Post::class, 'decide']);
+    });
+});
+Route::get('/{kind}/{slug}', [Post::class, 'read'])->where('kind', 'activities|news');
+Route::get('/resources/{kind}/{slug}', [Post::class, 'read'])->where('kind', 'guidebook|course|padlet');

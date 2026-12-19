@@ -1,0 +1,208 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Http\Controllers\PostController;
+use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class PortalTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $a;
+
+    private User $b;
+
+    private User $teacher;
+
+    private User $other;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed();
+        [$this->a,$this->b] = User::factory()->count(2)->create(['admin' => true])->all();
+        [$this->teacher,$this->other] = User::factory()->count(2)->create()->all();
+        foreach ([$this->teacher, $this->other] as $u) {
+            DB::table('memberships')->insert(['user_id' => $u->id, 'school_id' => 2]);
+        }
+    }
+
+    private function asUser(User $u)
+    {
+        return $this->flushSession()->actingAs($u->fresh());
+    }
+
+    private function entry($kind = 'news')
+    {
+        return ['title' => 'First title', 'kind' => $kind, 'school_id' => 2, 'intent' => 'draft', 'blocks' => [['type' => 'heading', 'text' => 'Welcome'], ['type' => 'paragraph', 'text' => 'Start now'], ['type' => 'list', 'text' => 'Step one'], ['type' => 'link', 'text' => 'https://example.org']], 'duration' => 10, 'topic' => 'Arts', 'board' => 1, 'url' => 'https://padlet.com/example', 'position' => 1];
+    }
+
+    public function test_home_and_access()
+    {
+        $this->get('/')->assertOk();
+        $this->get('/login')->assertOk();
+        $this->get('/portal')->assertRedirect('/login');
+        $this->assertDatabaseCount('schools', 6);
+        $this->assertDatabaseCount('countries', 5);
+        $this->assertSame(2, DB::table('schools')->where('country_id', 5)->count());
+        $this->asUser($this->teacher)->get('/portal/new')->assertOk()->assertSee('İstanbul')->assertDontSee('Tukums');
+        $this->get('/people')->assertForbidden();
+        $this->post('/portal/posts', ['school_id' => 1] + $this->entry())->assertForbidden();
+        DB::table('memberships')->insert(['user_id' => $this->teacher->id, 'school_id' => 1]);
+        $this->get('/portal/new')->assertSee('Tukums');
+        $this->post('/portal/posts', $this->entry())->assertRedirect();
+        $this->get('/portal')->assertSee('First title');
+        $this->get('/portal/posts/1')->assertOk();
+        $this->asUser($this->other)->get('/portal')->assertDontSee('First title');
+        $this->get('/portal/posts/1')->assertForbidden();
+        $this->post('/portal/posts/1', $this->entry())->assertForbidden();
+        $this->asUser($this->a)->get('/people')->assertOk();
+        $this->delete('/people/'.$this->teacher->id.'/2')->assertRedirect();
+        $this->asUser($this->teacher)->get('/portal/posts/1/preview')->assertForbidden();
+        $this->asUser($this->a)->delete('/people/'.$this->b->id)->assertRedirect();
+        $this->delete('/people/'.$this->a->id)->assertStatus(409);
+        $this->asUser($this->b->fresh())->get('/portal')->assertForbidden();
+    }
+
+    public function test_private_storage()
+    {
+        Storage::fake('local');
+        Storage::disk('local')->put('private-test.txt', 'example');
+        DB::table('media')->insert(['school_id' => 1, 'path' => 'private-test.txt']);
+        $this->get('/storage/private-test.txt')->assertForbidden();
+        $this->get('/media/1')->assertRedirect('/login');
+        $this->asUser($this->teacher)->get('/media/1')->assertForbidden();
+        $this->asUser($this->a)->get('/media/1')->assertDownload('private-test.txt');
+    }
+
+    public function test_password_invitation_and_reset()
+    {
+        Notification::fake();
+        $email = 'invite@example.org';
+        $this->asUser($this->a)->post('/people', ['role' => 'teacher', 'email' => $email, 'name' => 'Test', 'schools' => [1, 2]])->assertRedirect();
+        $user = User::whereEmail($email)->firstOrFail();
+        $this->post('/logout')->assertRedirect();
+        Notification::assertSentTo($user, ResetPassword::class, function ($n) use (&$token) {
+            $token = $n->token;
+
+            return true;
+        });
+        $credentials = ['email' => $email, 'password' => 'example-pass-783', 'password_confirmation' => 'example-pass-783'];
+        $this->get('/reset/'.$token.'?email='.$email)->assertOk();
+        $this->post('/reset', $credentials + compact('token'))->assertRedirect('/login');
+        $this->post('/reset', $credentials + compact('token'))->assertSessionHasErrors();
+        $this->post('/login', $credentials)->assertRedirect('/portal');
+        $this->assertAuthenticatedAs($user);
+        $this->post('/logout');
+        $this->assertGuest();
+        $this->travel(2)->minutes();
+        $this->post('/forgot', compact('email'))->assertRedirect();
+        $reset = Notification::sent($user, ResetPassword::class)->last()->token;
+        $this->travel(61)->minutes();
+        $this->post('/reset', $credentials + ['token' => $reset])->assertSessionHasErrors();
+        $this->assertTrue(Hash::check('password', $this->teacher->password));
+    }
+
+    public function test_admin_second_step()
+    {
+        Mail::shouldReceive('raw')->twice()->andReturnUsing(function ($text) use (&$code) {
+            preg_match('/[0-9]{6}/', $text, $matches);
+            $code = $matches[0];
+        });
+        $credentials = ['email' => $this->a->email, 'password' => 'password'];
+        $this->post('/login', $credentials)->assertRedirect('/verify');
+        $this->assertGuest();
+        $this->post('/verify', ['code' => 'wrong'])->assertRedirect('/login');
+        $this->post('/verify', compact('code'))->assertRedirect('/login');
+        $this->post('/login', $credentials);
+        $this->post('/verify', compact('code'))->assertRedirect('/portal');
+        $this->assertAuthenticatedAs($this->a);
+    }
+
+    public function test_review_and_version_conflicts()
+    {
+        foreach (array_keys(PostController::TYPES) as $kind) {
+            $entry = $this->entry($kind);
+            $this->asUser($this->teacher)->post('/portal/posts', $entry)->assertRedirect();
+            $p = DB::table('posts')->latest('id')->first();
+            $base = '/portal/posts/'.$p->id;
+            $url = PostController::url($p);
+            $this->get($url)->assertNotFound();
+            $this->get($base.'/preview')->assertOk()->assertSeeInOrder(['Welcome', 'Start now', 'Step one']);
+            $this->post($base.'/submit', ['version' => $p->latest])->assertRedirect();
+            $decision = $base.'/decision';
+            $this->post($decision, ['action' => 'published'])->assertForbidden();
+            $this->asUser($this->a)->get('/portal')->assertSee('First title');
+            $version = fn () => DB::table('posts')->find($p->id)->latest;
+            $this->post($decision, ['action' => 'returned', 'version' => $version()])->assertSessionHasErrors();
+            $this->post($decision, ['action' => 'returned', 'feedback' => 'Please clarify', 'version' => $version()])->assertRedirect();
+            $this->asUser($this->teacher)->get($base)->assertSee('Please clarify');
+            $this->post($base, ['version' => $version(), 'intent' => 'submit'] + $entry)->assertRedirect();
+            $this->asUser($this->a)->post($base, ['version' => $version(), 'intent' => 'preview', 'title' => 'Approved'] + $entry)->assertRedirect();
+            $approve = ['action' => 'published', 'version' => $version()];
+            $this->post($decision, $approve)->assertRedirect();
+            $this->asUser($this->b)->post($decision, $approve)->assertStatus(409);
+            $this->get($url)->assertOk()->assertSee('Approved')->assertDontSee('Please clarify');
+            $this->asUser($this->teacher)->postJson($base, ['version' => $version(), 'title' => 'Future'] + $entry)->assertOk();
+            $this->get($url)->assertSee('Approved')->assertDontSee('Future');
+            $this->post($base.'/submit', ['version' => $version()])->assertRedirect();
+            $this->asUser($this->b)->post($decision, ['version' => $version(), 'action' => 'withdrawn'])->assertRedirect();
+            $this->get($url)->assertNotFound();
+        }
+    }
+
+    public function test_activity_links_search_and_withdrawal_during_draft()
+    {
+        $this->asUser($this->teacher)->post('/portal/posts', ['intent' => 'submit'] + $this->entry('activities'))->assertRedirect();
+        $p = DB::table('posts')->first();
+        $this->asUser($this->a)->post('/portal/posts/1/decision', ['action' => 'published', 'version' => $p->latest])->assertRedirect();
+        $p = DB::table('posts')->first();
+        $this->asUser($this->other)->getJson('/portal/activities?q=Arts')->assertOk()->assertJsonPath('total', 1);
+        $this->post('/portal/posts', ['related' => [1, 1]] + $this->entry())->assertSessionHasErrors('related.0');
+        $this->post('/portal/posts', ['intent' => 'submit', 'title' => 'Visit', 'related' => [1]] + $this->entry())->assertRedirect();
+        $n = DB::table('posts')->where('kind', 'news')->first();
+        $this->asUser($this->a)->post('/portal/posts/'.$n->id.'/decision', ['action' => 'published', 'version' => $n->latest])->assertRedirect();
+        $this->get(PostController::url($n))->assertSeeInOrder(['Browse News', 'Related activities', 'First title']);
+        $this->asUser($this->teacher)->post('/portal/posts/1', ['version' => $p->latest, 'title' => 'Private edits'] + $this->entry('activities'))->assertRedirect();
+        $this->asUser($this->b)->get('/portal')->assertDontSee('Private edits');
+        $this->post('/portal/posts/1/withdraw', ['version' => $p->live])->assertRedirect();
+        $this->get(PostController::url($n))->assertDontSee('Related activities');
+        $this->get(PostController::url($p))->assertNotFound();
+        $this->asUser($this->teacher)->get('/portal/posts/1')->assertSee('Private edits');
+    }
+
+    public function test_expired_invitation_and_password_change()
+    {
+        Notification::fake();
+        $email = 'newteacher@example.org';
+        $this->asUser($this->a)->post('/people', ['name' => 'Teacher', 'role' => 'teacher', 'email' => $email, 'schools' => [1]])->assertRedirect();
+        $user = User::whereEmail($email)->firstOrFail();
+        $this->post('/logout');
+        $token = Notification::sent($user, ResetPassword::class)->last()->token;
+        $this->travel(61)->minutes();
+        $data = ['email' => $email, 'password' => 'new-password-783', 'password_confirmation' => 'new-password-783'];
+        $this->post('/reset', $data + compact('token'))->assertSessionHasErrors();
+        $this->post('/forgot', compact('email'));
+        $token = Notification::sent($user, ResetPassword::class)->last()->token;
+        $this->post('/reset', $data + compact('token'))->assertRedirect('/login');
+        $this->post('/reset', $data + compact('token'))->assertSessionHasErrors();
+        $this->post('/login', $data)->assertRedirect('/portal');
+        $this->post('/logout');
+        $this->travel(2)->minutes();
+        $this->post('/forgot', compact('email'));
+        $token = Notification::sent($user, ResetPassword::class)->last()->token;
+        $data['password'] = $data['password_confirmation'] = 'another-password-55';
+        $this->post('/reset', $data + compact('token'))->assertRedirect('/login');
+        $this->assertTrue(Hash::check($data['password'],$user->fresh()->password));
+        $this->assertTrue(Hash::check('password',$this->other->fresh()->password));
+    }
+}

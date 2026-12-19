@@ -1,0 +1,51 @@
+@extends('layout')
+@section('body')
+@php
+$kind=$p?->kind??old('kind','');
+$types=\App\Http\Controllers\PostController::TYPES;
+@endphp
+<a href="/portal">← Workspace</a>
+<h1>{{$p?'Edit post':'New post'}}</h1>
+@if($rev?->feedback)<p class="notice">{{$rev->feedback}}</p>@endif
+<form id="composer" action="/portal/posts{{$p?'/'.$p->id:''}}" method="post" class="stack">@csrf
+<input type="hidden" name="version" value="{{$rev?->id}}">
+<div class="columns">
+<div class="panel stack">
+<label>Title<input required name="title" maxlength="200" value="{{old('title',$rev?->title)}}"></label>
+<h2>Content</h2>
+<div id="blocks" class="stack">
+@foreach(old('blocks',$data['blocks']??[['type'=>'paragraph','text'=>'']]) as $block)
+<div class="block stack">
+<div class="row">
+<select aria-label="Block type" name="blocks[{{$loop->index}}][type]">@foreach(['paragraph','heading','list','link'] as $type)<option value="{{$type}}" @selected($type===$block['type'])>{{ucfirst($type)}}</option>@endforeach</select>
+<button type="button" class="soft" data-move="up" aria-label="Move up">↑</button>
+<button type="button" class="soft" data-move="down" aria-label="Move down">↓</button>
+<button type="button" class="soft" data-move="remove">Remove</button>
+</div><textarea rows="5" aria-label="Block text" required name="blocks[{{$loop->index}}][text]">{{$block['text']}}</textarea></div>
+@endforeach
+</div>
+<p>Use one line per list item or a full web address for a link.</p>
+<button class="soft" type="button" id="addBlock">+ Add block</button>
+</div>
+<aside class="panel stack"><h2>Post settings</h2>
+<label>School<select name="school_id" required @disabled($p)>@foreach($schools as $s)<option value="{{$s->id}}" @selected(old('school_id',$p?->school_id)==$s->id)>{{$s->city}} · {{$s->name}}</option>@endforeach</select></label>
+@if(!$p)<p>Choose your school and type before saving. Both are fixed after the first save.</p>@endif
+<label>Content type<select name="kind" id="kind" required @disabled($p)><option value="">Choose a content type</option>@foreach($types as $key=>$label)<option value="{{$key}}" @selected($kind===$key)>{{$label}}</option>@endforeach</select></label>
+<fieldset data-kind="activities" class="stack">
+<label>Category<select name="topic">@foreach(\App\Http\Controllers\PostController::TOPICS as $topic)<option @selected(old('topic',$data['topic']??'')===$topic)>{{$topic}}</option>@endforeach</select></label>
+<label>Duration in minutes<input name="duration" type="number" min="1" max="1440" required value="{{old('duration',$data['duration']??20)}}"></label>
+<label>Materials<textarea name="materials">{{old('materials',$data['materials']??'')}}</textarea></label>
+<label>Ways to adapt<textarea name="adapt">{{old('adapt',$data['adapt']??'')}}</textarea></label></fieldset>
+<fieldset data-kind="guidebook course"><label>Position<input required type="number" name="position" min="1" value="{{old('position',$data['position']??1)}}"></label></fieldset>
+<fieldset data-kind="padlet" class="stack"><label>Board<select name="board"><option>1</option><option @selected(old('board',$data['board']??1)==2)>2</option></select></label>
+<label>Padlet link<input required name="url" type="url" value="{{old('url',$data['url']??'')}}"></label></fieldset>
+<fieldset data-kind="news" class="stack"><legend>Related activities</legend>
+<div id="chosen">@foreach($selected as $item)<button type="button" class="soft">{{$item['title']}} ×<input type="hidden" name="related[]" value="{{$item['id']}}"></button>@endforeach</div>
+<label>Title, country or category<input type="search" id="lookup"></label>
+<div id="resultsList"></div><div class="row"><button class="soft" type="button" id="prev" aria-label="Previous results">←</button><span role="status" id="count"></span><button class="soft" type="button" id="next" aria-label="Next results">→</button></div>
+</fieldset></aside></div>
+<div class="row panel sticky"><span id="saveState" role="status">English</span>
+@unless(auth()->user()->admin)<button class="soft" name="intent" value="draft">Save draft</button>@endunless
+<button class="btn" name="intent" value="preview">{{auth()->user()->admin?'Save for review':'Save & preview'}}</button>
+</div></form>
+@endsection

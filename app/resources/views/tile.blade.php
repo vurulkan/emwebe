@@ -1,0 +1,1 @@
+<a class="panel stack" href="{{\App\Http\Controllers\PostController::url($item)}}"><small>{{$item->country}} · {{$item->city}}</small><h3>{{$item->title}} →</h3></a>

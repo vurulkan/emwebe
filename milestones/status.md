@@ -2,7 +2,7 @@
 
 **Son güncelleme** — 19 Aralık 2026
 
-**Kaldığımız yer** — M0.1 tamamlandı. [M0.2 ile devam et](M0-hazirlik.md). Yerel geliştirme ortamını çalıştır, ardından test veritabanı ve özel dosya deposunu doğrula. M1 uygulama kodu henüz başlamadı.
+**Kaldığımız yer** — İlk üç aşamada 16/19 görev tamamlandı. [Yerel Laravel uygulaması](../README.md), M1 hesapları ve M2 metin yayını çalışıyor. M0.4–M0.6 hedef sunucu, maliyet ve kurum bilgilerini bekliyor. Sıradaki yazılım işi [M3.1 · Okul medya kütüphanesi](M3-medya.md).
 
 [Prototipi aç](../index.html) · [Ürün kararları](../PRODUCT.md) · [Tasarım](../DESIGN.md) · [Teknik plan](../tasks/plan.md)
 
@@ -10,9 +10,9 @@
 
 | Aşama ve görevler | Durum | Biten / toplam | Sıradaki iş |
 |---|---|---:|---|
-| [M0 · Hazırlık ve geliştirme ortamı](M0-hazirlik.md) | Sürüyor | 1 / 6 | M0.2 · Yerel ortamı çalıştır |
-| [M1 · Kişisel hesaplar ve yetkiler](M1-hesaplar.md) | Başlamadı | 0 / 6 | M1.1 · Laravel iskeleti |
-| [M2 · İçerik editörü ve yayın onayı](M2-editor-onay.md) | Başlamadı | 0 / 7 | M2.1 · Sürümlü kayıtlar |
+| [M0 · Hazırlık ve geliştirme ortamı](M0-hazirlik.md) | Dış bilgi bekliyor | 3 / 6 | M0.4–M0.6 · Hedef ortam, teklifler, teyitler |
+| [M1 · Kişisel hesaplar ve yetkiler](M1-hesaplar.md) | Tamamlandı | 6 / 6 | M3 ile medya yetkisini tekrar dene |
+| [M2 · İçerik editörü ve yayın onayı](M2-editor-onay.md) | Tamamlandı | 7 / 7 | M3 ile medya bloklarını bağla |
 | [M3 · Medya kütüphanesi ve metin içi ekler](M3-medya.md) | Başlamadı | 0 / 6 | M3.1 · Okul kütüphanesi |
 | [M4 · Ana sayfa, arşivler ve detay sayfaları](M4-genel-site.md) | Başlamadı | 0 / 7 | M4.1 · Genel site |
 | [M5 · Pilot, erişilebilirlik ve yayına geçiş](M5-pilot-yayin.md) | Başlamadı | 0 / 6 | M5.1 · Altı okulda pilot |
@@ -25,12 +25,12 @@ Sayılar dosyalardaki işaretli görevleri gösterir. Görevlerin eforları fark
 | Alan | Yerel prototipte | Üretimde kalan |
 |---|---|---|
 | Ana sayfa ve arşiv | Impeccable tasarımı, logolar, ülke dengeli altı kart, Shuffle, konu ve ülke filtreleri | M4 kapsamında gerçek yayın verisi ve kalıcı adresler |
-| İçerik sayfaları | Etkinlik, haber, kılavuz, kurs ve Padlet için tam sayfa detay, haberden etkinliğe geçiş, geri dönüş ve yazdırma | M2 ve M4 kapsamında kalıcı sürümler ve sunucu taraflı erişim |
+| İçerik sayfaları | Etkinlik, haber, kılavuz, kurs ve Padlet için tam sayfa detay, haberden etkinliğe geçiş, geri dönüş ve yazdırma | Kalıcı sürümler hazır. M4 kapsamında genel sayfalar ve filtreler tamamlanacak |
 | [Galeri örneği](../index.html#guidebook/10) | Photo gallery, Video gallery ve Files bölümleri, fotoğraf büyütme, oklarla gezinme ve dokunarak kaydırma | M3 ve M4 kapsamında gerçek medya, izinler ve yayındaki sürümle doğrulama |
-| [Haber sonu](../.impeccable/review/browse-news.png) ve [etkinlik seçimi](../.impeccable/review/mobilepicker.png) | Browse News bağlantısı, ayırıcı, ilgili kartlar ve editörde aramalı çoklu seçim | M2.4 ve M4.5 kapsamında sunucuda arama, sayfalama ve yayın denetimi |
+| [Haber sonu](../.impeccable/review/browse-news.png) ve [etkinlik seçimi](../.impeccable/review/mobilepicker.png) | Browse News bağlantısı, ayırıcı, ilgili kartlar ve editörde aramalı çoklu seçim | Sunucuda arama ve sayfalama hazır. M4.5 kapsamında gezinme kontrolü |
 | Hareket ve yükleme | Ana sayfada çizgi ve kalp, kaydırmayla bir kez beliren bölümler, menü, portal ve fotoğraf geçişleri | M4 ve M5 kapsamında gerçek görsellerle, farklı tarayıcılar ve yavaş cihazlarla deneme |
-| [Partner Portal](../index.html#portal) | Tam sayfa giriş, örnek öğretmen hesapları, filtreli yazı listesi, yönetici kuyruğu, iade ve onay | M1 ve M2 kapsamında kişisel oturumlar, sunucu yetkileri ve kalıcı yönetici kuyruğu |
-| Editör ve medya | Metin, görsel, video, YouTube ve belge blokları, sıralama, taslak, tam sayfa önizleme ve okul kütüphanesi | M2 ve M3 kapsamında kalıcı sürümler, zengin metin, galeri düzenleme, dosya işleme ve izin denetimi |
+| [Partner Portal](../index.html#portal) | Tam sayfa giriş, örnek öğretmen hesapları, filtreli yazı listesi, yönetici kuyruğu, iade ve onay | M1 ve M2 uygulandı. Pilot için gerçek posta ve okul hesapları gerekli |
+| Editör ve medya | Metin, görsel, video, YouTube ve belge blokları, sıralama, taslak, tam sayfa önizleme ve okul kütüphanesi | Metin blokları hazır. M3 kapsamında galeri, dosya işleme ve izin denetimi |
 
 Prototip tarayıcıda çalışır. Yenileme, oturumu ve deneme kayıtlarını siler. Yalnız temsili veri kullan.
 
@@ -52,9 +52,7 @@ Prototip tarayıcıda çalışır. Yenileme, oturumu ve deneme kayıtlarını si
 
 ## Ortam ve açık kararlar
 
-19 Aralık kontrolünde çalışma dizininde Laravel uygulaması veya PHP kaynağı bulunmadı. Node.js 24.20.0, Git ve Docker Compose 5.6.1 erişilebilir. PowerShell, PHP, Composer, MySQL istemcisi, FFmpeg ve FFprobe komutlarını PATH üzerinden bulamadı. Docker'ın yerel desktop-linux motoruna bağlantı kurulamadı. Herhangi bir kurulum yapılmadı.
-
-Yerel ortam için ilk seçenek Docker Compose. Bunun için motorun erişilebilirliği doğrulanmalı. Hedef sunucu, dosya sınırları, işletme maliyeti, okul sorumluları ve medya izin süreci henüz kesinleşmedi. Yerel geliştirme için M0.2 ve M0.3 yeterli.
+Docker Compose altında PHP 8.5, Composer 2, Laravel 13, MySQL 8.4, FFmpeg ve kuyruk işçisi çalışıyor. Uygulama http://localhost:8088 adresinde. İlk yönetici, kurulum rehberindeki komutla oluşturulur. SMTP teslimi, hedef sunucudaki medya ölçümleri, gerçek maliyetler ve kurumlar arası teyitler bekleniyor. Yerel ölçümü [M0](M0-hazirlik.md) dosyasında bulabilirsin.
 
 ## Güncelleme yöntemi
 
@@ -72,4 +70,6 @@ Yerel ortam için ilk seçenek Docker Compose. Bunun için motorun erişilebilir
 | 19.12.2026 | Logo ve galeri prototipi | paper.css ve paper.js içinde logonun kırpılması giderildi. index.html, examples.js, portal.js ve yeni gallery.js ile gallery.css güncellendi. Chrome'da beş tür, klavye, mobil kaydırma benzetimi, tek fotoğraf, boş bölümler, WebM oynatma ve belge indirme denendi. YouTube bağlantısı kontrol edildi. M3 ve M4 üretim kontrolleri açık. |
 | 19.12.2026 | İlgili etkinlikler | paper.js, paper.css, portal.js ve portal.css güncellendi. 10.009 örnek etkinlikle arama, beşli sayfalama, klavye, seçim kaldırma, taslak ve önizleme denendi. İade ve onay akışı ile etkinliksiz haber kontrol edildi. |
 | 19.12.2026 | Geçişler | index.html, motion.css, paper.js, portal.js ve gallery.js güncellendi. Ana sayfa ve fotoğraf penceresinin standart ve azaltılmış hareket kayıtları incelendi. Mobil genişlikte bir kez belirme ve geri dönüş, hızlı Esc ve ok tuşları denendi. Üretim görevleri açık kaldı. |
+| 19.12.2026 | M0.2–M0.3 | Docker Compose, MySQL, özel disk ve kuyruk denendi. Sentetik video testi geçti. Hedef ortam ve kurumsal kararlar açık. |
+| 19.12.2026 | M1 ve M2 | Laravel uygulamasında 8 test, 201 doğrulama geçti. Chrome'da geçici öğretmen hesabıyla 360 px genişlikte blok taşıma, otomatik kayıt, yenileme ve gönderim denendi. Composer bağımlılık denetiminde bilinen açık raporlanmadı. |
 

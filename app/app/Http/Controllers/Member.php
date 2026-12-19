@@ -1,0 +1,17 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Closure;
+use Illuminate\Http\Request;
+
+class Member
+{
+    public function handle(Request $r, Closure $next, string $role = 'any')
+    {
+        $user = $r->user();
+        abort_unless($user->active && $user->email_verified_at && ($role !== 'admin' || $user->admin), 403);
+
+        return $next($r);
+    }
+}
