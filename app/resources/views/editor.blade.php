@@ -20,7 +20,8 @@ $types=\App\Http\Controllers\PostController::TYPES;
 @foreach(old('blocks',$data['blocks']??[['type'=>'paragraph','text'=>'']]) as $block)
 <div class="block stack">
 <div class="row">
-<select aria-label="Block type" name="blocks[{{$loop->index}}][type]">@foreach(['paragraph','heading','list','link'] as $type)<option value="{{$type}}" @selected($type===$block['type'])>{{ucfirst($type)}}</option>@endforeach@foreach(['media','gallery'] as $type)<option hidden value="{{$type}}" @selected($type===$block['type'])>{{ucfirst($type)}}</option>@endforeach</select>
+<select aria-label="Block type" name="blocks[{{$loop->index}}][type]">@foreach(['paragraph','heading','list','link'] as $type)<option value="{{$type}}" @selected($type===$block['type'])>{{ucfirst($type)}}</option>@endforeach
+@foreach(['media','gallery'] as $type)<option hidden value="{{$type}}" @selected($type===$block['type'])>{{ucfirst($type)}}</option>@endforeach</select>
 <button type="button" class="soft" data-move="up" aria-label="Move up">↑</button>
 <button type="button" class="soft" data-move="down" aria-label="Move down">↓</button>
 <button type="button" class="soft" data-move="remove">Remove</button>
