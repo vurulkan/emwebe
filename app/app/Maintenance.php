@@ -104,7 +104,9 @@ final class Maintenance
                     yield [...$prefix, $check.' YouTube', self::link('https://www.youtube.com/oembed?url='.rawurlencode('https://www.youtube.com/watch?v='.$m->youtube), $online), $group];
                 } elseif (! Storage::disk('local')->exists($m->path) || ($m->thumb && ! Storage::disk('local')->exists($m->thumb))) {
                     $blocked = true;
-                    yield [...$prefix, $check, 'review missing file', $group];
+                    $directory = dirname(Storage::disk('local')->path($m->path));
+                    $reason = is_dir($directory) && ! is_readable($directory) ? 'review directory access' : 'review missing file';
+                    yield [...$prefix, $check, $reason, $group];
                 } else {
                     yield [...$prefix, $check, 'present', $group];
                 }

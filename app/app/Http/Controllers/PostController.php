@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Maintenance;
 use App\MediaAccess;
 use App\ResourceUsage;
 use Illuminate\Http\Request;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PostController extends Controller
 {
@@ -94,6 +96,30 @@ class PostController extends Controller
     private function schools()
     {
         return DB::table('schools')->when(! auth()->user()->admin, fn ($q) => $q->whereIn('id', DB::table('memberships')->select('school_id')->where('user_id', auth()->id())));
+    }
+
+    public function report(Request $request, string $type): StreamedResponse
+    {
+        if ($type === 'usage') {
+            $data = $request->validate([
+                'month' => ['required', 'date_format:Y-m'],
+                'external' => 'sometimes|required|integer|min:0|max:2147483647',
+                'duplicates' => 'sometimes|required|integer|min:0|max:'.max(0, $request->integer('external')),
+            ]);
+            $period = $data['month'];
+            $rows = Maintenance::report($period, (int) ($data['external'] ?? 0), (int) ($data['duplicates'] ?? 0));
+        } else {
+            $period = today()->toDateString();
+            $rows = Maintenance::inventory(false);
+        }
+
+        return response()->streamDownload(function () use ($rows): void {
+            $out = fopen('php://output', 'w');
+            foreach ($rows as $row) {
+                fputcsv($out, $row, ',', '"', '');
+            }
+            fclose($out);
+        }, "$type-$period.csv", ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'private, no-store']);
     }
 
     public function dashboard()

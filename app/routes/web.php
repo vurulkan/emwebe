@@ -37,6 +37,7 @@ Route::middleware(['auth', 'auth.session', Member::class])->group(function () {
     Route::post('/portal/posts/{id}/submit', [Post::class, 'submit']);
     Route::middleware(Member::class.':admin')->group(function () {
         Route::post('/portal/posts/{id}/withdraw', [Post::class, 'withdraw']);
+        Route::get('/portal/reports/{type}', [Post::class, 'report'])->whereIn('type', ['usage', 'inventory']);
         Route::get('/people', [Access::class, 'people']);
         Route::post('/people', [Access::class, 'invite'])->middleware('throttle:20,1');
         Route::delete('/people/{user}/{school?}', [Access::class, 'revoke']);

@@ -175,6 +175,17 @@ class MediaTest extends TestCase
         $this->deleteJson('/portal/library/1')->assertNoContent();
     }
 
+    public function test_only_admins_can_export_reports(): void
+    {
+        $this->get('/portal/reports/inventory')->assertForbidden();
+        $this->actingAs($this->admin);
+        $this->get('/portal/reports/usage?month=2026-13')->assertSessionHasErrors('month');
+        $this->get('/portal/reports/usage?month=2026-12&external=1&duplicates=2')->assertSessionHasErrors('duplicates');
+        $csv = $this->get('/portal/reports/usage?month=2026-12&external=7&duplicates=2')->assertDownload('usage-2026-12.csv');
+        $this->assertStringContainsString('remaining-to-500,,,,,,495', $csv->streamedContent());
+        $this->assertStringContainsString('translation_group', $this->get('/portal/reports/inventory')->assertDownload()->streamedContent());
+    }
+
     public function test_guest_usage_report_and_maintenance_inventory(): void
     {
         Process::fake();

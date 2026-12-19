@@ -4,6 +4,21 @@
 <div class="row between"><h1>{{$queue?'Review queue':($admin?'All posts':'My posts')}}</h1><a class="btn" href="/portal/new">+ New post</a></div>
 <form class="panel row">@if($admin)@if(!$queue)<input type="hidden" name="all" value="1">@endif @endif
 <label>Search by title<input type="search" name="q" value="{{request('q')}}"></label><button class="soft">Search</button></form>
+@if($admin && !$queue)
+<details class="panel" @if($errors->hasAny(['month','external','duplicates'])) open @endif>
+<summary>Reports and maintenance</summary>
+<form class="stack" action="/portal/reports/usage">
+<p>Guest requests include repeat visits. Enter cumulative counts through the selected month.</p>
+<div class="row">
+<label>Month<input type="month" required name="month" value="{{old('month',today()->format('Y-m'))}}"></label>
+<label>Other platforms<input type="number" min="0" required name="external" value="{{old('external',0)}}"></label>
+<label>Overlapping events<input type="number" min="0" required name="duplicates" value="{{old('duplicates',0)}}"></label>
+</div>
+<div class="row"><button class="btn">Download usage CSV</button>
+<a class="soft" href="/portal/reports/inventory">Download inventory CSV</a></div>
+<p>Inventory lists posts, permissions and local files. Check external links separately.</p>
+</form></details>
+@endif
 @forelse($posts as $post)
 <section class="panel row between"><div><h2><a href="/portal/posts/{{$post->id}}/preview">{{$post->title}}</a></h2>
 <p>@if(config('app.turkish') || $post->locale==='tr'){{strtoupper($post->locale)}} / @endif{{\App\Http\Controllers\PostController::TYPES[$post->kind]}} · {{$post->city}} · {{$post->name}} · {{ucfirst($post->state)}}{{ $post->live && $post->live!==$post->latest ? ' · Earlier version still live' : '' }} · {{$post->updated_at}}</p></div>
