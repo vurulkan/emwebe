@@ -2,6 +2,8 @@
 
 return [
 
+    'turkish' => env('EMWEBE_TURKISH', false),
+
     /*
     |--------------------------------------------------------------------------
     | Application Name

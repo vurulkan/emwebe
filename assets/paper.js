@@ -35,7 +35,7 @@ $('footer').innerHTML =
 if (site?.detail) {
   document
     .querySelectorAll('header a[href^="#"]:not(.skip), footer a')
-    .forEach((a) => (a.href = '/' + a.hash));
+    .forEach((a) => (a.href = (site.language === 'tr' ? '/?lang=tr' : '/') + a.hash));
 }
 const menu = $('#menu'),
   drop = $('.drop'),
@@ -106,7 +106,7 @@ function card(p) {
         : p.pic
           ? photo(p.pic)
           : `<div class="photo fallback">${icon('book')}</div>`;
-  return `<article>${cover}<div class="caption"><div class="meta">${flag(country)}${countries()[country]}<span>${p.topic ? topics[p.topic] : schools[p.school][2]}${p.duration ? ' · ' + p.duration + ' min' : ''}</span></div>
+  return `<article>${cover}<div class="caption"><div class="meta">${flag(country)}${esc(countries()[country])}<span>${p.topic ? topics[p.topic] : esc(schools[p.school][2])}${p.duration ? ' · ' + p.duration + ' min' : ''}</span></div>
  <h3><a href="${detailLink(p)}" data-card="${p.id}">${esc(p.title)}${icon('arrow')}</a></h3></div></article>`;
 }
 
@@ -121,6 +121,8 @@ function followCard(link) {
     topic,
     country: $('#country')?.value,
     search: $('#search')?.value,
+    age: $('#age')?.value,
+    duration: $('#duration')?.value,
     selection: lastSelection,
     scroll: window.scrollY,
     focus: link.dataset.card,
@@ -240,11 +242,15 @@ function revealOnScroll(selector) {
 
 function draw(refresh = false, restore) {
   const term = $('#search')?.value.trim().toLowerCase() || '',
-    country = $('#country').value;
+    country = $('#country').value,
+    age = $('#age')?.value,
+    duration = Number($('#duration')?.value);
   const rows = list(page === 'home' ? 'activities' : page).filter(
     (p) =>
       (!topic || p.topic === topic) &&
       (!country || countryOf(p) === country) &&
+      (!age || p.age === age) &&
+      (!duration || p.duration <= duration) &&
       [
         p.title,
         p.body,
@@ -274,7 +280,7 @@ function draw(refresh = false, restore) {
     ? `<span class="sr">${refresh ? 'Shuffled. ' : ''}${selection.length} items shown. ${selection.map((p) => esc(p.title)).join(', ')}</span>`
     : !list(page === 'home' ? 'activities' : page).length
       ? '<p>Our partner schools will share their first posts here soon.</p>'
-      : '<p>No matches. Try another country or topic.</p><button class="btn" id="reset">Clear filters</button>';
+      : !$('#clearFilters') ? '<p>No matches. Try another country or topic.</p><button class="btn" id="reset">Clear filters</button>' : '<p>No matches. Change or clear your filters.</p>';
   if ($('#reset'))
     $('#reset').onclick = () => {
       topic = 0;
@@ -295,8 +301,23 @@ function filters(saved) {
  <select id="country" aria-label="Country"><option value="">All countries</option>${Object.entries(
    countries(),
  )
-   .map(([id, n]) => `<option value="${id}">${n}</option>`)
-   .join('')}</select></div>`;
+   .map(([id, n]) => `<option value="${id}">${esc(n)}</option>`)
+   .join('')}</select>
+ ${page === 'activities' && site ? `<select id="age" aria-label="Age group"><option value="">All ages</option>${site.ages.map(a => `<option value="${a}">Ages ${a}</option>`).join('')}</select>
+ <select id="duration" aria-label="Maximum duration"><option value="">Any duration</option>${[15,30,45,60,90].map(n => `<option value="${n}">Up to ${n} min</option>`).join('')}</select>` : ''}
+ ${home ? '' : '<button id="clearFilters" class="more">Clear filters</button>'}</div>`;
+  if ($('#clearFilters')) $('#clearFilters').onclick = () => {
+    topic = 0;
+    filters();
+    $('#search').focus();
+  };
+  for (const field of ['age', 'duration']) {
+    const control = $('#' + field);
+    if (control) {
+      control.value = saved?.[field] || '';
+      control.onchange = () => draw();
+    }
+  }
   if (home) $('#shuffle').onclick = () => draw(true);
   else $('#search').oninput = () => draw();
   $('#country').onchange = () => draw();
@@ -324,9 +345,9 @@ function homepage() {
   $('.note').innerHTML = `<a class="more" href="#activities">View all activities ${icon('arrow')}</a>`;
   $('#project').innerHTML =
     `<h2>About EmWeBe</h2><div><p>How can a child join a painting activity without holding a brush? What makes a team game work for children who play seated? Teachers in five countries are exploring these questions together.</p>
- <p>EmWeBe aims to improve the wellbeing of students with special educational needs. Teachers will try activities in their classrooms, listen to students and share what works.</p><p class="small">Erasmus+ KA220-SCH · 2026–2029</p></div>`;
+ <p>EmWeBe aims to improve the wellbeing of students with special educational needs. Teachers will try activities in their classrooms, listen to students and share what works.</p><p class="small">Erasmus+ KA220-SCH · Proposed period 2026–2029</p></div>`;
   $('#partners').innerHTML =
-    `<h2>Our partner schools</h2><ul>${schools.map(([id, name, city]) => `<li>${flag(id)}<div><strong>${countries()[id]} · ${city}</strong><br>${name}<p>${specialties[id]}</p></div></li>`).join('')}</ul>`;
+    `<h2>Our partner schools</h2><ul>${schools.map(([id, name, city, schoolId]) => `<li>${flag(id)}<div><strong>${esc(countries()[id])} · ${esc(city)}</strong><br>${site ? `<a class="school-link" href="#partners/${schoolId}">${esc(name)}</a>` : esc(name)}<p>${specialties[id]}</p></div></li>`).join('')}</ul>`;
 }
 function route() {
   $('#photoViewer')?.close();
@@ -355,7 +376,36 @@ function route() {
   });
   trigger.classList.toggle('active', resourceKeys.includes(active));
   topic = saved?.topic || 0;
-  if (id) {
+  const information = site && ['project', 'partners'].includes(active);
+  if (information) {
+    homepage();
+    const section = document.getElementById(active);
+    const partner = site.partners.find(s => String(s.id) === id);
+    const heading = active === 'project' ? 'About EmWeBe' : 'Our partner schools';
+    section.querySelector('h2').remove();
+    section.removeAttribute('id');
+    const container = document.createElement('section');
+    container.className = 'archive wrap';
+    main.replaceChildren(container);
+    if (active === 'partners' && id) {
+      document.title = (partner?.name || 'School unavailable') + ' · EmWeBe';
+      container.innerHTML = `<a class="more" href="#partners">← Our partner schools</a>
+        <h1>${esc(partner?.name || 'School unavailable')}</h1>`;
+      if (partner) {
+        container.insertAdjacentHTML('beforeend', `<p>${flag(partner.code)} ${esc(partner.city)} · ${esc(partner.country)}</p>
+          <h2>${specialties[partner.code]}</h2>
+          <p>Our focus guides our work. We can contribute to every topic across the project.</p>`);
+        const rows = list('activities').filter(p => p.schoolId === partner.id);
+        if (rows.length) container.insertAdjacentHTML('beforeend', `<h2>School activities</h2><div class="cards">${rows.map(card).join('')}</div>`);
+      }
+    } else {
+      container.innerHTML = `<h1>${heading}</h1>`;
+      if (active === 'partners') section.id = 'partners';
+      container.append(section);
+      if (active === 'project') container.insertAdjacentHTML('beforeend',
+        '<p>Empowering Schools to Promote SEN Students Wellbeing brings six schools together. Teachers and families can explore activities, a teacher guidebook, a 36-hour course and two Padlet collections.</p><a class="btn" href="#partners">Meet our schools</a>');
+    }
+  } else if (id) {
     if (item?.href && item.kind === key) return location.replace(item.href);
     if (item?.kind === key) showPage(item);
     else
@@ -376,7 +426,7 @@ function route() {
  <div class="tools"></div><h2 class="sr">Results</h2><div id="results" aria-live="polite"></div><div class="cards"></div>
  </div></section>`;
   }
-  if (!id) filters(saved);
+  if (!id && !information) filters(saved);
   if (site && !site.samples && published.size)
     main.insertAdjacentHTML(
       'beforeend',
@@ -390,7 +440,7 @@ function route() {
   const focusTarget = saved?.focus && main.querySelector('[data-card="' + saved.focus + '"]');
   (focusTarget || main).focus({ preventScroll: true });
   if (saved?.scroll != null) window.scrollTo({ top: saved.scroll, behavior: 'instant' });
-  else if (active === 'project' || active === 'partners')
+  else if (!site && (active === 'project' || active === 'partners'))
     document.getElementById(active).scrollIntoView({ behavior: 'instant' });
   else window.scrollTo({ top: 0, behavior: 'instant' });
   if (saved?.scroll == null)
@@ -403,5 +453,12 @@ if (!site?.detail) {
   route();
 } else {
   $('#print').onclick = () => window.print();
-  revealOnScroll('.reading > p, .reading > h2, .related-activities');
+  const relatedLinks = [...document.querySelectorAll('.related-activities a')];
+  relatedLinks.forEach((link, index) => link.addEventListener('click', () => {
+    history.replaceState({ scroll: scrollY, related: index }, '');
+  }));
+  if (history.state?.scroll != null) {
+    relatedLinks[history.state.related]?.focus({preventScroll:true});
+    window.scrollTo({top:history.state.scroll,behavior:'instant'});
+  } else revealOnScroll('.reading > p, .reading > h2, .related-activities');
 }

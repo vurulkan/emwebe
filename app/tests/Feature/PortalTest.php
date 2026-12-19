@@ -46,6 +46,65 @@ class PortalTest extends TestCase
         return ['title' => 'First title', 'kind' => $kind, 'school_id' => 2, 'intent' => 'draft', 'blocks' => [['type' => 'heading', 'text' => 'Welcome'], ['type' => 'paragraph', 'text' => 'Start now'], ['type' => 'list', 'text' => 'Step one'], ['type' => 'link', 'text' => 'https://example.org']], 'duration' => 10, 'topic' => 'Arts', 'board' => 1, 'url' => 'https://padlet.com/example', 'position' => 1];
     }
 
+    public function test_six_school_pilot_routes_decisions_only_to_the_author(): void
+    {
+        $outbox = Mail::mailer('array')->getSymfonyTransport();
+        foreach (DB::table('schools')->pluck('id') as $school) {
+            $teacher = User::factory()->create();
+            DB::table('memberships')->insert(['user_id' => $teacher->id, 'school_id' => $school]);
+            $entry = ['school_id' => $school, 'intent' => 'submit'] + $this->entry();
+            $this->asUser($teacher)->postJson('/portal/posts', $entry)->assertOk();
+            $post = DB::table('posts')->latest('id')->first();
+            $base = "/portal/posts/$post->id";
+            $this->asUser($this->a)->post("$base/decision", ['version' => $post->latest, 'action' => 'returned', 'feedback' => 'Private note'])->assertRedirect();
+            $this->asUser($teacher)->get($base)->assertSee('Private note');
+            $version = fn () => DB::table('posts')->find($post->id)->latest;
+            $this->postJson($base, ['version' => $version(), 'title' => "Revision $school"] + $entry)->assertOk();
+            $this->asUser($this->b)->post("$base/decision", ['version' => $version(), 'action' => 'published'])->assertRedirect();
+            $this->get(PostController::url($post))->assertOk()->assertSee("Revision $school")->assertDontSee('Private note');
+            $this->assertCount(2, $outbox->messages());
+            foreach (['Changes requested', 'published'] as $index => $subject) {
+                $email = $outbox->messages()[$index]->getOriginalMessage();
+                $this->assertSame([$teacher->email], array_map(fn ($to) => $to->getAddress(), $email->getTo()));
+                $this->assertStringContainsString($subject, $email->getSubject());
+                $this->assertStringNotContainsString('Private note', $email->getTextBody());
+            }
+            $outbox->flush();
+        }
+    }
+
+    public function test_translations_are_reviewed_independently_and_drawn_once(): void
+    {
+        Mail::fake();
+        config(['app.turkish' => false]);
+        $this->get('/')->assertDontSee('Content language');
+        $this->asUser($this->teacher)->post('/portal/posts', ['intent' => 'submit'] + $this->entry('activities'))->assertRedirect();
+        $en = DB::table('posts')->first();
+        $this->get("/portal/new?translate=$en->id")->assertNotFound();
+        $this->asUser($this->a)->post("/portal/posts/$en->id/decision", ['action' => 'published', 'version' => $en->latest])->assertRedirect();
+
+        config(['app.turkish' => true]);
+        $this->asUser($this->other)->get("/portal/new?translate=$en->id")->assertForbidden();
+        $this->asUser($this->teacher)->get("/portal/posts/$en->id")->assertOk()->assertSee("translate=$en->id");
+        $this->get("/portal/new?translate=$en->id")->assertOk()->assertSee('Turkish');
+        $data = ['translate' => $en->id, 'intent' => 'submit', 'title' => 'Renkli oyun', 'blocks' => [['type' => 'paragraph', 'text' => 'Bir renk seçin.']]] + $this->entry('activities');
+        $this->post('/portal/posts', ['kind' => 'news'] + $data)->assertForbidden();
+        $this->post('/portal/posts', $data)->assertRedirect();
+        $this->post('/portal/posts', $data)->assertConflict();
+        $tr = DB::table('posts')->where('locale', 'tr')->first();
+        $this->get(PostController::url($en))->assertOk()->assertDontSee($tr->slug);
+        $this->get(PostController::url($tr))->assertNotFound();
+        $this->get('/?lang=tr')->assertViewHas('posts', fn ($posts) => $posts->isEmpty());
+        $this->asUser($this->a)->post("/portal/posts/$tr->id/decision", ['action' => 'published', 'version' => $tr->latest])->assertRedirect();
+        $this->get(PostController::url($tr))->assertOk()->assertSee($en->slug);
+        $this->get(PostController::url($en))->assertSee($tr->slug);
+        $this->get('/')->assertSee('Content language')->assertViewHas('posts', fn ($posts) => $posts->pluck('id')->all() === [$en->id]);
+        $this->get('/?lang=tr')->assertViewHas('posts', fn ($posts) => $posts->pluck('id')->all() === [$tr->id]);
+        config(['app.turkish' => false]);
+        $this->get(PostController::url($tr))->assertNotFound();
+        $this->get(PostController::url($en))->assertOk()->assertDontSee('Content language');
+    }
+
     public function test_home_and_access()
     {
         $this->get('/')->assertOk()->assertViewHas('samples', false)
@@ -164,6 +223,17 @@ class PortalTest extends TestCase
             $this->asUser($this->b)->post($decision, ['version' => $version(), 'action' => 'withdrawn'])->assertRedirect();
             $this->get($url)->assertNotFound();
         }
+    }
+
+    public function test_catalogue_uses_school_ids_and_optional_age_groups(): void
+    {
+        $this->asUser($this->teacher)->post('/portal/posts', ['age' => 'invalid'] + $this->entry('activities'))->assertSessionHasErrors('age');
+        $this->post('/portal/posts', ['age' => '6-8', 'intent' => 'submit'] + $this->entry('activities'))->assertRedirect();
+        $p = DB::table('posts')->first();
+        $this->asUser($this->a)->post("/portal/posts/{$p->id}/decision", ['action' => 'published', 'version' => $p->latest])->assertRedirect();
+        $this->get('/')->assertViewHas('partners', fn ($rows) => $rows->where('code', 'sk')->pluck('id')->unique()->count() === 2)
+            ->assertViewHas('posts', fn ($rows) => $rows->first()['schoolId'] === 2 && $rows->first()['age'] === '6-8');
+        $this->get(PostController::url($p))->assertSee('Ages 6-8');
     }
 
     public function test_activity_links_search_and_withdrawal_during_draft()

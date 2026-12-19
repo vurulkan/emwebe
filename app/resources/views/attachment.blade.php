@@ -6,7 +6,7 @@
 <img loading="lazy" src="{{$src}}" alt="{{$m->description}}">
 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
 @elseif($m->kind==='file')
-<a download href="{{$src}}"><span>{{$m->name}} · {{strtoupper(pathinfo($m->name,PATHINFO_EXTENSION))}} · {{max(1,round($m->bytes/1024))}} KB ↓</span></a>
+<a download href="{{$src}}{{$private ? '' : '?post='.$p->id}}"><span>{{$m->name}} · {{strtoupper(pathinfo($m->name,PATHINFO_EXTENSION))}} · {{max(1,round($m->bytes/1024))}} KB ↓</span></a>
 @else
 <figure>
 @if($m->kind==='youtube')

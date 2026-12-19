@@ -33,7 +33,7 @@ const flags = {
   sk: '<path fill="#1246a0" d="M0 6.66h30v7H0z"/><path fill="#e52039" d="M0 13.33h30V20H0z"/><path fill="#df2039" stroke="white" stroke-width=".6" d="M6 5h9q1 9-4.5 11Q5 14 6 5"/><path stroke="white" d="M10.5 6v7M8 10h5M9 8h3"/><path fill="#1246a0" d="M7.3 13q3-3.2 6.4 0l-3.2 2.4"/>',
 };
 const flag = (id) => `<svg class="flag" aria-hidden="true" viewBox="0 0 30 20">${flags[id]}</svg>`;
-const schools = [
+const schools = window.publicSite?.partners?.map(s => [s.code, s.name, s.city, s.id]) ?? [
   ['lv', 'Tukuma novada pamatskola “Spārni”', 'Tukums'],
   ['tr', 'İBB Barbaros Hayrettin Paşa Ortaokulu', 'İstanbul'],
   ['pl', 'Ośrodek Szkolno-Wychowawczy im. Zbigniewa Tylewicza', 'Poznań'],
@@ -42,6 +42,7 @@ const schools = [
   ['sk', 'Spojená škola Piešťany', 'Piešťany'],
 ];
 function countries() {
+  if (window.publicSite?.partners) return Object.fromEntries(window.publicSite.partners.map(s => [s.code, s.country]));
   return {
     lv: t('Latvia', 'Letonya'),
     tr: 'Türkiye',

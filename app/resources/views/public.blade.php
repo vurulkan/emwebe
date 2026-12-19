@@ -9,9 +9,12 @@
 @endforeach
 <script>
 window.publicSite = {
+  language: @js($language ?? 'en'),
   portal: @js(auth()->check() ? '/portal' : '/login'),
   samples: @js($samples ?? false),
   detail: @js(isset($rev)),
+  partners: @js($partners ?? null),
+  ages: @js(\App\Http\Controllers\PostController::AGES),
   posts: @js($posts ?? [])
 };
 </script>
@@ -21,6 +24,12 @@ window.publicSite = {
 </head>
 <body class="paper" id="home">
 <header></header>
+@if(config('app.turkish') && !empty($alternate))
+<div class="wrap" role="group" aria-label="Content language">
+<strong>{{strtoupper($language)}}</strong>
+<a class="btn" href="{{$alternate}}" hreflang="{{$language==='tr'?'en':'tr'}}">{{$language==='tr'?'EN':'TR'}}</a>
+</div>
+@endif
 <main id="main" tabindex="-1">@yield('body')</main>
 @stack('templates')
 <footer></footer>

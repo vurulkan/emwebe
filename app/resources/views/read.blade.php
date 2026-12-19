@@ -1,12 +1,13 @@
 @extends($private?'layout':'public',['title'=>$rev->title])
 @section('body')
 @if($private)
-<div class="reader stack reading"><a href="/portal">← Workspace</a><p>{{ucfirst($rev->state)}} · English</p><h1>{{$rev->title}}</h1>
+<div class="reader stack reading"><a href="/portal">← Workspace</a><p>{{ucfirst($rev->state)}} · {{$p->locale==='tr'?'Turkish':'English'}}</p><h1>{{$rev->title}}</h1>
 @else
-<div class="wrap detail">
-<div class="trail"><a class="more" href="/#{{$p->kind}}">← Back to {{$p->kind==='activities'?'Activities':\App\Http\Controllers\PostController::TYPES[$p->kind]}}</a><button id="print" class="textbtn">Print</button></div>
+<div class="wrap detail" lang="{{$p->locale}}">
+<div class="trail"><a class="more" href="/{{$p->locale==='tr'?'?lang=tr':''}}#{{$p->kind}}">← Back to {{$p->kind==='activities'?'Activities':\App\Http\Controllers\PostController::TYPES[$p->kind]}}</a><button id="print" class="textbtn">Print</button></div>
 <h1>{{$rev->title}}</h1>
 <div class="spread"><aside class="sheet"><strong>{{$p->country}} · {{$p->city}}</strong><p>{{$p->school}}</p>
+@if(!empty($data['age']))<p>Ages {{$data['age']}}</p>@endif
 @if(isset($data['topic']))<div class="quick">{{$data['topic']}} · {{$data['duration']}} min</div>@endif
 @if(!empty($data['materials']))<h2>Materials</h2><p>{{$data['materials']}}</p>@endif
 </aside><div class="reading">
@@ -39,7 +40,7 @@
 <section><h2>{{$heading}}</h2><div class="{{$class}}">@foreach($group as $m) @include('attachment') @endforeach</div></section>
 @endif
 @endforeach
-@if(!$private && $p->kind==='news')<a class="external end-link" href="/#news">Browse News →</a>@endif
+@if(!$private && $p->kind==='news')<a class="external end-link" href="/{{$p->locale==='tr'?'?lang=tr':''}}#news">Browse News →</a>@endif
 @if($related->count())<section class="related-activities stack"><h2>Related activities</h2><div class="cards">@foreach($related as $item) @include('tile') @endforeach</div></section>@endif
 @if($private)
 <div class="panel stack">

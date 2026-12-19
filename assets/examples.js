@@ -272,7 +272,7 @@ const catalog =
   window.publicSite && !window.publicSite.samples
     ? window.publicSite.posts.map((post) => ({
         ...post,
-        school: schools.findIndex((school) => school[2] === post.city),
+        school: schools.findIndex((school) => school[3] === post.schoolId),
         topic: Math.max(0, topics.indexOf(post.category)),
       }))
     : examples;

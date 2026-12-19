@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\MediaAccess;
+use App\ResourceUsage;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -12,6 +15,8 @@ use Illuminate\Validation\ValidationException;
 class PostController extends Controller
 {
     const TYPES = ['activities' => 'Activity', 'news' => 'News', 'guidebook' => 'Teacher guidebook', 'course' => '36-hour teacher course', 'padlet' => 'Padlet'];
+
+    const AGES = ['3-5', '6-8', '9-11', '12-14', '15-18'];
 
     const TOPICS = ['Arts', 'Sports', 'Relaxation', 'Outdoor'];
 
@@ -41,12 +46,16 @@ class PostController extends Controller
 
     public function home()
     {
-        $posts = $this->published()->orderBy('p.id')->get()->map(function ($post) {
+        $language = config('app.turkish') && request('lang') === 'tr' ? 'tr' : 'en';
+        $posts = $this->published()->where('p.locale', $language)->orderBy('p.id')->get()->map(function ($post) {
             $content = json_decode($post->content);
 
             return [
                 'id' => $post->id, 'title' => $post->title, 'kind' => $post->kind,
-                'href' => self::url($post), 'city' => $post->city,
+                'href' => self::url($post), 'city' => $post->city, 'schoolId' => $post->school_id,
+                'age' => $content->age ?? null,
+                'body' => collect($content->blocks ?? [])->whereIn('type', ['paragraph', 'heading', 'list'])->pluck('text')->implode(' '),
+                'materials' => $content->materials ?? null, 'adapt' => $content->adapt ?? null,
                 'category' => $content->topic ?? null, 'duration' => $content->duration ?? null,
                 'position' => $content->position ?? null, 'collection' => $content->board ?? null,
                 'coverId' => $content->cover ?? null,
@@ -57,6 +66,9 @@ class PostController extends Controller
         return view('home', [
             'posts' => $posts,
             'samples' => false,
+            'language' => $language,
+            'alternate' => $language === 'tr' ? '/' : '/?lang=tr',
+            'partners' => DB::table('schools as s')->join('countries as c', 'c.id', '=', 's.country_id')->orderBy('s.id')->get(['s.id', 's.name', 's.city', 'c.code', 'c.name as country']),
         ]);
     }
 
@@ -67,7 +79,16 @@ class PostController extends Controller
 
         $p->illustration = $this->illustration($p);
 
-        return $this->show($p, $p, false);
+        $view = $this->show($p, $p, false);
+        ResourceUsage::record($p);
+
+        $alternate = null;
+        if (config('app.turkish') && $p->translation_group) {
+            $other = $this->published()->where('p.translation_group', $p->translation_group)->where('p.id', '!=', $p->id)->first();
+            $alternate = $other ? self::url($other) : null;
+        }
+
+        return $view->with(['language' => $p->locale, 'alternate' => $alternate]);
     }
 
     private function schools()
@@ -122,7 +143,9 @@ class PostController extends Controller
 
     public function create()
     {
-        return $this->form(null, null);
+        $source = request()->has('translate') ? $this->translationSource(request()) : null;
+
+        return $this->form(null, null, $source);
     }
 
     public function edit(int $id)
@@ -133,13 +156,42 @@ class PostController extends Controller
         return $this->form($p, $rev);
     }
 
-    private function form($p, $rev)
+    private function counterpart(object $post): ?object
+    {
+        if (! $post->translation_group) {
+            return null;
+        }
+
+        return DB::table('posts as p')->join('revisions as r', 'r.id', '=', 'p.latest')
+            ->where('p.translation_group', $post->translation_group)->where('p.id', '!=', $post->id)
+            ->first(['p.id', 'r.state']);
+    }
+
+    private function translationSource(Request $request, bool $lock = false): object
+    {
+        abort_unless(config('app.turkish'), 404);
+        $request->validate(['translate' => 'required|integer|min:1']);
+        [$source] = $this->getPost($request->integer('translate'), $lock);
+        abort_unless($source->user_id === auth()->id(), 403);
+        abort_if($this->counterpart($source), 409, 'This translation already exists. Open it from the workspace.');
+
+        return $source;
+    }
+
+    private function form($p, $rev, ?object $source = null)
     {
         $data = $rev ? json_decode($rev->content, true) : [];
 
         $library = DB::table('media')->whereIn('school_id', $this->schools()->select('id'))->whereIn('id', MediaAccess::ids(['cover' => old('cover', $data['cover'] ?? null), 'blocks' => old('blocks', $data['blocks'] ?? [])]))->get(['id', 'name', 'description', 'kind'])->keyBy('id');
 
-        return view('editor', ['library' => $library, 'p' => $p, 'rev' => $rev, 'data' => $data, 'schools' => $this->schools()->get(), 'selected' => $this->related(old('related', $data['related'] ?? []))->map(fn ($item) => ['id' => $item->id, 'title' => $item->title])]);
+        $language = $source ? ($source->locale === 'en' ? 'tr' : 'en') : ($p->locale ?? 'en');
+        $alternate = null;
+        if (config('app.turkish') && $p && $p->user_id === auth()->id()) {
+            $other = $this->counterpart($p);
+            $alternate = $other ? '/portal/posts/'.$other->id.($other->state === 'pending' && ! auth()->user()->admin ? '/preview' : '') : '/portal/new?translate='.$p->id;
+        }
+
+        return view('editor', compact('source', 'language', 'alternate') + ['library' => $library, 'p' => $p, 'rev' => $rev, 'data' => $data, 'schools' => $this->schools()->get(), 'selected' => $this->related(old('related', $data['related'] ?? []))->map(fn ($item) => ['id' => $item->id, 'title' => $item->title])]);
     }
 
     public function preview(int $id)
@@ -191,6 +243,15 @@ class PostController extends Controller
             } else {
                 $fields = $r->validate(['kind' => ['required', Rule::in(array_keys(self::TYPES))], 'school_id' => 'required|integer']);
                 abort_unless($this->schools()->where('id', $fields['school_id'])->exists(), 403);
+                if ($r->has('translate')) {
+                    $source = $this->translationSource($r, true);
+                    abort_unless($source->kind === $fields['kind'] && $source->school_id === (int) $fields['school_id'], 403);
+                    $fields['locale'] = $source->locale === 'en' ? 'tr' : 'en';
+                    $fields['translation_group'] = $source->translation_group ?? (string) Str::uuid();
+                    if (! $source->translation_group) {
+                        DB::table('posts')->where('id', $source->id)->update(['translation_group' => $fields['translation_group']]);
+                    }
+                }
                 $kind = $fields['kind'];
                 $id = DB::table('posts')->insertGetId($fields + ['user_id' => auth()->id(), 'slug' => (string) Str::ulid(), 'created_at' => now(), 'updated_at' => now()]);
             }
@@ -204,7 +265,7 @@ class PostController extends Controller
                 }
             }
             $rules += match ($kind) {
-                'activities' => ['topic' => ['required', Rule::in(self::TOPICS)], 'duration' => 'required|integer|min:1|max:1440', 'materials' => 'nullable|string|max:3000', 'adapt' => 'nullable|string|max:3000'],
+                'activities' => ['age' => ['nullable', Rule::in(self::AGES)], 'topic' => ['required', Rule::in(self::TOPICS)], 'duration' => 'required|integer|min:1|max:1440', 'materials' => 'nullable|string|max:3000', 'adapt' => 'nullable|string|max:3000'],
                 'news' => ['related' => 'sometimes|array|max:100', 'related.*' => 'integer|distinct|min:1'],
                 'course','guidebook' => ['position' => 'required|integer|min:1'],
                 'padlet' => ['board' => 'required|in:1,2', 'url' => ['required', 'url:https', 'regex:~^https://(?:[a-z0-9-]+\.)*padlet\.com/~i']]
@@ -316,6 +377,21 @@ class PostController extends Controller
                 abort_if(count($ids) !== $this->related($ids)->count(), 409, 'A related activity is no longer available.');
             }
             $this->append($id, $state, $rev->title, $rev->content, $d['feedback'] ?? null);
+            DB::afterCommit(function () use ($id, $p, $state): void {
+                $author = DB::table('users')->where('active', true)->find($p->user_id);
+                if (! $author || (! $author->admin && ! DB::table('memberships')->where(['user_id' => $p->user_id, 'school_id' => $p->school_id])->exists())) {
+                    return;
+                }
+                $subject = $state === 'published' ? 'Your post has been published' : 'Changes requested for your post';
+                try {
+                    Mail::raw("$subject. Sign in to the EmWeBe Partner Portal and open post #$id for details.", function (Message $message) use ($author, $subject): void {
+                        $message->to($author->email)->subject("EmWeBe · $subject");
+                    });
+                } catch (\Throwable $error) {
+                    report($error);
+                    session()->flash('status', 'Decision recorded. Email failed. Please contact the author through your school.');
+                }
+            });
 
             return redirect('/portal')->with('status', 'Decision recorded.');
         });

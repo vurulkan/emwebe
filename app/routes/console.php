@@ -1,5 +1,6 @@
 <?php
 
+use App\Maintenance;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Password;
@@ -38,3 +39,25 @@ Artisan::command('emwebe:admin', function () {
     Password::sendResetLink(['email' => $email]);
     $this->info('Invitation sent. Check the configured mailbox.');
 });
+
+Artisan::command('emwebe:report {month} {--external=0} {--duplicates=0}', function (): int {
+    $month = $this->argument('month');
+    $external = $this->option('external');
+    $duplicates = $this->option('duplicates');
+    if (! preg_match('/^[1-9][0-9]{3}-(0[1-9]|1[0-2])$/D', $month) || ! ctype_digit($external) || ! ctype_digit($duplicates) || $duplicates > $external) {
+        $this->error('Use YYYY-MM and cumulative external and overlapping counts, with overlaps no greater than external events.');
+
+        return 1;
+    }
+    $path = "reports/usage-$month.csv";
+    Maintenance::export($path, Maintenance::report($month, (int) $external, (int) $duplicates));
+    $this->info($path);
+
+    return 0;
+})->purpose('Export monthly guest requests and cumulative project progress');
+
+Artisan::command('emwebe:inventory {--online}', function (): void {
+    $path = 'reports/inventory-'.today()->toDateString().'.csv';
+    Maintenance::export($path, Maintenance::inventory($this->option('online')));
+    $this->info($path);
+})->purpose('List publications, missing files and permission issues. Use --online for Padlet and YouTube checks.');

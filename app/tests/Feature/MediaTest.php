@@ -86,6 +86,22 @@ class MediaTest extends TestCase
         $this->get($only)->assertNotFound();
     }
 
+    public function test_revocation_removes_every_live_use_of_a_shared_photo(): void
+    {
+        Process::fake();
+        $this->upload(['file' => UploadedFile::fake()->image('pilot.png')])->assertCreated();
+        $cover = $this->publish([['type' => 'paragraph', 'text' => 'Pilot']], 1);
+        $inline = $this->publish([['type' => 'media', 'text' => '1']]);
+        $this->get($cover)->assertOk();
+        $this->get($inline)->assertOk();
+        $this->post('/portal/library/1/revoke')->assertNoContent();
+        $this->post('/logout');
+        foreach ([$cover, $inline, '/published-media/1', '/published-media/1/thumb'] as $path) {
+            $this->get($path)->assertNotFound();
+        }
+        $this->get('/')->assertViewHas('posts', fn ($posts) => $posts->isEmpty());
+    }
+
     public function test_scope_expiry_invalid_sources_and_scanner_errors()
     {
         foreach (['https://youtube.com.evil.invalid/watch?v=ABCDEFGHIJK', '<iframe></iframe>', 'https://youtu.be/abc'] as $url) {
@@ -157,5 +173,39 @@ class MediaTest extends TestCase
         $this->deleteJson('/portal/library/1')->assertConflict();
         $this->delete('/portal/posts/1', ['version' => 3])->assertRedirect();
         $this->deleteJson('/portal/library/1')->assertNoContent();
+    }
+
+    public function test_guest_usage_report_and_maintenance_inventory(): void
+    {
+        Process::fake();
+        $this->upload(['file' => UploadedFile::fake()->createWithContent('guide.pdf', "%PDF-1.4\n1 0 obj\nendobj\n%%EOF")])->assertCreated();
+        $url = $this->publish([['type' => 'media', 'text' => '1']]);
+        $this->get($url)->assertOk();
+        $this->get('/media/1')->assertDownload();
+        $this->assertDatabaseCount('resource_events', 0);
+        $this->actingAsGuest()->flushSession();
+        $this->head($url)->assertOk();
+        $this->get($url, ['Purpose' => 'prefetch'])->assertOk();
+        $this->get('/published-media/1?post=999')->assertNotFound();
+        $this->assertDatabaseCount('resource_events', 0);
+        $this->get($url)->assertOk()->assertSee('/published-media/1?post=1')->assertHeader('cache-control', 'no-store, private');
+        $this->get('/published-media/1?post=1')->assertDownload();
+        $this->assertDatabaseHas('resource_events', ['post_id' => 1, 'locale' => 'en', 'media_id' => 1, 'requests' => 1]);
+        $month = today()->format('Y-m');
+        $this->artisan("emwebe:report $month --external=5 --duplicates=1")->assertSuccessful();
+        $report = Storage::disk('local')->get("reports/usage-$month.csv");
+        $this->assertStringContainsString("$month,month-total,,,,1,1,2", $report);
+        $this->assertStringContainsString("$month,remaining-to-500,,,,,,494", $report);
+        config(['app.turkish' => true]);
+        DB::table('posts')->where('id', 1)->update(['locale' => 'tr']);
+        $this->get($url)->assertOk();
+        $this->assertDatabaseHas('resource_events', ['post_id' => 1, 'locale' => 'tr', 'media_id' => 0, 'requests' => 1]);
+        $this->travel(2)->days();
+        $this->get($url)->assertNotFound();
+        $this->get('/published-media/1')->assertNotFound();
+        $this->assertDatabaseCount('resource_events', 3);
+        $this->artisan('emwebe:inventory')->assertSuccessful();
+        $inventory = Storage::disk('local')->get('reports/inventory-'.today()->toDateString().'.csv');
+        $this->assertStringContainsString('review permission', $inventory);
     }
 }

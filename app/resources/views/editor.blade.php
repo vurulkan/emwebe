@@ -1,13 +1,21 @@
 @extends('layout')
 @section('body')
 @php
-$kind=$p?->kind??old('kind','');
+$kind=$source?->kind??$p?->kind??old('kind','');
 $types=\App\Http\Controllers\PostController::TYPES;
 @endphp
 <a href="/portal">← Workspace</a>
 <h1>{{$p?'Edit post':'New post'}}</h1>
 @if($rev?->feedback)<p class="notice">{{$rev->feedback}}</p>@endif
+@if($alternate || $source)
+<div class="row" role="group" aria-label="Post language">
+<strong>{{strtoupper($language)}}</strong>
+<a class="soft" href="{{$alternate ?? '/portal/posts/'.$source->id.'/preview'}}">{{$language==='en'?'TR':'EN'}}</a>
+<span>Each language is reviewed separately.</span>
+</div>
+@endif
 <form id="composer" action="/portal/posts{{$p?'/'.$p->id:''}}" method="post" class="stack">@csrf
+@if($source)<input type="hidden" name="translate" value="{{$source->id}}">@endif
 <input type="hidden" name="version" value="{{$rev?->id}}">
 <div class="columns">
 <div class="panel stack">
@@ -33,11 +41,14 @@ $types=\App\Http\Controllers\PostController::TYPES;
 <button class="btn" type="button" id="openLibrary">+ Add media</button></div>
 </div>
 <aside class="panel stack"><h2>Post settings</h2>
-<label>School<select name="school_id" required @disabled($p)>@foreach($schools as $s)<option value="{{$s->id}}" @selected(old('school_id',$p?->school_id)==$s->id)>{{$s->city}} · {{$s->name}}</option>@endforeach</select></label>
-@if(!$p)<p>Choose your school and type before saving. Both are fixed after the first save.</p>@endif
-<label>Content type<select name="kind" id="kind" required @disabled($p)><option value="">Choose a content type</option>@foreach($types as $key=>$label)<option value="{{$key}}" @selected($kind===$key)>{{$label}}</option>@endforeach</select></label>
+<label>School<select name="school_id" required @disabled($p)>@foreach($source ? $schools->where('id',$source->school_id) : $schools as $s)<option value="{{$s->id}}" @selected(old('school_id',$p?->school_id)==$s->id)>{{$s->city}} · {{$s->name}}</option>@endforeach</select></label>
+@if(!$p && !$source)<p>Choose your school and type before saving. Both are fixed after the first save.</p>@endif
+<label>Content type<select name="kind" id="kind" required @disabled($p)>@unless($source)<option value="">Choose a content type</option>@endunless @foreach($source ? [$kind=>$types[$kind]] : $types as $key=>$label)<option value="{{$key}}" @selected($kind===$key)>{{$label}}</option>@endforeach</select></label>
 <fieldset data-kind="activities" class="stack">
 <label>Category<select name="topic">@foreach(\App\Http\Controllers\PostController::TOPICS as $topic)<option @selected(old('topic',$data['topic']??'')===$topic)>{{$topic}}</option>@endforeach</select></label>
+<label>Age group (optional)<select name="age"><option value="">Not specified</option>
+@foreach(\App\Http\Controllers\PostController::AGES as $age)<option @selected(old('age',$data['age']??'')===$age)>{{$age}}</option>@endforeach
+</select></label>
 <label>Duration in minutes<input name="duration" type="number" min="1" max="1440" required value="{{old('duration',$data['duration']??20)}}"></label>
 <label>Materials<textarea name="materials">{{old('materials',$data['materials']??'')}}</textarea></label>
 <label>Ways to adapt<textarea name="adapt">{{old('adapt',$data['adapt']??'')}}</textarea></label></fieldset>
@@ -49,7 +60,7 @@ $types=\App\Http\Controllers\PostController::TYPES;
 <label>Title, country or category<input type="search" id="lookup"></label>
 <div id="resultsList"></div><div class="row"><button class="soft" type="button" id="prev" aria-label="Previous results">←</button><span role="status" id="count"></span><button class="soft" type="button" id="next" aria-label="Next results">→</button></div>
 </fieldset></aside></div>
-<div class="row panel sticky"><span id="saveState" role="status">English</span>
+<div class="row panel sticky"><span id="saveState" role="status">{{$language==='en'?'English':'Turkish'}}</span>
 @unless(auth()->user()->admin)<button class="soft" name="intent" value="draft">Save draft</button>@endunless
 <button class="btn" name="intent" value="preview">{{auth()->user()->admin?'Save for review':'Save & preview'}}</button>
 </div></form>

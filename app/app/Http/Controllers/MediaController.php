@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\MediaAccess;
 use App\MediaUpload;
+use App\ResourceUsage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -123,7 +124,12 @@ class MediaController extends Controller
         $m = DB::table('media')->find($id);
         abort_unless($m, 404);
         if ($r->routeIs('published-media')) {
-            abort_unless(MediaAccess::available($m) && MediaAccess::visible(DB::table('posts as p')->join('revision_media as link', 'p.live', '=', 'link.revision_id')->where('link.media_id', $id))->exists(), 404);
+            $sources = MediaAccess::visible(DB::table('posts as p')->join('revision_media as link', 'p.live', '=', 'link.revision_id')->where('link.media_id', $id));
+            if ($r->has('post')) {
+                $sources->where('p.id', $r->integer('post'));
+            }
+            $matches = $sources->limit(2)->get(['p.id', 'p.locale']);
+            abort_unless(MediaAccess::available($m) && $matches->isNotEmpty(), 404);
         } else {
             abort_unless($this->schools()->where('id', $m->school_id)->exists(), 403);
             abort_if($m->kind && ! MediaAccess::available($m), 404);
@@ -133,6 +139,10 @@ class MediaController extends Controller
         abort_unless($path && $disk->exists($path), 404);
         $headers = ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff'];
         if (! in_array($m->kind, ['image', 'video'])) {
+            if (isset($matches)) {
+                ResourceUsage::record($matches->count() === 1 ? $matches->first() : null, $id);
+            }
+
             return $disk->download($path, $m->name, $headers);
         }
         $response = response()->file($disk->path($path), ['Content-Type' => $variant ? 'image/jpeg' : $m->mime]);
