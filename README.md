@@ -6,7 +6,7 @@
 
 [Claude başlangıç rehberi](CLAUDE.md) · [Proje kuralları](AGENTS.md) · [Pilot sonuçları](milestones/M5-pilot-yayin.md)
 
-M4 dev kabulü geçti. M5'te kurum pilotu, ekran okuyucu, onaylı metinler ve canlı kabul açık. M6 durduruldu. Yalnız dev ortamında çalış. Portalda **Quick guide** rol bazlı öğretmen ve yönetici adımlarını gösterir. Genel **Site information** sayfası [kurum onayı](hosting/README.md) gelene kadar kapalıdır.
+M4 dev kabulü geçti. M5'te masaüstü NVDA dinlemesi ve temiz paket provası geçti. Kurum pilotu, mobil ekran okuyucu, onaylı metinler ve canlı kabul açık. M6 dev ortamında uygulandı, canlı bakım kanıtı bekliyor. Yalnız dev ortamında çalış. Portalda **Quick guide** rol bazlı öğretmen ve yönetici adımlarını gösterir. Genel **Site information** sayfası [kurum onayı](hosting/README.md) gelene kadar kapalıdır.
 
 Arşivler `/#activities`, `/#news`, `/#guidebook`, `/#course` ve `/#padlet` adreslerindedir. Etkinlik yaşı isteğe bağlıdır. Varsayılan içerik dili İngilizcedir. İzole testte `EMWEBE_TURKISH=true` ile kayıtlı gönderinin diğer dilini açıp ayrı incelemeye gönderebilirsin. İçerik dili seçimi arayüzü çevirmiyor.
 

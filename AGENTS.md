@@ -2,7 +2,7 @@
 
 Bu dosya önceki sohbet olmadan devam etmek içindir. Kullanıcıyla Türkçe konuş. Site ve Partner Portal şimdilik İngilizce. Sıradaki işi milestones/status.md üzerinden kontrol et. Kapsamı uygula, dene, sonuçları kaydet. Daha yeni kullanıcı kararlarını ve doğrulanmış proje durumunu esas al.
 
-**Son karar** — Yalnız dev ortamında M5. M6 durduruldu. Canlıya çıkma. [Claude devir kaydı](CLAUDE.md) açık kontrolleri özetler.
+**Son karar · 20 Aralık 2026** — Yalnız dev ortamında çalış. M5'in dev işleri yapıldı. Kullanıcı ardından M6'nın da dev ortamında uygulanmasını istedi. Canlıya çıkma. [Claude devir kaydı](CLAUDE.md) açık kontrolleri özetler.
 
 ## İlk beş dakika
 
@@ -21,8 +21,8 @@ Bu dosya önceki sohbet olmadan devam etmek içindir. Kullanıcıyla Türkçe ko
 | [M2](milestones/M2-editor-onay.md) | 7/7 | Beş içerik türü, blok editörü, taslak, önizleme, inceleme, onay, iade, geçmiş ve yayın sürümleri. |
 | [M3](milestones/M3-medya.md) | 6/6 | Özel okul kütüphanesi, medya blokları, tarama, izin denetimi, galeriler ve dosya erişimi. Sonrasında kullanım listesi ve silme koruması da eklendi. |
 | [M4](milestones/M4-genel-site.md) | 7/7 | Dev kabulü geçti. Ayrıntılar M4 dosyasında. |
-| [M5](milestones/M5-pilot-yayin.md) | 2/6 | Dev pilotu geçti. M5.3 ve M5.4 kapalı. Sırada M5.1 kurum pilotu ve M5.2 elle erişilebilirlik kontrolü var. |
-| [M6](milestones/M6-bakim-arsiv.md) | 0/5 | Kullanıcı durdurdu. Mevcut bakım kayıtlarını ve CSV işlevlerini koru. |
+| [M5](milestones/M5-pilot-yayin.md) | 2/6 | M5.3 ve M5.4 kapalı. M5.2 masaüstü NVDA dinlemesi ve M5.5 temiz paket provası geçti. Fiziksel mobil ekran okuyucu, kurum pilotu, kurum metinleri ve yayın yetkisi bekleniyor. |
+| [M6](milestones/M6-bakim-arsiv.md) | 0/5 | Dev'de uygulandı ve kabul edildi. Kutular canlı yayın ve ilk gerçek bakım döneminden sonra işaretlenir. |
 
 ## Ürün ve tasarım kararları
 
@@ -58,7 +58,7 @@ Bu dosya önceki sohbet olmadan devam etmek içindir. Kullanıcıyla Türkçe ko
 
 - Proje ve okullar `/#project`, `/#partners`, `/#partners/{id}` üzerinden açılır. Statik örnekler `assets/prototype-data.js` içindedir. Laravel katalog verisini sunucudan alır. Kurumsal metinler `app/config/institution.php` ve `/site-information` üzerinden yönetilir.
 - `/portal/guide` rol bazlıdır. Editör bloklarının sırası ve geri alma sonucu yardımcı teknolojilere bildirilir. İade ve onaydan sonra etkin, yetkili yazara bildirim gönderilir. E-posta hatası kaydedilen kararı geri almaz.
-- Yönetici raporları `/portal/reports/usage` ve `/portal/reports/inventory` yollarında. Bakım kayıtları `maintenance_tasks` ve `maintenance_checks` tablolarında. [MaintenanceController](app/app/Http/Controllers/MaintenanceController.php), [MaintenanceTest](app/tests/Feature/MaintenanceTest.php) ve [QuickGuideTest](app/tests/Feature/QuickGuideTest.php) mevcut. Bu kod M6 durdurulmadan önce eklendi.
+- Yönetici raporları `/portal/reports/usage` ve `/portal/reports/inventory` yollarında. Bakım kayıtları `maintenance_tasks` ve `maintenance_checks` tablolarında. [MaintenanceController](app/app/Http/Controllers/MaintenanceController.php), [MaintenanceTest](app/tests/Feature/MaintenanceTest.php) ve [QuickGuideTest](app/tests/Feature/QuickGuideTest.php) mevcut. Diğer platform toplamları `platform_counts` tablosunda, bakım ekranının **Other platforms** bölümünden girilir. `emwebe:report`, `emwebe:inventory --online --import` ve `emwebe:reminders` [console.php](app/routes/console.php) içinde zamanlanır. Hostingde saatlik `schedule:run` PHP kullanıcısıyla çalışmalı.
 
 ## M4 sonrası
 
@@ -84,8 +84,8 @@ ssh emwebe-dev 'cd /srv/emwebe/app && php artisan view:clear && php artisan test
 
 ## Son doğrulama ve üretim sınırları
 
-- Son uygulama kontrolü 24 test, 561 doğrulama. [PortalTest](app/tests/Feature/PortalTest.php) ve [MediaTest](app/tests/Feature/MediaTest.php) yetki, sürüm, silme, medya ve izin regresyonlarını kapsıyor. Chrome'da altı öğretmen hesabı, kodsuz yönetici girişi, kullanım bağlantıları, karma yayın, tek MP4, kesinti sonrası yeniden yükleme ve galeri denendi. Giriş ekranı 320×568 ile 1920×1080 arasında ve 740×360 yatay dahil 10 görünümde ölçüldü. Bunlar fiziksel cihaz pilotunun yerini tutmaz.
+- Son uygulama kontrolü 29 test, 624 doğrulama. Dokuz migration. NVDA betikleri `app/tests/screen-reader`, paket kurulum provası `app/tests/install-rehearsal.sh` içinde. [PortalTest](app/tests/Feature/PortalTest.php) ve [MediaTest](app/tests/Feature/MediaTest.php) yetki, sürüm, silme, medya ve izin regresyonlarını kapsıyor. Chrome'da altı öğretmen hesabı, kodsuz yönetici girişi, kullanım bağlantıları, karma yayın, tek MP4, kesinti sonrası yeniden yükleme ve galeri denendi. Giriş ekranı 320×568 ile 1920×1080 arasında ve 740×360 yatay dahil 10 görünümde ölçüldü. Bunlar fiziksel cihaz pilotunun yerini tutmaz.
 - Hosting için [elle kurulum rehberini](hosting/README.md) izle. `php hosting/build.php /tam/yol/composer.phar` bağımlılıkları ve özel anahtarları içeren `dist/EmWeBe-hosting.zip` üretir. Yeni varlık ve uygulama dizinlerinin paketleyiciye dahil olduğunu kontrol et. Web kökünde yalnız public_html içeriği olmalı. Özel emwebe klasörü yanında durur. Üretimde Docker, SSH, Node veya daimi kuyruk işçisi gerektirme.
 - Yeni kurulumda boş MySQL veritabanını ve kullanıcıyı hosting panelinde oluştur. Özel .env ayarlarını tamamla. HTTPS üzerinden `/install` ve SETUP_TOKEN ile PHP tabloları, ülkeleri, okulları ve ilk yöneticiyi oluşturur. Kurulum kapanınca anahtarı boşalt. Yeni kurulum SQL içe aktarımı gerektirmez. Güncellemede mevcut .env, APP_KEY, storage ve veritabanını koru. M2'den M3'e özel SQL yalnız eski şema içindir. Aynı migration'ı iki kez uygulama.
-- Ayrı boş MySQL üzerinde paket denemesinde kurulum ekranı 200, yanlış anahtar 403, başarı 302, yeniden açma 404 döndü. Önceki paketle beş migration, altı okul, bir yönetici ve sıfır gönderi doğrulandı. Güncel dev şemasında sekiz migration var. Sekiz migration ile temiz hosting paketi, gerçek hosting ve SMTP henüz denenmedi. Dev'e dağıtım üretime yayın yetkisi vermez.
+- Ayrı boş MySQL üzerinde paket denemesinde kurulum ekranı 200, yanlış anahtar 403, başarı 302, yeniden açma 404 döndü. Önceki paketle beş migration, altı okul, bir yönetici ve sıfır gönderi doğrulandı. Güncel dev şemasında dokuz migration var. Dokuz migration ile temiz paket 20 Aralık'ta dev sunucusunda ayrı MySQL'de kuruldu. Gerçek hosting, HTTPS ve SMTP henüz denenmedi. Dev'e dağıtım üretime yayın yetkisi vermez.
 - Mevcut varsayılanlar dosya başına 50 MiB, okul başına 512 MiB, fotoğrafta 16 MP. MEDIA_MAX_KB ve MEDIA_SCHOOL_MB yapılandırılabilir. Dosya yüklemesi için PHP proc_open ve clamdscan erişimi gerekir. Tarama başarısızsa yükleme reddedilir. MEDIA_FFMPEG dev'de açık, hosting şablonunda kapalıdır. Açıldığında ffprobe akışları denetler. Otomatik video dönüştürme yok. Gerçek DOC/PPT örnekleri, üretim tarama ve yükleme kapasitesi, gerçek cihazlar, üretim yedeğinden dönüş, kurumsal izin süreci, kaldırma kanalı, SMTP ve bütçe teyitleri açıktır.

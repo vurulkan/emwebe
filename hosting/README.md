@@ -4,7 +4,7 @@ Bu rehber ilk kurulum içindir. Sunucuda Docker, SSH, Node.js, Composer, FFmpeg 
 
 ## 1. Paketi hazırla
 
-Yalnız teslim edilecek sürümden üretilmiş ve denenmiş `EmWeBe-hosting.zip` varsa 2. adıma geç. Sekiz migration ile temiz paket provası 20 Aralık 2026'da dev sunucusunda ayrı bir MySQL üzerinde geçti. Yayın adayı değişirse paketi yeniden üret ve provayı tekrarla. GitHub'ın kaynak kodu ZIP'i bağımlılıkları içermez.
+Yalnız teslim edilecek sürümden üretilmiş ve denenmiş `EmWeBe-hosting.zip` varsa 2. adıma geç. Dokuz migration ile temiz paket provası 20 Aralık 2026'da dev sunucusunda ayrı bir MySQL üzerinde geçti. Yayın adayı değişirse paketi yeniden üret ve provayı tekrarla. GitHub'ın kaynak kodu ZIP'i bağımlılıkları içermez.
 
 Yeni paket oluşturmak için bilgisayarında PHP 8.3 veya 8.4, ZIP uzantısı ve Composer PHAR kullan. Depo kökünde çalıştır.
 
@@ -55,6 +55,16 @@ PHP işleminin emwebe/storage ve emwebe/bootstrap/cache dizinlerine yazabildiği
 - Öğretmen daveti, taslak, önizleme, incelemeye gönderme, yönetici onayı ve ziyaretçi bağlantısını dene.
 - 404 durumunda belge kökünü ve .htaccess dosyasını, 500 durumunda PHP sürümü, .env ve özel storage/logs dosyalarını kontrol et. 419 durumunda HTTPS ve oturum ayarlarını incele. Hata ayıklamayı canlıda açma.
 
+## Zamanlanmış görevler
+
+Aylık kullanım raporu, aylık çevrim içi envanter ve haftalık bakım hatırlatması Laravel zamanlayıcısıyla çalışır. Hosting panelinin zamanlanmış görev bölümüne saatte bir, dakika 0'da çalışan şu komutu ekle. Sürekli çalışan işçi gerekmez.
+
+```sh
+php /tam/yol/emwebe/artisan schedule:run
+```
+
+Komut web sitesinin PHP kullanıcısıyla çalışmalı. Aksi halde özel medya klasörü okunamaz ve envanter yanlış `review directory access` satırları üretir. Saatler UTC'dir: rapor her ayın 1'inde 03:00, envanter 04:00, hatırlatma pazartesi 07:00. Hatırlatmalar için SMTP ve geçerli MAIL_FROM_ADDRESS gerekir. Panel komutun çıktısını e-postayla gönderiyorsa alıcıyı teknik sorumlu yap. İlk kurulumdan sonra yönetici panelinde **Maintenance register** ekranında görevlerin tarihlerini ve sorumlularını onayla.
+
 ## M3 medya koşulları
 
 - Dosya yüklemesi için GD (JPEG, PNG, WebP), EXIF, ZIP ve fileinfo uzantılarını aç. PHP kullanıcısının proc_open ile clamdscan çalıştırabildiğini ve ClamAV hizmetine eriştiğini sağlayıcıyla doğrula. MEDIA_SCANNER gerekirse çalıştırılabilir dosyanın tam yoludur. Tarama yapılamazsa uygulama dosya yüklemesini reddeder. YouTube bağlantıları kullanılabilir.
@@ -84,4 +94,4 @@ Paketleyici yalnız izin verilen statik dosyaları kopyalar. Prototip verisi, te
 
 Önce yedek al. Uygulama kodu ve statik dosyaları yenilerken mevcut .env, storage ve veritabanını koru. Mevcut sitede /install ekranını kullanma. M2 kurulumu için phpMyAdmin üzerinden yalnızca upgrade-m3.sql dosyasını bir kez uygula. Yeni kurulumda PHP güncel şemayı oluşturur. Laravel migrate çalıştırdıysan ek SQL çalıştırma.
 
-M3 şemasından güncellerken siteyi bakıma alıp yeni kodla uygulama dizininde `php artisan migrate --force` çalıştır. SSH yoksa hosting panelinin tek seferlik PHP görevini kullan. Önce eski migration kayıtlarının mevcut şemayla eşleştiğini doğrula. M3 sonrasında üç migration eklendi. Çeviri grubu, kaynak sayaçları ve bakım kayıtlarını oluştururlar. Dev ortamında sekizi de uygulandı. Güncellemede `php artisan migrate:status` ile eksikleri kontrol et. M2 için eski medya SQL dosyası tek başına güncel şemayı oluşturmaz. `php artisan view:clear` çalıştır. İngilizce tek dil için EMWEBE_TURKISH kapalı kalır. İkinci dili açtıktan sonra eski uygulamaya dönerken dil görünürlüğünü tekrar denetle. Yönetici panelinde All posts altında CSV indirmelerini kontrol et. Gerçek SMTP alıcılarını ve okul yetkilerini doğrulamadan pilot bildirimlerini canlı postaya bağlama.
+M3 şemasından güncellerken siteyi bakıma alıp yeni kodla uygulama dizininde `php artisan migrate --force` çalıştır. SSH yoksa hosting panelinin tek seferlik PHP görevini kullan. Önce eski migration kayıtlarının mevcut şemayla eşleştiğini doğrula. M3 sonrasında dört migration eklendi. Çeviri grubu, kaynak sayaçları, bakım kayıtları ve diğer platform toplamlarını oluştururlar. Dev ortamında dokuzu da uygulandı. Güncellemede `php artisan migrate:status` ile eksikleri kontrol et. M2 için eski medya SQL dosyası tek başına güncel şemayı oluşturmaz. `php artisan view:clear` çalıştır. İngilizce tek dil için EMWEBE_TURKISH kapalı kalır. İkinci dili açtıktan sonra eski uygulamaya dönerken dil görünürlüğünü tekrar denetle. Yönetici panelinde All posts altında CSV indirmelerini kontrol et. Gerçek SMTP alıcılarını ve okul yetkilerini doğrulamadan pilot bildirimlerini canlı postaya bağlama.

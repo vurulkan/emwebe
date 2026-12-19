@@ -1,6 +1,6 @@
 # M6 · Bakım, raporlama ve devir
 
-> **Duraklatıldı · 20 Aralık 2026** — Kullanıcı M5 ile devam etme kararı aldı. Yeniden talimat gelene kadar M6 işi başlatma. Aşağıdaki tarihler öneridir. Duraklatmadan önce yöneticiye özel /portal/maintenance ekranı, envanterden görev alma, sorumlu rol, tarih ve kontrol geçmişi eklendi. Bu hazırlık canlı bakım dönemi kabulü sayılmaz.
+> **Dev ortamında sürüyor · 20 Aralık 2026** — Kullanıcı aynı gün M5'ten sonra M6'nın dev ortamında uygulanmasını istedi. Kutular canlı yayın ve ilk gerçek bakım dönemi kaydı gelene kadar işaretlenmez. Aşağıdaki tarihler öneridir. Dev kabulü bu dosyanın sonunda.
 
 [Durum kaydı](status.md) · [M5 · Pilot, erişilebilirlik ve yayına geçiş](M5-pilot-yayin.md)
 
@@ -32,7 +32,7 @@ Bu bölüm Türkiye ekibinin kullanacağı çalışma kaydıdır. Sorumlu kişi,
 
 ### Dev çıktısı ve izlenecek işler
 
-Yönetici olarak **All posts → Reports and maintenance** bölümünden dönem ile diğer platform ve çakışma sayılarını girip iki CSV'yi indirin. Öğretmen erişimi 403 döner. Uygulama UTC kullanır. 20 Aralık Türkiye saatindeki provanın UTC envanter tarihi 19 Aralık'tır. İlk Aralık rapor anlık görüntüsünde 16 deneme görüntülemesi, sıfır indirme vardı. Ayrı PHPUnit örneğinde bir görüntüleme ve bir indirme, dışarıdan beş olay ve bir çakışma ile hedefe kalan 494 doğrulandı. Dosya isteği sayılır, tamamlanmış aktarım veya tekil ziyaretçi ölçülmez.
+Yönetici olarak **All posts → Reports and maintenance** bölümünden ayı seçip iki CSV'yi indirin. Diğer platform toplamları bakım ekranındaki kayıtlardan gelir. Öğretmen erişimi 403 döner. Uygulama UTC kullanır. 20 Aralık Türkiye saatindeki provanın UTC envanter tarihi 19 Aralık'tır. İlk Aralık rapor anlık görüntüsünde 16 deneme görüntülemesi, sıfır indirme vardı. Ayrı PHPUnit örneğinde bir görüntüleme ve bir indirme, dışarıdan beş olay ve bir çakışma ile hedefe kalan 494 doğrulandı. Dosya isteği sayılır, tamamlanmış aktarım veya tekil ziyaretçi ölçülmez.
 
 Envanterde 20 yayın, dosyası doğrulanan 30 medya kullanımı ve değiştirilmesi gereken iki genel Padlet adresi var. İki adresi pano sahipleri yayın öncesinde doğrulamalı. Özel klasörü okuyamayan SSH hesabının CLI raporunda çıkan `review directory access` için portal envanterini esas alın. Genel dosya izni vermeyin. Çevrim içi bağlantı denetimi komut satırında çalışır.
 
@@ -47,7 +47,7 @@ php artisan emwebe:inventory --online
 
 - `usage-2026-12.csv` içinde `website` satırları gönderi, dil ve dosya bazında aylık toplamları verir. `month-total` aylık özettir. `to-date` satırları seçilen ay sonuna kadar birikir. Satır türlerini birbirine eklemeyin.
 - Misafir detay istekleri ve sunucunun teslimata açtığı belge istekleri sayılır. Oturum açmış kullanıcılar, ön yükleme, HEAD, özel önizleme ve erişimi reddedilen istekler hariçtir. Tekrarlanan istekler ve botlar sayıya girebilir. Dosyanın cihaza tamamen indiği doğrulanamaz. IP, kimlik veya çocuk profili tutulmaz. Birden çok yayında kullanılan dosyanın kaynaksız doğrudan isteği `0 / und` olarak görünür.
-- Diğer platformların ay sonuna kadar doğrulanmış toplamını `--external`, bu toplam içindeki bilinen mükerrerleri `--duplicates` ile girin. Her platformun adı, rapor tarihi, toplamı ve çakışma gerekçesini kurum arşivinde saklayın. Varsayılan sıfır, dış verinin eklenmediğini gösterir. `remaining-to-500` kalan olay sayısıdır.
+- Diğer platformların ay sonuna kadar doğrulanmış birikmiş toplamını ve bilinen mükerrerlerini bakım ekranındaki **Other platforms** bölümüne platform ve ay bazında girin. Kaynağı ve okuma tarihini kaynak alanına yazın, ayrıca kurum arşivinde saklayın. Rapor her platformun son kaydını ayrı satırda gösterir. `--external` ve `--duplicates` yalnız tek seferlik elle düzeltme içindir ve kayıtlı toplamların yerine geçer. Kayıt yoksa dış toplam sıfırdır. `remaining-to-500` kalan olay sayısıdır.
 - Temsili PHPUnit denemesinde bir görüntüleme ve bir indirme, beş dış olay ve bir mükerrerle birlikte altı olay ve 494 kalan verdi. İzin bitince istekler 404 döndü ve yeni sayaç oluşmadı.
 
 ### Kontrol ve sorun kaydı
@@ -68,3 +68,19 @@ php artisan emwebe:inventory --online
 1 Kasım 2027–31 Temmuz 2028 arasında her ay envanteri saklayın. Kılavuz bölümlerini, 36 saatlik kurs sırasını ve iki panoyu kaynak sahipleriyle doğrulayın. Aynı `translation_group` içindeki dilleri karşılaştırın. Her eksik için Piešťany koordinasyonunda okul ve teslim tarihi belirleyin. Dil kapalıyken eksik çeviri kontrolü yapılmaz.
 
 1–28 Şubat 2029 döneminde sonuç raporu, onaylı kalıcı adresler, alan adı ve sertifika yenileme tarihleri, ödenmiş dönem, yedek konumu ve son dönüş denemesini kaydedin. Teslim eden, devralan, yedek sorumlu, kurum onayı ve devir tarihi boş kalırsa kapanışı açık tutun. Yeni sorumlunun girişini ve kurtarma yolunu sınadıktan sonra ayrılanların site, hosting, posta ve alan adı erişimlerini kaldırın. Parola kaydetmeyin. Devir sonrası ilk aylık kontrol önerisi 1 Mart 2029.
+
+## 20 Aralık 2026 · M6 dev uygulaması ve kabulü
+
+Sürümler 5daa303, 8186980 ve 4933b63. Dev paketi 29 test, 624 doğrulama. Dokuzuncu migration `platform_counts` tablosunu ekler. Mevcut veriye dokunmaz.
+
+| Görev | Eklenen | Dev kanıtı | Kapanış için gereken |
+|---|---|---|---|
+| M6.1 | Bakım ekranındaki **Other platforms** bölümüyle her platformun ay sonu birikmiş toplamı, mükerrer olayları ve kaynağı kaydedilir. Aynı platform ve ay güncellenir. Gelecek ay ve toplamdan büyük mükerrer reddedilir. Rapor her platformu `platform:` ve `platform overlaps:` satırlarıyla ayrı gösterir, eski ay için `(as of YYYY-MM)` yazar. `emwebe:report` ay verilmezse önceki ayı, `--external` verilmezse kayıtlı toplamları kullanır. | Misafir GET bir sayfa görüntülemesini 3'ten 4'e çıkardı, HEAD saymadı. Görsel dosyalar indirme sayılmaz. Belge indirmesi PHPUnit'te sayılıyor. Aralık raporu 51 görüntüleme, 449 kalan verdi. Geçici “Dev check” platformu 5 olay ve 1 mükerrerle rapora ayrı satır olarak girdi, kalan 445 oldu. Kayıt sonra silindi. | Canlıda ilk ay sonu raporu, Türkiye sorumlusunun gerçek platform verileri ve kurum arşivine kopya |
+| M6.2 | Zamanlanmış `emwebe:reminders` her pazartesi 07:00 UTC'de etkin yöneticilere süresi geçmiş veya yedi gün içinde dolacak görevleri e-postayla gönderir. Posta hatası günlüğe yazılır ve komut başarısız döner. | Dev'de üç görev iki test yöneticisinin posta günlüğüne yazıldı. Pasif yönetici ve öğretmen almadı. | Gerçek sorumlular, SMTP ve hostingde zamanlayıcının çalıştığının kanıtı |
+| M6.3 | Envanter 30 gün içinde dolacak izinleri `review permission expires`, metin içi bağlantıları en fazla üç yönlendirme ve HEAD reddinde GET ile denetler. `emwebe:inventory --online --import` sonuçları bakım listesine aktarır. Panel taraması ve komut aynı aktarımı kullanır. Her ayın 1'inde 04:00 UTC'de çalışır. | Portal envanteri 30 medya `present`, 20 yayın `live`, iki Padlet `review board address` verdi. Tarama iki görevi açtı. Çevrim dışı HTTP sahtesiyle 404, 405 sonrası GET ve başarılı bağlantılar PHPUnit'te sınandı. Dev verisinde metin içi bağlantı ve YouTube yok. | Gerçek Padlet adresleri, canlıda ilk çevrim içi tarama ve kırık bağlantıların kapatılması |
+| M6.4 | Envanter yayımlanmış kılavuz ve kurs bölümlerinde dil başına eksik veya tekrarlanan konumları `review missing position` ve `review duplicate position` olarak bildirir. | PHPUnit'te konum 1 tekrarı ve konum 2 eksiği iki görev açtı. İkinci aktarım yeni görev açmadı. | 1 Kasım 2027–31 Temmuz 2028 kaynak döneminde aylık kayıt |
+| M6.5 | Devir görevleri bakım takviminde 2029 tarihleriyle duruyor. | Kod değişikliği gerekmedi. | Şubat 2029 kapanış ve devir kaydı |
+
+**Zamanlayıcı** — `php artisan schedule:list` üç görevi gösterir: rapor `0 3 1 * *`, envanter `0 4 1 * *`, hatırlatma `0 7 * * 1`. Uygulama UTC kullanır. Hostingde panelin zamanlanmış görevine saatte bir, dakika 0'da çalışan `php /tam/yol/emwebe/artisan schedule:run` ekleyin. Komut web sitesinin PHP kullanıcısıyla çalışmalı. Dev sunucusunda SSH hesabı özel medya klasörünü okuyamadığı için komut satırı envanterinde 30 `review directory access` görüldü. Aynı anda portal envanteri temizdi. Dev sunucusuna zamanlayıcı kurulmadı. Komutlar elle denendi.
+
+**Kalan risk** — Gerçek SMTP, hosting zamanlayıcısı, canlı sayaçlar ve diğer platformların gerçek verisi doğrulanmadı. Çevrim içi bağlantı denetiminde HTTP başarısı doğru içeriğin kanıtı değildir. Kaynak sahipleri bağlantıları elle açmalı.

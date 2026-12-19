@@ -2,7 +2,7 @@
 
 **Son güncelleme** — 20 Aralık 2026
 
-**Kaldığımız yer** — M4 dev kabulü tamamlandı. M5 dev pilotunda altı okulun tarayıcı döngüsü ve %200 yakınlaştırma geçti. M5.1 kurum pilotu ve M5.2 ekran okuyucu testi açık. M6 kullanıcı kararıyla durduruldu. M0.4–M0.6 hosting, maliyet ve kurum teyitlerini bekliyor. Yalnız dev ortamında M5 çalışmasına izin verildi. Canlı yayın yapılmadı.
+**Kaldığımız yer** — M5.2 masaüstü NVDA dinlemesi ve M5.5 temiz paket provası dev ortamında geçti. Fiziksel mobil ekran okuyucu, kurum pilotu, kurum metinleri ve canlı yayın açık. Kullanıcı 20 Aralık'ta M6'nın da dev ortamında uygulanmasını istedi. Platform toplamları, zamanlanmış rapor, envanter ve hatırlatmalar eklendi. M6 kutuları canlı bakım dönemine kadar açık. M0.4–M0.6 hosting, maliyet ve kurum teyitlerini bekliyor. Canlı yayın yapılmadı.
 
 [Oturum rehberi](../AGENTS.md) · [Prototipi aç](../index.html) · [Ürün kararları](../PRODUCT.md) · [Tasarım](../DESIGN.md) · [Teknik plan](../tasks/plan.md)
 
@@ -17,8 +17,8 @@
 | [M2 · İçerik editörü ve yayın onayı](M2-editor-onay.md) | Tamamlandı | 7 / 7 | Medya blokları bağlandı |
 | [M3 · Medya kütüphanesi ve metin içi ekler](M3-medya.md) | Tamamlandı | 6 / 6 | Arşiv ve kart görünümü doğrulandı |
 | [M4 · Ana sayfa, arşivler ve detay sayfaları](M4-genel-site.md) | Tamamlandı | 7 / 7 | Dev kabulü geçti |
-| [M5 · Pilot, erişilebilirlik ve yayına geçiş](M5-pilot-yayin.md) | Sürüyor | 2 / 6 | M5.1 ve M5.2 · Kurum pilotu ve elle erişilebilirlik |
-| [M6 · Bakım, raporlama ve devir](M6-bakim-arsiv.md) | Duraklatıldı | 0 / 5 | Kullanıcı yeniden başlatana kadar bekle |
+| [M5 · Pilot, erişilebilirlik ve yayına geçiş](M5-pilot-yayin.md) | Engelli | 2 / 6 | M5.2 fiziksel mobil ekran okuyucu, M5.1 görevliler, M5.5 kurum metinleri, M5.6 yayın yetkisi |
+| [M6 · Bakım, raporlama ve devir](M6-bakim-arsiv.md) | Sürüyor | 0 / 5 | Dev kabulü geçti. Canlı yayın, SMTP ve hosting zamanlayıcısı bekleniyor |
 
 Sayılar dosyalardaki işaretli görevleri gösterir. Görevlerin eforları farklıdır. Üretim geliştirmesi ve canlı yayın için ilerleme yüzdesi çıkarılmadı.
 
@@ -82,3 +82,6 @@ Hedef [paylaşımlı hosting ve elle kurulum](../hosting/README.md). PHP 8.3 vey
 | 20.12.2026 | M4, M5, M6 | 10abc91. Genel site, çeviri grupları, karar bildirimi, sayaçlar, yönetici CSV'leri, geri dönüş betiği ve devir rehberi. PHP 8.3 üzerinde 20 test, 509 doğrulama. Chrome ve Edge sonuçları M4'te. İzole MySQL dönüşü 2,744 sn. M5.1–2 kurum ve erişilebilirlik pilotu açık. M6 bakım önerileri 21.12.2026 yedek, 04.01.2027 rapor, izin ve rol kontrolü, 20.01.2027 geri dönüş. Gerçek görevliler teyitsiz. |
 | 20.12.2026 | M5 dev teslimi | 24 test, 561 doğrulama. Altı ayrı tarayıcı oturumunda gönderim, iade, düzeltme, onay ve misafir görünümü geçti. Portal rehberi, odak düzenlemeleri, kurumsal metinlerin onay koşulu ve pilot dosyası ayrımı eklendi. M5.1–2 gerçek pilot ve ekran okuyucu, M5.5–6 kurum onayı ve canlı kabul bekliyor. |
 | 20.12.2026 | [Claude devri](../CLAUDE.md) | Son uygulama sürümü e3e7444. Dev, origin ve yerel main eşleşti. Sekiz migration çalışmış durumda. M5 dev testleri 24 test, 561 doğrulama. Sırada M5.2 ekran okuyucu ve M5.1 kurum pilotu var. M6 duraklatıldı. |
+| 20.12.2026 | M5.2 NVDA | cd0cda4. Chrome 159 ve NVDA 2026.3.2 ile giriş, arşiv, detay, galeri, editör, kuyruk ve iade normal ve azaltılmış hareketle, yavaş ağda dinlendi. Kanıt NVDA konuşma günlüğü. “1 items” ve iade hata metni düzeltildi. Fiziksel mobil cihaz açık. |
+| 20.12.2026 | M5.5 paket | d9e4bae. Paketleyicideki `count()` hatası nedeniyle f25a8d2'den beri paket üretilemiyordu, düzeltildi. Ayrı MySQL'de temiz kurulum geçti. Gönderen adresi eksikken yönetici girişindeki 500 hatası anlaşılır mesaja çevrildi. Kurum metinleri açık. |
+| 20.12.2026 | M6 dev | 5daa303, 8186980, 4933b63. Platform bazında dış toplamlar, önceki ay varsayılanı, `--import`, 30 günlük izin uyarısı, bağlantı ve konum denetimi, haftalık hatırlatma ve zamanlayıcı. Dev'de 29 test, 624 doğrulama. Dokuz migration ile paket provası tekrarlandı. Canlı bakım kanıtı yok. |

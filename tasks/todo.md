@@ -4,7 +4,7 @@
 
 [Claude devri](../CLAUDE.md) · [M5 pilot kayıtları](../milestones/M5-pilot-yayin.md)
 
-20 Aralık 2026 itibarıyla M4 tamamlandı. Sıradaki kontroller M5.1 kurum pilotu ve M5.2 ekran okuyucu denemesi. M6 kullanıcı kararıyla durduruldu. Canlıya geçiş onaylanmadı.
+20 Aralık 2026 itibarıyla M4 tamamlandı. M5.2 masaüstü NVDA dinlemesi ve M5.5 paket provası geçti. Sıradaki kontroller fiziksel mobil ekran okuyucu, M5.1 kurum pilotu ve kurum metinleri. M6 kullanıcı kararıyla dev ortamında uygulandı. Canlıya geçiş onaylanmadı.
 
 Görevler kalıcı numaralarıyla aşağıdaki dosyalarda izlenir. Kutuları ilgili aşama dosyasında işaretle ve durum kaydını güncelle. [Teknik plan](plan.md) tüm aşamaların ortak kurallarını içerir.
 
