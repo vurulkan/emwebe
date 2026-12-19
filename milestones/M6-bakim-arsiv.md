@@ -1,5 +1,7 @@
 # M6 · Bakım, raporlama ve devir
 
+> **Duraklatıldı · 20 Aralık 2026** — Kullanıcı M5 ile devam etme kararı aldı. Yeniden talimat gelene kadar M6 işi başlatma. Aşağıdaki tarihler öneridir. Duraklatmadan önce yöneticiye özel /portal/maintenance ekranı, envanterden görev alma, sorumlu rol, tarih ve kontrol geçmişi eklendi. Bu hazırlık canlı bakım dönemi kabulü sayılmaz.
+
 [Durum kaydı](status.md) · [M5 · Pilot, erişilebilirlik ve yayına geçiş](M5-pilot-yayin.md)
 
 **Hedef** — Yayın sonrası erişimi, eğitim materyallerini ve proje arşivini koru.

@@ -52,7 +52,9 @@ Okuma ekranı sitedeki standart üst ve alt menüleri korur. Metin, fotoğraf ga
 
 Hedef ortam paylaşımlı PHP ve MySQL hostingidir. [Elle kurulum](../hosting/README.md) için üretim bağımlılıklarını yerelde paketle. Sunucuda Docker, SSH, Node, Composer veya sürekli kuyruk işçisi gerektirme. Uygulama Laravel, Blade ve JavaScript kullanır. Yalnız public_html dışarıya açıktır. Veritabanı MySQL, oturum ve önbellek veritabanı tabanlı, posta SMTP üzerinden çalışır. M3 için hosting yükleme sınırlarını ölç. FFmpeg ve zamanlanmış iş desteği yoksa doğrulanmış, tarayıcıyla uyumlu MP4 ve YouTube eklemeyi destekle. Dönüştürme servisini ancak kapasite ve maliyet teyidinden sonra seç. Geliştirme, tarayıcı ve medya testlerini doğrudan Ubuntu geliştirme sunucusunda çalıştır.
 
-Aşağıdaki tablo hedef modeli gösterir. M3 uygulamasında okul üyeliği memberships ile, dil posts.locale ile, yayın ve çalışma sürümleri posts.live ve posts.latest ile tutulur. Kaynak alanları ve haber ilişkileri revisions.content içindedir. Mevcut şema için [migration dosyalarını](../app/database/migrations) incele.
+**20 Aralık 2026 uygulama durumu** — M4 dev kabulü tamamlandı. M5 pilotu ve kabul kanıtları [M5 kaydında](../milestones/M5-pilot-yayin.md). M6 durduruldu. Şema ve API için aşağıdaki hedef tabloyu doğrudan kullanma. Uygulamada ayrı post_locales, revision_activities, resource_details, reviews, audit_events ve clearance_records tabloları yok. Aynı gönderinin dil sürümleri posts.translation_group ile gruplanır. Yaş grubu isteğe bağlıdır. Sayaçlar resource_events, bakım geçmişi maintenance_tasks ve maintenance_checks tablolarındadır.
+
+Aşağıdaki tablo hedef modeli gösterir. Laravel uygulamasında okul üyeliği memberships ile, dil posts.locale ile, yayın ve çalışma sürümleri posts.live ve posts.latest ile tutulur. Kaynak alanları ve haber ilişkileri revisions.content içindedir. Mevcut şema için [migration dosyalarını](../app/database/migrations) incele.
 
 | Kayıt | Ana alanlar ve ilişkiler |
 |---|---|

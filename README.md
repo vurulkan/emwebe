@@ -2,11 +2,19 @@
 
 İngilizce eğitim ve etkinlik portalı. [Durum ve aşamalar](milestones/status.md) · [Tasarım](DESIGN.md)
 
+## Devralma ve güncel kapsam
+
+[Claude başlangıç rehberi](CLAUDE.md) · [Proje kuralları](AGENTS.md) · [Pilot sonuçları](milestones/M5-pilot-yayin.md)
+
+M4 dev kabulü geçti. M5'te kurum pilotu, ekran okuyucu, onaylı metinler ve canlı kabul açık. M6 durduruldu. Yalnız dev ortamında çalış. Portalda **Quick guide** rol bazlı öğretmen ve yönetici adımlarını gösterir. Genel **Site information** sayfası [kurum onayı](hosting/README.md) gelene kadar kapalıdır.
+
+Arşivler `/#activities`, `/#news`, `/#guidebook`, `/#course` ve `/#padlet` adreslerindedir. Etkinlik yaşı isteğe bağlıdır. Varsayılan içerik dili İngilizcedir. İzole testte `EMWEBE_TURKISH=true` ile kayıtlı gönderinin diğer dilini açıp ayrı incelemeye gönderebilirsin. İçerik dili seçimi arayüzü çevirmiyor.
+
 ## Paylaşımlı hosting
 
 **[Elle kurulum rehberi](hosting/README.md)** adımlarını izle. Hosting paketi PHP 8.3 veya 8.4, MySQL 8 ve Apache uyumlu web kökü için hazırlanır. Docker, SSH, Composer veya kalıcı kuyruk işlemi sunucuda gerekmez. Özel uygulama dizini web kökünün yanında durur.
 
-Hazır paket bilgisayarda `dist/EmWeBe-hosting.zip` yolundadır. Özel uygulama anahtarı içerdiği için GitHub'a eklenmez. Yeni kopya için bilgisayarında `php hosting/build.php /tam/yol/composer.phar` çalıştır.
+Paket üretildiğinde `dist/EmWeBe-hosting.zip` yoluna yazılır. Var olan ZIP eski bir sürüm olabilir. Özel uygulama anahtarı içerdiği için GitHub'a eklenmez. Yeni kopya için bilgisayarında `php hosting/build.php /tam/yol/composer.phar` çalıştır.
 
 Geliştirme sunucusunda 20 tasarım örneği altı okulun hesaplarına bağlıdır. Her biri düzenlenebilir. Örnek Padlet kayıtları, proje panolarının adresleri verilene kadar padlet.com ana sayfasını kullanır. Hosting paketinde yalnız onaylanmış yayınlar görünür. Kapak seçilmediğinde temsili çizimler kullanılır.
 
@@ -33,6 +41,9 @@ Geliştirme ortamı Ubuntu üzerinde doğrudan Nginx, PHP 8.3 FPM, MySQL 8, Clam
 Bu çalışma bilgisayarında `emwebe-dev` SSH bağlantısı ve `dev` Git hedefi tanımlıdır. Kod değişikliklerini yerelde kaydettikten sonra geliştirme sunucusunda doğrula.
 
 ```sh
+git status -sb
+ssh emwebe-dev 'cd /srv/emwebe && git status -sb'
+# Dev ağacı temizse ve yalnız kendi değişikliklerini commit ettiysen devam et.
 git push dev main
 ssh emwebe-dev 'cd /srv/emwebe/app && composer install --no-interaction --prefer-dist && php artisan migrate --force && php artisan view:clear && php artisan test --compact'
 ```

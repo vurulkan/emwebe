@@ -2,7 +2,7 @@
 
 **Son güncelleme** — 20 Aralık 2026
 
-**Kaldığımız yer** — M4 dev kabulü tamamlandı. M5 dev pilotunda altı okulun tarayıcı döngüsü ve %200 yakınlaştırma geçti. M5.1 kurum pilotu ve M5.2 ekran okuyucu testi açık. M6 kullanıcı kararıyla durduruldu. M0.4–M0.6 hosting, maliyet ve kurum teyitlerini bekliyor. M5 ve M6 için yalnız dev provası yetkili. Canlı yayın yapılmadı.
+**Kaldığımız yer** — M4 dev kabulü tamamlandı. M5 dev pilotunda altı okulun tarayıcı döngüsü ve %200 yakınlaştırma geçti. M5.1 kurum pilotu ve M5.2 ekran okuyucu testi açık. M6 kullanıcı kararıyla durduruldu. M0.4–M0.6 hosting, maliyet ve kurum teyitlerini bekliyor. Yalnız dev ortamında M5 çalışmasına izin verildi. Canlı yayın yapılmadı.
 
 [Oturum rehberi](../AGENTS.md) · [Prototipi aç](../index.html) · [Ürün kararları](../PRODUCT.md) · [Tasarım](../DESIGN.md) · [Teknik plan](../tasks/plan.md)
 
@@ -18,7 +18,7 @@
 | [M3 · Medya kütüphanesi ve metin içi ekler](M3-medya.md) | Tamamlandı | 6 / 6 | Arşiv ve kart görünümü doğrulandı |
 | [M4 · Ana sayfa, arşivler ve detay sayfaları](M4-genel-site.md) | Tamamlandı | 7 / 7 | Dev kabulü geçti |
 | [M5 · Pilot, erişilebilirlik ve yayına geçiş](M5-pilot-yayin.md) | Sürüyor | 2 / 6 | M5.1 ve M5.2 · Kurum pilotu ve elle erişilebilirlik |
-| [M6 · Bakım, raporlama ve devir](M6-bakim-arsiv.md) | Sürüyor | 0 / 5 | M6.1 · Canlı yayın sonrası ilk dönem |
+| [M6 · Bakım, raporlama ve devir](M6-bakim-arsiv.md) | Duraklatıldı | 0 / 5 | Kullanıcı yeniden başlatana kadar bekle |
 
 Sayılar dosyalardaki işaretli görevleri gösterir. Görevlerin eforları farklıdır. Üretim geliştirmesi ve canlı yayın için ilerleme yüzdesi çıkarılmadı.
 
@@ -54,12 +54,12 @@ Prototip tarayıcıda çalışır. Yenileme, oturumu ve deneme kayıtlarını si
 
 ## Ortam ve açık kararlar
 
-Hedef [paylaşımlı hosting ve elle kurulum](../hosting/README.md). PHP 8.3 veya 8.4 ve MySQL 8 için özel emwebe dizini ve public_html içeren paket hazırlanır. Geliştirme ve test ortamı Ubuntu üzerinde Nginx, PHP-FPM ve MySQL kullanır. Geliştirme sunucusundaki 20 örnek yayın, altı okul hesabına bağlıdır. Canlı sitede örnek kayıtlar görünmez. Hosting sağlayıcısına ait SMTP, video kapasitesi, giderler ve kurum teyitleri bekleniyor.
+Hedef [paylaşımlı hosting ve elle kurulum](../hosting/README.md). PHP 8.3 veya 8.4 ve MySQL 8 için özel emwebe dizini ve public_html içeren paket hazırlanır. Geliştirme ve test ortamı Ubuntu üzerinde Nginx, PHP-FPM ve MySQL kullanır. Geliştirme sunucusundaki 20 örnek yayın, altı okul hesabına bağlıdır. Canlı kurulumda örnekler taşınmamalı. Henüz canlı site doğrulaması yapılmadı. Hosting sağlayıcısına ait SMTP, video kapasitesi, giderler ve kurum teyitleri bekleniyor.
 
 ## Güncelleme yöntemi
 
 1. Aşama bağlantısını aç. İlgili görevin kabul kontrolü geçtiğinde kutusunu işaretle. Kontrol yapılamadıysa görevi açık bırak.
-2. Bu tablodaki sayıyı, durumu ve sıradaki işi güncelle. Durumlar **Başlamadı**, **Sürüyor**, **Engelli**, **Tamamlandı**. Engelli işler için engeli ve devam koşulunu belirt.
+2. Bu tablodaki sayıyı, durumu ve sıradaki işi güncelle. Durumlar **Başlamadı**, **Sürüyor**, **Engelli**, **Duraklatıldı**, **Tamamlandı**. Engelli işler için engeli ve devam koşulunu belirt.
 3. En üstteki tarihi ve kaldığımız yeri düzelt. Aşağıdaki günlüğe tarih, görev, değişen dosyalar, doğrulama sonucu ve varsa kalan riski ekle. Canlı ortama ait parola veya kişisel bilgileri kaydetme.
 
 ## Çalışma günlüğü
@@ -81,3 +81,4 @@ Hedef [paylaşımlı hosting ve elle kurulum](../hosting/README.md). PHP 8.3 vey
 | 20.12.2026 | Oturum devri | AGENTS.md içinde kararlar, mevcut rotalar, yayın ve medya kuralları, test akışı, kurulum ve M4 kabul adımları bir araya getirildi. M4.1 sırada. |
 | 20.12.2026 | M4, M5, M6 | 10abc91. Genel site, çeviri grupları, karar bildirimi, sayaçlar, yönetici CSV'leri, geri dönüş betiği ve devir rehberi. PHP 8.3 üzerinde 20 test, 509 doğrulama. Chrome ve Edge sonuçları M4'te. İzole MySQL dönüşü 2,744 sn. M5.1–2 kurum ve erişilebilirlik pilotu açık. M6 bakım önerileri 21.12.2026 yedek, 04.01.2027 rapor, izin ve rol kontrolü, 20.01.2027 geri dönüş. Gerçek görevliler teyitsiz. |
 | 20.12.2026 | M5 dev teslimi | 24 test, 561 doğrulama. Altı ayrı tarayıcı oturumunda gönderim, iade, düzeltme, onay ve misafir görünümü geçti. Portal rehberi, odak düzenlemeleri, kurumsal metinlerin onay koşulu ve pilot dosyası ayrımı eklendi. M5.1–2 gerçek pilot ve ekran okuyucu, M5.5–6 kurum onayı ve canlı kabul bekliyor. |
+| 20.12.2026 | [Claude devri](../CLAUDE.md) | Son uygulama sürümü e3e7444. Dev, origin ve yerel main eşleşti. Sekiz migration çalışmış durumda. M5 dev testleri 24 test, 561 doğrulama. Sırada M5.2 ekran okuyucu ve M5.1 kurum pilotu var. M6 duraklatıldı. |
