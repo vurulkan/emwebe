@@ -1,8 +1,8 @@
 # EmWeBe · Proje durumu
 
-**Son güncelleme** — 19 Aralık 2026
+**Son güncelleme** — 20 Aralık 2026
 
-**Kaldığımız yer** — İlk üç aşamada 16/19 görev tamamlandı. [Yerel Laravel uygulaması](../README.md), M1 hesapları ve M2 metin yayını çalışıyor. M0.4–M0.6 hedef sunucu, maliyet ve kurum bilgilerini bekliyor. Sıradaki yazılım işi [M3.1 · Okul medya kütüphanesi](M3-medya.md).
+**Kaldığımız yer** — M0–M3 kapsamında 22/25 görev tamamlandı. [Laravel uygulamasında](../README.md) okul medya kütüphanesi ve sürümlü yayın onayı çalışıyor. M0.4–M0.6 üretim hostingi, maliyet ve kurum bilgilerini bekliyor. Sıradaki iş [M4.1 · Genel site](M4-genel-site.md).
 
 [Prototipi aç](../index.html) · [Ürün kararları](../PRODUCT.md) · [Tasarım](../DESIGN.md) · [Teknik plan](../tasks/plan.md)
 
@@ -13,9 +13,9 @@
 | Aşama ve görevler | Durum | Biten / toplam | Sıradaki iş |
 |---|---|---:|---|
 | [M0 · Hazırlık ve geliştirme ortamı](M0-hazirlik.md) | Dış bilgi bekliyor | 3 / 6 | M0.4–M0.6 · Hedef ortam, teklifler, teyitler |
-| [M1 · Kişisel hesaplar ve yetkiler](M1-hesaplar.md) | Tamamlandı | 6 / 6 | M3 ile medya yetkisini tekrar dene |
-| [M2 · İçerik editörü ve yayın onayı](M2-editor-onay.md) | Tamamlandı | 7 / 7 | M3 ile medya bloklarını bağla |
-| [M3 · Medya kütüphanesi ve metin içi ekler](M3-medya.md) | Başlamadı | 0 / 6 | M3.1 · Okul kütüphanesi |
+| [M1 · Kişisel hesaplar ve yetkiler](M1-hesaplar.md) | Tamamlandı | 6 / 6 | Okul erişimi doğrulandı |
+| [M2 · İçerik editörü ve yayın onayı](M2-editor-onay.md) | Tamamlandı | 7 / 7 | Medya blokları bağlandı |
+| [M3 · Medya kütüphanesi ve metin içi ekler](M3-medya.md) | Tamamlandı | 6 / 6 | M4 ile arşiv ve kart görünümünü dene |
 | [M4 · Ana sayfa, arşivler ve detay sayfaları](M4-genel-site.md) | Başlamadı | 0 / 7 | M4.1 · Genel site |
 | [M5 · Pilot, erişilebilirlik ve yayına geçiş](M5-pilot-yayin.md) | Başlamadı | 0 / 6 | M5.1 · Altı okulda pilot |
 | [M6 · Bakım, raporlama ve devir](M6-bakim-arsiv.md) | Başlamadı | 0 / 5 | M6.1 · İlk aylık rapor |
@@ -28,11 +28,11 @@ Sayılar dosyalardaki işaretli görevleri gösterir. Görevlerin eforları fark
 |---|---|---|
 | Ana sayfa ve arşiv | Impeccable tasarımı, logolar, ülke dengeli altı kart, Shuffle, konu ve ülke filtreleri | M4 kapsamında gerçek yayın verisi ve kalıcı adresler |
 | İçerik sayfaları | Etkinlik, haber, kılavuz, kurs ve Padlet için tam sayfa detay, haberden etkinliğe geçiş, geri dönüş ve yazdırma | Kalıcı sürümler hazır. M4 kapsamında genel sayfalar ve filtreler tamamlanacak |
-| [Galeri örneği](../index.html#guidebook/10) | Photo gallery, Video gallery ve Files bölümleri, fotoğraf büyütme, oklarla gezinme ve dokunarak kaydırma | M3 ve M4 kapsamında gerçek medya, izinler ve yayındaki sürümle doğrulama |
+| [Galeri örneği](../index.html#guidebook/10) | Photo gallery, Video gallery ve Files bölümleri, fotoğraf büyütme, oklarla gezinme ve dokunarak kaydırma | Gerçek yükleme ve erişim iptali denendi. M4 kapsamında arşiv bağlantıları |
 | [Haber sonu](../.impeccable/review/browse-news.png) ve [etkinlik seçimi](../.impeccable/review/mobilepicker.png) | Browse News bağlantısı, ayırıcı, ilgili kartlar ve editörde aramalı çoklu seçim | Sunucuda arama ve sayfalama hazır. M4.5 kapsamında gezinme kontrolü |
 | Hareket ve yükleme | Ana sayfada çizgi ve kalp, kaydırmayla bir kez beliren bölümler, menü, portal ve fotoğraf geçişleri | M4 ve M5 kapsamında gerçek görsellerle, farklı tarayıcılar ve yavaş cihazlarla deneme |
 | [Partner Portal](../index.html#portal) | Tam sayfa giriş, örnek öğretmen hesapları, filtreli yazı listesi, yönetici kuyruğu, iade ve onay | M1 ve M2 uygulandı. Pilot için gerçek posta ve okul hesapları gerekli |
-| Editör ve medya | Metin, görsel, video, YouTube ve belge blokları, sıralama, taslak, tam sayfa önizleme ve okul kütüphanesi | Metin blokları hazır. M3 kapsamında galeri, dosya işleme ve izin denetimi |
+| Editör ve medya | Metin, görsel, video, YouTube ve belge blokları, sıralama, taslak, tam sayfa önizleme ve okul kütüphanesi | M3 tamamlandı. Pilot için gerçek cihaz kontrolü |
 
 Prototip tarayıcıda çalışır. Yenileme, oturumu ve deneme kayıtlarını siler. Yalnız temsili veri kullan.
 
@@ -76,4 +76,5 @@ Hedef [paylaşımlı hosting ve elle kurulum](../hosting/README.md). PHP 8.3 vey
 | 19.12.2026 | M1 ve M2 | Laravel uygulamasında 8 test, 201 doğrulama geçti. Chrome'da geçici öğretmen hesabıyla 360 px genişlikte blok taşıma, otomatik kayıt, yenileme ve gönderim denendi. Composer bağımlılık denetiminde bilinen açık raporlanmadı. |
 | 19.12.2026 | Arayüz ve hosting | Laravel ana sayfası ve tam sayfa giriş Impeccable tasarımına bağlandı. Panelin yan menüsü ve mobil düzeni yenilendi. ZIP ayrı klasöre açıldı. Temiz MySQL'e SQL aktarımı, yönetici oluşturma, yerel posta günlüğü ile parola ve kod, yayın ve ziyaretçi görünümü denendi. Son test turunda 8 test ve 215 doğrulama geçti. Gerçek hosting ve SMTP denenmedi. |
 | 19.12.2026 | Geliştirme sunucusu | SSH anahtarıyla bağlanan uygulama kullanıcısı, Nginx, PHP 8.3, MySQL 8 ve FFmpeg kuruldu. 8 test ve 215 doğrulama geçti. İki yönetici ve iki öğretmenin girişi tarayıcıda denendi. Üç saniyelik sentetik video 0,872 saniyede 480p H.264 biçimine dönüştü. Canlı hosting ölçümü ayrıca yapılacak. |
+| 20.12.2026 | M3 | 11 test ve 296 doğrulama geçti. Chrome’da kesintili yükleme, tek video, karma medya, yayın ve izin iptali denendi. MySQL 8 üzerinde yeni kurulum ve M2 güncellemesi doğrulandı. |
 

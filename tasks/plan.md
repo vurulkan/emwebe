@@ -4,7 +4,7 @@
 
 **Seçilen tasarım** Impeccable çizimli tasarımdır. İlk sürümün başarı ölçütü, bir öğretmenin telefondan etkinlik göndermesi, bir yöneticinin aynı sürümü inceleyip yayımlaması ve bir ailenin giriş yapmadan bu etkinliği bulup yazdırabilmesi.
 
-Bu belge üretim uygulamasının planıdır. Mevcut HTML örnekleri yerelde çalışır. [Laravel uygulamasında](../README.md) oturum, sürümlü metin yayını ve yönetim kuyruğu çalışıyor. Medya yükleme ve işleme M3 kapsamında geliştirilecek. İş sırası [görev listesinde](todo.md), kullanıcılar ve başvuru kapsamı [ürün belgesinde](../PRODUCT.md), görsel kurallar [tasarım rehberinde](../DESIGN.md).
+Bu belge üretim uygulamasının planıdır. Mevcut HTML örnekleri yerelde çalışır. [Laravel uygulamasında](../README.md) oturum, sürümlü metin yayını ve yönetim kuyruğu çalışıyor. M3 okul kütüphanesi, medya blokları, izin denetimi ve güvenlik taraması geliştirme sunucusunda çalışıyor. İş sırası [görev listesinde](todo.md), kullanıcılar ve başvuru kapsamı [ürün belgesinde](../PRODUCT.md), görsel kurallar [tasarım rehberinde](../DESIGN.md).
 
 ## Sayfalar ve yetkiler
 

@@ -54,8 +54,14 @@ PHP işleminin emwebe/storage ve emwebe/bootstrap/cache dizinlerine yazabildiği
 - Ana sayfa, logolar, Resources menüsü, /login ve /up açılmalı. Yayında deneme kayıtları yer almaz. İlk onaydan önce etkinlik alanı boş durum mesajı gösterir.
 - Öğretmen daveti, taslak, önizleme, incelemeye gönderme, yönetici onayı ve ziyaretçi bağlantısını dene.
 - 404 durumunda belge kökünü ve .htaccess dosyasını, 500 durumunda PHP sürümü, .env ve özel storage/logs dosyalarını kontrol et. 419 durumunda HTTPS ve oturum ayarlarını incele. Hata ayıklamayı canlıda açma.
-- M3 medya yükleme aşaması henüz tamamlanmadı. Video dönüştürme desteği hosting seçildikten sonra ölçülecek.
+
+## M3 medya koşulları
+
+- Dosya yüklemesi için GD (JPEG, PNG, WebP), EXIF, ZIP ve fileinfo uzantılarını aç. PHP kullanıcısının proc_open ile clamdscan çalıştırabildiğini ve ClamAV hizmetine eriştiğini sağlayıcıyla doğrula. MEDIA_SCANNER gerekirse çalıştırılabilir dosyanın tam yoludur. Tarama yapılamazsa uygulama dosya yüklemesini reddeder. YouTube bağlantıları kullanılabilir.
+- Varsayılan sınırlar dosya başına 50 MiB ve okul başına 512 MiB. MEDIA_MAX_KB ve MEDIA_SCHOOL_MB değerlerini hosting kapasitesine göre ayarla. PHP upload_max_filesize, post_max_size, web sunucusu gövde sınırı ve ClamAV StreamMaxLength ile MaxFileSize değerlerini uyumlu tut. Geliştirme ortamında PHP bellek sınırı 192 MiB.
+- Video için H.264 ve AAC içeren MP4 kullan. ffprobe kurulabiliyorsa MEDIA_FFMPEG=true ile akış denetimini aç. Kapalıysa MP4 imzası ve MIME türü denetlenir. Dönüştürme yapılmaz. Mobil oynatmayı yayın öncesinde kontrol et.
+- storage/app/private dizinini web köküne bağlama. Sayfaları ve /published-media, /media, /portal yollarını CDN veya panel önbelleğine alma. İzin iptalinden sonra yazının ve doğrudan dosya adreslerinin kapanmasını kontrol et. Önceden indirilmiş kopyalar ve YouTube'daki kaynak site dışındadır.
 
 ## Güncelleme
 
-Önce yedek al. Uygulama kodu ve statik dosyaları yenilerken mevcut .env, storage ve veritabanını koru. İlk kurulum SQL dosyalarını yeniden çalıştırma. Şema değişikliklerinde sürüme özel güncelleme betiği gerekir.
+Önce yedek al. Uygulama kodu ve statik dosyaları yenilerken mevcut .env, storage ve veritabanını koru. İlk kurulum SQL dosyalarını yeniden çalıştırma. M2 kurulumu için phpMyAdmin üzerinden yalnızca upgrade-m3.sql dosyasını bir kez uygula. Yeni kurulumda install.sql bu şemayı zaten içerir. Laravel migrate çalıştırdıysan ek SQL çalıştırma.

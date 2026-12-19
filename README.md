@@ -8,11 +8,19 @@
 
 Hazır paket bilgisayarda `dist/EmWeBe-hosting.zip` yolundadır. Özel uygulama anahtarı içerdiği için GitHub'a eklenmez. Yeni kopya için bilgisayarında `php hosting/build.php /tam/yol/composer.phar` çalıştır.
 
-Yerel Laravel sitesinde henüz yayın yoksa tasarım örnekleri gösterilir. Hosting paketinde yalnız onaylanmış yayınlar görünür. Kapak çizimleri temsilidir. Öğretmenlerin kendi dosyalarını yüklemesi M3 aşamasındadır.
+Yerel Laravel sitesinde henüz yayın yoksa tasarım örnekleri gösterilir. Hosting paketinde yalnız onaylanmış yayınlar görünür. Kapak seçilmediğinde temsili çizimler kullanılır.
+
+## Medya ekleme
+
+Partner portalında **Media library** ile okul arşivini aç veya yazı içinde **Add media** seç. **Upload files or add YouTube** ile her dosyaya açıklama, izin kaydı ve son geçerlilik tarihini ekle. Videolar için metin dökümü veya sessiz video açıklaması gir ve altyazı kontrolünü onayla. Çocukların adlarını, iletişim bilgilerini veya imzalı izin belgelerini yükleme.
+
+**Insert selected** ayrı bloklar ekler. Birden çok fotoğrafı seçim sırasıyla **Insert as gallery** ile grupla. Tek fotoğrafı **Use as cover** ile kapak yapabilirsin. **Save & preview** sonrasında **Send for review** ile yöneticiye gönder. Yeni sürüm onaylanana kadar önceki onaylı sürüm görünür.
+
+**Permission → Revoke permission** o dosyanın kullanıldığı tüm yayınları kapatır. Bu işlem kalıcıdır. Yayını yeniden açmak için ilgili blok ve kapağı kaldırıp yeni sürümü onaylat. Dosya yüklemeleri için [hosting koşullarını](hosting/README.md#m3-medya-koşulları) kontrol et.
 
 ## Geliştirme ve test
 
-Geliştirme ortamı Ubuntu üzerinde doğrudan Nginx, PHP 8.3 FPM, MySQL 8 ve FFmpeg çalıştırır. Uygulama yolu `/srv/emwebe/app`, belge kökü `/srv/emwebe/app/public` dizinidir. PHP ve web sunucusu uygulama kodunu okuyabilir. Yazma yetkisi storage ve bootstrap/cache altında tanımlanır. Uygulamanın özel ayarları sunucudaki .env dosyasındadır. Sadece temsili içerik kullan.
+Geliştirme ortamı Ubuntu üzerinde doğrudan Nginx, PHP 8.3 FPM, MySQL 8, ClamAV ve FFmpeg çalıştırır. Uygulama yolu `/srv/emwebe/app`, belge kökü `/srv/emwebe/app/public` dizinidir. PHP ve web sunucusu uygulama kodunu okuyabilir. Yazma yetkisi storage ve bootstrap/cache altında tanımlanır. Uygulamanın özel ayarları sunucudaki .env dosyasındadır. Sadece temsili içerik kullan.
 
 Bu çalışma bilgisayarında `emwebe-dev` SSH bağlantısı ve `dev` Git hedefi tanımlıdır. Kod değişikliklerini yerelde kaydettikten sonra geliştirme sunucusunda doğrula.
 
