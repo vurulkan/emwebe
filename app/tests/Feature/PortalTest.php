@@ -127,9 +127,8 @@ class PortalTest extends TestCase
         $this->assertSame([['heading', 'Hoş geldiniz'], ['paragraph', 'Başlayın'], ['list', 'Birinci adım'], ['link', 'https://example.org']], array_map(fn ($b) => [$b['type'], $b['text']], $content['blocks']));
         $this->assertSame([10, 'Arts', 'Kâğıt', $en->latest], [$content['duration'], $content['topic'], $content['materials'], $content['basis']]);
         $this->get('/portal')->assertSee('Renkli oyun');
-        $this->asUser($this->teacher)->get("/portal/posts/$en->id")->assertSee('In review')->assertSee('/portal/posts/'.$tr->id.'/preview');
-
-        $this->asUser($this->a)->post("/portal/posts/$tr->id/decision", ['action' => 'published', 'version' => $tr->latest])->assertSessionHas('status', 'Publish the English version first.');
+        $this->asUser($this->a)->get("/portal/posts/$en->id")->assertSee('In review')->assertSee('href="/portal/posts/'.$tr->id.'"', false);
+        $this->post("/portal/posts/$tr->id/decision", ['action' => 'published', 'version' => $tr->latest])->assertSessionHas('status', 'Publish the English version first.');
         $this->assertNull(DB::table('posts')->find($tr->id)->live);
         $this->post("/portal/posts/$en->id/decision", ['action' => 'published', 'version' => $en->latest])->assertRedirect();
         $this->post("/portal/posts/$tr->id/decision", ['action' => 'published', 'version' => $tr->latest])->assertRedirect();
