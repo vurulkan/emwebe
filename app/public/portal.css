@@ -406,6 +406,8 @@ a.logo:hover, a.logo:hover * { text-decoration: none }
 .recovery-codes { list-style: none; margin: 0; padding: 0; display: grid !important; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important; gap: 8px }
 .recovery-codes li { display: block; padding: 8px 12px; border-radius: 10px; background: var(--wash); font: 700 1rem ui-monospace, Consolas, monospace; text-align: center }
 .steps { margin: 0; padding-left: 22px; display: grid; gap: 12px }
+.steps li { display: list-item; padding-left: 4px }
+.steps li::marker { font-weight: 700; color: var(--primary) }
 .setup-qr { width: 200px; margin: 12px 0; padding: 12px; background: #fff; border: 1px solid var(--rule); border-radius: 14px; box-sizing: content-box }
 .setup-qr svg { display: block; width: 200px; height: 200px }
 .setup-manual { margin-top: 4px }
