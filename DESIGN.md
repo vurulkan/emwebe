@@ -44,8 +44,9 @@ Resources üzerine gelince veya düğme etkinleştirilince Teacher guidebook, 36
 
 **Medya bölümleri.** Beş içerik türünde, önizlemede ve yönetici incelemesinde aynı düzeni kullan. Gövde, uyarlamalar ve varsa Padlet bağlantısından sonra aşağıdaki bölümleri sırayla göster. Boş başlıkları gizle. Tekrarlanan eki kendi bölümünde bir kez listele. Haberin sonunda ilgili etkinliklerin kartları yer alır. Kart bir etkinlik sayfasına gider, dönüş aynı habere yapılır.
 
-- **Photo gallery** küçük resimlerle başlar. Kapak ilk sıradadır. Kapak, metin içi fotoğraf veya küçük resim seçildiğinde aynı görüntüleyici seçilen fotoğrafla açılır. Büyütülen fotoğraf kırpılmaz.
-- **Video gallery** yüklenen videoları oynatma denetimleriyle ve YouTube videolarını açıkça etiketlenmiş bağlantılarla gösterir. Otomatik oynatma yoktur.
+- **Medya konduğu yerde görünür (21.12.2026 kararı).** Fotoğraf, fotoğraf grubu, yüklenen video ve YouTube, editörde konduğu sırada metnin içinde gösterilir. Ayrı "Photo gallery" ve "Video gallery" bölümleri yoktur, böylece hiçbir medya iki kez görünmez. Herhangi bir fotoğrafa tıklamak görüntüleyiciyi açar; görüntüleyici sayfadaki bütün fotoğrafları (kapak dahil, her biri bir kez) sırayla dolaşır. Büyütülen fotoğraf kırpılmaz.
+- Yüklenen video ve YouTube aynı 16:9 kutu biçimindedir; altında başlık durur. YouTube yalnız tıklanınca yüklenir (youtube-nocookie), önceden küçük resim çekilmez; kutuda "Plays from YouTube" ve altında "Watch on YouTube ↗" bulunur. Transcript yalnız yazılmışsa gösterilir. Otomatik oynatma yoktur.
+- Dosyalar (PDF, Word, PowerPoint) metin içinde değil, sondaki **Files** listesinde bir kez görünür. Editör dosya bloğunun ve YouTube bağlantısının altında bunu belirten kısa not gösterir.
 - **Files** PDF, Word ve PowerPoint belgelerini dosya adı, uzantısı, boyutu ve indirme simgesiyle listeler.
 
 **Fotoğraf görüntüleyici.** Yalnız fotoğraf büyütme için modal kullan. Sıra, toplam ve fotoğraf açıklaması görünür. Önceki ve sonraki düğmeleri, klavyede sağ ve sol oklar ve mobilde yatay kaydırma ile gezinilir. Son fotoğraftan ilkine dönülür. Tek fotoğrafta okları gizle. Odak pencere içinde kalır. Esc, kapatma düğmesi veya arka plana dokunma pencereyi kapatır. Okuma konumunu koru ve odağı seçilen küçük resme veya fotoğrafa geri ver.
