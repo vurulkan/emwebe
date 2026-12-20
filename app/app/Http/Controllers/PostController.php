@@ -25,6 +25,11 @@ class PostController extends Controller
 
     const TOPICS = ['Arts', 'Sports', 'Relaxation', 'Outdoor'];
 
+    /** Blocks a translation rewrites; every other block and the SHARED fields follow the English version. */
+    const TEXT_BLOCKS = ['paragraph', 'heading', 'list'];
+
+    const SHARED = ['cover', 'topic', 'age', 'duration', 'position', 'board', 'url', 'related'];
+
     // Decorative artwork for text-only posts, separate from documentary photos.
     private function illustration($post): int
     {
@@ -142,7 +147,7 @@ class PostController extends Controller
             'locale' => ['nullable', Rule::in(Language::enabled())],
         ]);
         $posts = DB::table('posts as p')->join('revisions as r', 'r.id', '=', 'p.latest')->join('users as u', 'u.id', '=', 'p.user_id')->join('schools as s', 's.id', '=', 'p.school_id')->select('p.*', 'r.title', 'r.state', 'u.name', 's.city')
-            ->when(! $admin, fn ($q) => $q->where('p.user_id', auth()->id())->whereIn('p.school_id', $this->schools()->select('id')))
+            ->when(! $admin, fn ($q) => $q->where(fn ($own) => $own->where('p.user_id', auth()->id())->orWhere('p.locale', '!=', 'en'))->whereIn('p.school_id', $this->schools()->select('id')))
             ->when($admin, fn ($q) => $q->where(fn ($visible) => $visible->where('r.state', '!=', 'draft')->orWhereIn('r.user_id', DB::table('users')->select('id')->where('admin', true))))
             ->when($queue, fn ($q) => $q->where('r.state', 'pending')->orderBy('r.id'), fn ($q) => $q->orderByDesc('r.id'))
             ->when($filters['q'] ?? null, fn ($q, $term) => $q->where('r.title', 'like', "%$term%"))
@@ -156,11 +161,12 @@ class PostController extends Controller
         return view('dashboard', compact('posts', 'queue', 'admin', 'schools', 'filtered'));
     }
 
-    private function getPost(int $id, bool $lock = false)
+    /** Teachers edit their own posts; any teacher of the school edits its translations or reads a source to translate. */
+    private function getPost(int $id, bool $lock = false, bool $translating = false)
     {
         $p = DB::table('posts')->when($lock, fn ($q) => $q->lockForUpdate())->find($id);
         abort_unless($p, 404);
-        abort_unless(auth()->user()->admin || ($p->user_id === auth()->id() && $this->schools()->where('id', $p->school_id)->exists()), 403);
+        abort_unless(auth()->user()->admin || (($p->user_id === auth()->id() || $p->locale !== 'en' || $translating) && $this->schools()->where('id', $p->school_id)->exists()), 403);
         $rev = DB::table('revisions')->find($p->latest);
         abort_if(auth()->user()->admin && $rev->state === 'draft' && ! DB::table('users')->where('admin', true)->where('id', $rev->user_id)->exists(), 403);
 
@@ -211,42 +217,96 @@ class PostController extends Controller
 
         return DB::table('posts as p')->join('revisions as r', 'r.id', '=', 'p.latest')
             ->where('p.translation_group', $post->translation_group)->where('p.id', '!=', $post->id)
-            ->get(['p.id', 'p.locale', 'r.state'])->keyBy('locale');
+            ->get(['p.id', 'p.locale', 'p.live', 'r.state'])->keyBy('locale');
     }
 
     private function translationSource(Request $request, bool $lock = false): object
     {
         abort_unless(Language::many(), 404);
         $request->validate(['translate' => 'required|integer|min:1', 'lang' => ['required', Rule::in(Language::translations())]]);
-        [$source] = $this->getPost($request->integer('translate'), $lock);
-        abort_unless($source->user_id === auth()->id(), 403);
+        [$source] = $this->getPost($request->integer('translate'), $lock, true);
         abort_if($source->locale === $request->input('lang') || $this->counterparts($source)->has($request->input('lang')), 409, __('This translation already exists. Open it from the workspace.'));
 
         return $source;
     }
 
+    /** The English version a post follows, with its latest saved revision; an English post returns itself. */
+    private function english(object $post): ?object
+    {
+        if ($post->locale !== 'en' && ! $post->translation_group) {
+            return null;
+        }
+
+        return DB::table('posts as p')->join('revisions as r', 'r.id', '=', 'p.latest')->where('p.locale', 'en')
+            ->when($post->translation_group, fn ($q, $group) => $q->where('p.translation_group', $group), fn ($q) => $q->where('p.id', $post->id))
+            ->first(['p.id', 'p.live', 'r.id as revision', 'r.title', 'r.content']);
+    }
+
+    /**
+     * Lays translated texts into the English block order.
+     *
+     * @param  list<array{type: string, text: string}>  $english
+     * @param  list<string>  $texts
+     * @return array{0: list<array{type: string, text: string}>, 1: list<string>} the blocks, and texts that found no place
+     */
+    private static function skeleton(array $english, array $texts): array
+    {
+        $blocks = [];
+        foreach ($english as $block) {
+            $blocks[] = in_array($block['type'], self::TEXT_BLOCKS, true) ? ['type' => $block['type'], 'text' => array_shift($texts) ?? ''] : $block;
+        }
+
+        return [$blocks, $texts];
+    }
+
+    /** @param  array<int, array{type?: string, text?: string}>  $blocks */
+    private static function texts(array $blocks): array
+    {
+        return collect($blocks)->filter(fn ($block) => in_array($block['type'] ?? '', self::TEXT_BLOCKS, true))->pluck('text')->values()->all();
+    }
+
+    private static function badge(object $post, string $state): string
+    {
+        return $state === 'pending' ? __('In review') : ($post->live ? __('Published') : __('Draft'));
+    }
+
     private function form($p, $rev, ?object $source = null)
     {
         $data = $rev ? json_decode($rev->content, true) : [];
-
-        $library = DB::table('media')->whereIn('school_id', $this->schools()->select('id'))->whereIn('id', MediaAccess::ids(['cover' => old('cover', $data['cover'] ?? null), 'blocks' => old('blocks', $data['blocks'] ?? [])]))->get(['id', 'name', 'description', 'kind'])->keyBy('id');
-
         $language = $source ? request('lang') : ($p->locale ?? 'en');
-        $alternates = [];
-        if (Language::many() && (! $p || $p->user_id === auth()->id())) {
-            $versions = $source ? $this->counterparts($source)->put($source->locale, $source) : ($p ? $this->counterparts($p) : collect());
-            foreach (array_diff(Language::enabled(), [$language]) as $code) {
+
+        $english = $language !== 'en' ? $this->english($source ?? $p) : null;
+        $reference = null;
+        $leftover = [];
+        if ($english) {
+            $reference = ['title' => $english->title] + json_decode($english->content, true);
+            [$data['blocks'], $leftover] = self::skeleton($reference['blocks'], self::texts(old('blocks', $data['blocks'] ?? [])));
+            foreach (self::SHARED as $field) {
+                $data[$field] = $reference[$field] ?? null;
+            }
+        }
+
+        $library = DB::table('media')->whereIn('school_id', $this->schools()->select('id'))->whereIn('id', MediaAccess::ids(['cover' => old('cover', $data['cover'] ?? null), 'blocks' => $english ? $data['blocks'] : old('blocks', $data['blocks'] ?? [])]))->get(['id', 'name', 'description', 'kind'])->keyBy('id');
+
+        $tabs = [];
+        $missing = [];
+        if (Language::many()) {
+            $group = $source ?? $p;
+            $versions = $group ? $this->counterparts($group)->put($group->locale, DB::table('posts as p')->join('revisions as r', 'r.id', '=', 'p.latest')->where('p.id', $group->id)->first(['p.id', 'p.locale', 'p.live', 'r.state'])) : collect();
+            foreach (Language::enabled() as $code) {
                 $other = $versions->get($code);
-                if ($other) {
-                    $alternates[$code] = '/portal/posts/'.$other->id.($source || ($other->state === 'pending' && ! auth()->user()->admin) ? '/preview' : '');
-                } elseif ($code !== 'en' && ! $source) {
+                if ($code === $language) {
+                    $tabs[$code] = ['href' => null, 'state' => $p ? self::badge($p, $rev->state) : __('New')];
+                } elseif ($other) {
+                    $tabs[$code] = ['href' => '/portal/posts/'.$other->id.($other->state === 'pending' && ! auth()->user()->admin ? '/preview' : ''), 'state' => self::badge($other, $other->state)];
+                } elseif ($code !== 'en') {
                     // A new post gets its translation links after the first save (portal.js).
-                    $alternates[$code] = $p ? "/portal/new?translate=$p->id&lang=$code" : '#';
+                    $missing[$code] = $group ? "/portal/new?translate=$group->id&lang=$code" : '#';
                 }
             }
         }
 
-        return view('editor', compact('source', 'language', 'alternates') + ['library' => $library, 'p' => $p, 'rev' => $rev, 'data' => $data, 'schools' => $this->schools()->get(), 'selected' => $this->related(old('related', $data['related'] ?? []))->map(fn ($item) => ['id' => $item->id, 'title' => $item->title])]);
+        return view('editor', compact('source', 'language', 'tabs', 'missing', 'reference', 'leftover') + ['library' => $library, 'p' => $p, 'rev' => $rev, 'data' => $data, 'schools' => $this->schools()->get(), 'selected' => $this->related(old('related', $data['related'] ?? []))->map(fn ($item) => ['id' => $item->id, 'title' => $item->title])]);
     }
 
     public function preview(int $id)
@@ -310,6 +370,21 @@ class PostController extends Controller
                 $kind = $fields['kind'];
                 $id = DB::table('posts')->insertGetId($fields + ['user_id' => auth()->id(), 'slug' => (string) Str::ulid(), 'created_at' => now(), 'updated_at' => now()]);
             }
+            $post = DB::table('posts')->find($id);
+            $english = $post->locale !== 'en' ? $this->english($post) : null;
+            if ($english) {
+                $base = json_decode($english->content, true);
+                $texts = self::texts($r->array('blocks'));
+                abort_if(count($texts) !== count(self::texts($base['blocks'])), 409, __('The English version changed. Reload to see its new layout.'));
+                $r->merge(['blocks' => self::skeleton($base['blocks'], $texts)[0]]);
+                foreach (self::SHARED as $field) {
+                    if (array_key_exists($field, $base)) {
+                        $r->merge([$field => $base[$field]]);
+                    } else {
+                        unset($r[$field]);
+                    }
+                }
+            }
             $rules = ['cover' => 'nullable|integer|min:1', 'title' => 'required|string|max:200', 'blocks' => 'required|array|list|max:150', 'blocks.*' => 'array:type,text', 'blocks.*.type' => 'required|in:paragraph,heading,list,link,media,gallery', 'blocks.*.text' => 'required|string|max:15000', 'intent' => ['required', Rule::in($admin ? ['preview'] : ['draft', 'preview', 'submit'])]];
             foreach ($r->array('blocks') as $k => $b) {
                 if (in_array($b['type'] ?? '', ['media', 'gallery'], true)) {
@@ -334,6 +409,10 @@ class PostController extends Controller
             $state = $admin || $d['intent'] === 'submit' ? 'pending' : 'draft';
             $title = $d['title'];
             unset($d['title'],$d['intent']);
+            if ($english) {
+                // The English revision this translation follows; a newer English version marks it for update.
+                $d['basis'] = $english->revision;
+            }
             $version = $this->append($id, $state, $title, json_encode($d, JSON_THROW_ON_ERROR));
             if ($r->expectsJson()) {
                 return response()->json(compact('version', 'id'));
@@ -429,6 +508,10 @@ class PostController extends Controller
                 $this->toDraft($p, $rev);
 
                 return redirect('/portal?all=1')->with('status', __('Moved to draft.'));
+            }
+            $source = $state === 'published' && $p->locale !== 'en' ? $this->english($p) : null;
+            if ($source && ! $source->live) {
+                return back()->with('status', __('Publish the English version first.'));
             }
             if ($state === 'published' && $p->kind === 'news') {
                 $ids = json_decode($rev->content)->related ?? [];

@@ -69,7 +69,13 @@ function setup(form) {
         kind = el('kind'),
         search = el('lookup'),
         chosen = el('chosen'),
-        saveState = el('saveState');
+        saveState = el('saveState'),
+        // A translation follows the English layout: media, links and settings are read-only.
+        locked = 'translation' in form.dataset;
+    if (matchMedia('(max-width: 800px)').matches) form.querySelectorAll('details.reference').forEach((d) => (d.open = false));
+    document.querySelectorAll('[data-leave]').forEach(
+        (link) => (link.onclick = (e) => form.dataset.unsaved && !confirm(__('Leave this page? Unsaved changes will be lost.')) && e.preventDefault()),
+    );
     let timer,
         request,
         page = 1,
@@ -155,7 +161,8 @@ function setup(form) {
             renderCover();
             changed();
         };
-        view.append(__('Cover'), mediaPreview(window.postMedia[input.value]), remove);
+        view.append(__('Cover'), mediaPreview(window.postMedia[input.value]));
+        if (!locked) view.append(remove);
     }
     renderCover();
     setupLibrary((items, mode) => {
@@ -280,6 +287,7 @@ function setup(form) {
         }, 220);
     }
     chosen.onclick = (e) => {
+        if (locked) return;
         const chip = e.target.closest('button');
         if (!chip) return;
         const input = el('resultsList').querySelector(`input[value="${chip.querySelector('input').value}"]`);
@@ -315,6 +323,7 @@ function setup(form) {
     kind.onchange();
     const autosave = form.querySelector('[value="draft"]');
     function changed() {
+        form.dataset.unsaved = 1;
         if (!autosave) return;
         dirty++;
         saveState.textContent = __('Unsaved changes');
@@ -350,6 +359,7 @@ function setup(form) {
                 }
                 saveState.textContent = __('Saved :time', { time: new Date().toLocaleTimeString(pageLanguage) });
                 failed = false;
+                if (seq === dirty) delete form.dataset.unsaved;
             })
             .catch(() => {
                 if (creating) kind.disabled = form.elements.school_id.disabled = false;

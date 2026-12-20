@@ -422,3 +422,18 @@ details > summary { cursor: pointer; font-weight: 800; color: var(--primary) }
 .workarea th, .workarea td { padding: 8px 12px; text-align: start; vertical-align: top; border-bottom: 1px solid #e6e3f1 }
 .workarea thead th { font-size: 0.85rem; color: #5c5878 }
 .translation-list { list-style: none; padding: 0; margin: 0 }
+/* M7.6 · language tabs and the English reference beside each text */
+.lang-tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; border-bottom: 1px solid var(--edge) }
+.lang-tabs > a, .lang-tabs > span, .add-language summary { display: grid; padding: 8px 14px; border-radius: 10px 10px 0 0; border: 1px solid transparent; border-bottom: 0 }
+.lang-tabs small { color: var(--muted); font-weight: 600 }
+.lang-tabs [aria-current] { background: var(--soft); border-color: var(--edge) }
+.add-language { position: relative }
+.add-language summary { cursor: pointer; color: var(--primary); font-weight: 800; align-content: center; height: 100% }
+.add-language[open] { display: grid; gap: 4px }
+.add-language a { padding: 4px 14px }
+.reference { background: var(--soft); border-radius: 10px; padding: 8px 12px; white-space: pre-line; color: var(--muted) }
+.reference summary { cursor: pointer; font-weight: 800; color: var(--ink) }
+[data-translation] .block > .row { display: none }
+@media (min-width: 801px) {
+    [data-translation] .block:has(> .reference) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start }
+}

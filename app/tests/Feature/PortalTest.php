@@ -84,11 +84,13 @@ class PortalTest extends TestCase
         $this->asUser($this->a)->post("/portal/posts/$en->id/decision", ['action' => 'published', 'version' => $en->latest])->assertRedirect();
 
         config(['app.languages' => 'en,tr']);
-        $this->asUser($this->other)->get("/portal/new?translate=$en->id&lang=tr")->assertForbidden();
+        $outsider = User::factory()->create();
+        DB::table('memberships')->insert(['user_id' => $outsider->id, 'school_id' => 1]);
+        $this->asUser($outsider)->get("/portal/new?translate=$en->id&lang=tr")->assertForbidden();
         $this->asUser($this->teacher)->get("/portal/posts/$en->id")->assertOk()->assertSee("translate=$en->id&amp;lang=tr", false)->assertDontSee('lang=lv');
         $this->get("/portal/new?translate=$en->id&lang=lv")->assertSessionHasErrors('lang');
         $this->get("/portal/new?translate=$en->id&lang=tr")->assertOk()->assertSee('Türkçe');
-        $data = ['translate' => $en->id, 'lang' => 'tr', 'intent' => 'submit', 'title' => 'Renkli oyun', 'blocks' => [['type' => 'paragraph', 'text' => 'Bir renk seçin.']]] + $this->entry('activities');
+        $data = ['translate' => $en->id, 'lang' => 'tr', 'intent' => 'submit', 'title' => 'Renkli oyun', 'blocks' => [['type' => 'heading', 'text' => 'Hoş geldiniz'], ['type' => 'paragraph', 'text' => 'Bir renk seçin.'], ['type' => 'list', 'text' => 'Birinci adım'], ['type' => 'link', 'text' => 'https://example.org']]] + $this->entry('activities');
         $this->post('/portal/posts', ['kind' => 'news'] + $data)->assertForbidden();
         $this->post('/portal/posts', $data)->assertRedirect();
         $this->post('/portal/posts', $data)->assertConflict();
@@ -104,6 +106,41 @@ class PortalTest extends TestCase
         config(['app.languages' => 'en']);
         $this->get(PostController::url($tr))->assertNotFound();
         $this->get(PostController::url($en))->assertOk()->assertDontSee('languagePick');
+    }
+
+    public function test_translations_follow_the_english_layout_and_wait_for_english(): void
+    {
+        Mail::fake();
+        config(['app.languages' => 'en,tr,sk']);
+        $this->asUser($this->teacher)->post('/portal/posts', ['intent' => 'submit', 'materials' => 'Paper'] + $this->entry('activities'))->assertRedirect();
+        $en = DB::table('posts')->first();
+
+        // A colleague from the same school translates before English is published.
+        $this->asUser($this->other)->get("/portal/new?translate=$en->id&lang=tr")->assertOk()
+            ->assertSee('data-translation', false)->assertSee('Welcome')->assertSee('Paper')->assertSee('Add language')->assertSee('Slovenčina');
+        $text = fn (array $texts, string $link = 'https://evil.example') => [['type' => 'paragraph', 'text' => $texts[0]], ['type' => 'paragraph', 'text' => $texts[1]], ['type' => 'paragraph', 'text' => $texts[2]], ['type' => 'link', 'text' => $link]];
+        $data = ['translate' => $en->id, 'lang' => 'tr', 'intent' => 'submit', 'title' => 'Renkli oyun', 'materials' => 'Kâğıt', 'blocks' => $text(['Hoş geldiniz', 'Başlayın', 'Birinci adım'])] + $this->entry('activities');
+        $this->post('/portal/posts', ['blocks' => array_slice($data['blocks'], 1)] + $data)->assertConflict();
+        $this->post('/portal/posts', ['duration' => 99, 'topic' => 'Sports'] + $data)->assertRedirect();
+        $tr = DB::table('posts')->where('locale', 'tr')->first();
+        $content = json_decode(DB::table('revisions')->find($tr->latest)->content, true);
+        $this->assertSame([['heading', 'Hoş geldiniz'], ['paragraph', 'Başlayın'], ['list', 'Birinci adım'], ['link', 'https://example.org']], array_map(fn ($b) => [$b['type'], $b['text']], $content['blocks']));
+        $this->assertSame([10, 'Arts', 'Kâğıt', $en->latest], [$content['duration'], $content['topic'], $content['materials'], $content['basis']]);
+        $this->get('/portal')->assertSee('Renkli oyun');
+        $this->asUser($this->teacher)->get("/portal/posts/$en->id")->assertSee('In review')->assertSee('/portal/posts/'.$tr->id.'/preview');
+
+        $this->asUser($this->a)->post("/portal/posts/$tr->id/decision", ['action' => 'published', 'version' => $tr->latest])->assertSessionHas('status', 'Publish the English version first.');
+        $this->assertNull(DB::table('posts')->find($tr->id)->live);
+        $this->post("/portal/posts/$en->id/decision", ['action' => 'published', 'version' => $en->latest])->assertRedirect();
+        $this->post("/portal/posts/$tr->id/decision", ['action' => 'published', 'version' => $tr->latest])->assertRedirect();
+        $this->assertNotNull(DB::table('posts')->find($tr->id)->live);
+
+        // An earlier free-form translation keeps its words; extra text is shown, not lost.
+        DB::table('revisions')->where('id', $tr->latest)->update(['content' => json_encode(['blocks' => [['type' => 'paragraph', 'text' => 'Bir'], ['type' => 'paragraph', 'text' => 'İki'], ['type' => 'paragraph', 'text' => 'Üç'], ['type' => 'paragraph', 'text' => 'Dört']], 'topic' => 'Arts', 'duration' => 5])]);
+        $this->asUser($this->other)->get("/portal/posts/$tr->id")->assertOk()->assertSeeInOrder(['Earlier text', 'Dört', 'Bir', 'İki', 'Üç']);
+        config(['app.languages' => 'en']);
+        $this->get("/portal/posts/$en->id")->assertForbidden();
+        $this->asUser($this->teacher)->get("/portal/posts/$en->id")->assertDontSee('postLanguage');
     }
 
     public function test_site_information_is_hidden_until_approval_and_escaped(): void
