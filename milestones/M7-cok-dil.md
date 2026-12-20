@@ -46,7 +46,7 @@
 
 ## Açık sorular
 
-- **Çevirmen yetkisi (öneri, karar bekliyor).** Ayrı bir "Translator" rolü: yönetici kişiye bir veya birkaç dil atar. Çevirmen tüm okulların yayımlanmış İngilizce kaynaklarını görür, yalnız atandığı dillerde çeviri yazar ve onaya gönderir. Yeni kaynak açamaz, İngilizce metni ve ortak alanları (medya, konu, yaş, süre) değiştiremez, yayımlayamaz. Portalda "To translate" listesi dil bazında çevirisi eksik kaynakları gösterir. İngilizce metin sonradan değişirse çeviri "güncellenmeli" işaretini alır. Çevirmen arayüz sözlüğünü (M7.5) de portalda çevirebilir. Öğretmenler kendi okullarının kaynaklarını çevirmeye devam eder. Açık: çeviriyi yönetici mi onaylar, yoksa güvenilen çevirmen kendi dilinde yayımlayabilir mi.
+- **Çevirmen rolü (karar 21.12.2026).** Yeni bir "Translator" rolü. Dil ataması yok: çevirmen tüm okulların bütün kaynaklarının İngilizce dışındaki dil sürümlerini ekler ve düzenler. İngilizce metni ve dillerde ortak alanları (medya, konu, yaş, süre) değiştiremez, yeni kaynak açamaz. Portalda "To translate" listesi çevirisi eksik veya İngilizcesi sonradan değişmiş kaynakları gösterir. Arayüz sözlüğünü (M7.5) de portalda çevirebilir. Öğretmenler kendi okullarının kaynaklarını çevirmeye devam eder. Varsayılan: çeviri, öğretmen yazılarındaki gibi yönetici onayına gider (mevcut akış); gerekirse sonra değiştirilir.
 - **Arayüz çevirmenleri.** Kim çevirecek ve onaylayacak, kurumla netleşmeli.
 
 ## Tamamlanma ölçütü
