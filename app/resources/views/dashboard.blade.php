@@ -23,6 +23,7 @@
 <p>@if(config('app.turkish') || $post->locale==='tr'){{strtoupper($post->locale)}} / @endif{{\App\Http\Controllers\PostController::TYPES[$post->kind]}} · {{$post->city}} · {{$post->name}} · {{ucfirst($post->state)}}{{ $post->live && $post->live!==$post->latest ? ' · Earlier version still live' : '' }} · {{$post->updated_at}}</p></div>
 <div class="row">@if($admin||$post->state!=='pending')<a href="/portal/posts/{{$post->id}}">Edit</a>@endif
 <a class="soft" href="/portal/posts/{{$post->id}}/preview">{{$queue?'Review':'Preview'}}</a>
+@if($post->live)<a class="soft" href="{{\App\Http\Controllers\PostController::url($post)}}" target="_blank" rel="noopener">View live ↗</a>@endif
 @if(!$queue)
 @if($post->state==='draft' && !$post->live)
 <form method="post" action="/portal/posts/{{$post->id}}">@csrf @method('DELETE')

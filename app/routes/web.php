@@ -5,6 +5,7 @@ use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\MediaController as Media;
 use App\Http\Controllers\Member;
 use App\Http\Controllers\PostController as Post;
+use App\Http\Controllers\SettingsController;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Route;
 
@@ -53,7 +54,16 @@ Route::middleware(['auth', 'auth.session', Member::class])->group(function () {
         Route::get('/portal/reports/{type}', [Post::class, 'report'])->whereIn('type', ['usage', 'inventory']);
         Route::get('/people', [Access::class, 'people']);
         Route::post('/people', [Access::class, 'invite'])->middleware('throttle:20,1');
-        Route::delete('/people/{user}/{school?}', [Access::class, 'revoke']);
+        Route::post('/people/{user}/schools', [Access::class, 'addSchool']);
+        Route::delete('/people/{user}/schools/{school}', [Access::class, 'removeSchool'])->whereNumber('school');
+        Route::post('/people/{user}/role', [Access::class, 'role']);
+        Route::post('/people/{user}/disable', [Access::class, 'disable']);
+        Route::post('/people/{user}/enable', [Access::class, 'enable']);
+        Route::post('/people/{user}/resend', [Access::class, 'resend'])->middleware('throttle:10,1');
+        Route::delete('/people/{user}', [Access::class, 'destroy']);
+        Route::get('/portal/settings', [SettingsController::class, 'index']);
+        Route::post('/portal/settings', [SettingsController::class, 'update']);
+        Route::post('/portal/settings/test', [SettingsController::class, 'test'])->middleware('throttle:5,1');
         Route::post('/portal/posts/{id}/decision', [Post::class, 'decide']);
     });
 });

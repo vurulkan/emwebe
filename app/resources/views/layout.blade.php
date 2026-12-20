@@ -27,15 +27,16 @@
 <a href="/portal{{$user->admin?'?all=1':''}}" @if(!$queuePage && request()->is('portal'))aria-current="page"@endif>{{$user->admin?'All posts':'My posts'}}</a>
 <a href="/portal/new" @if(request()->is('portal/new'))aria-current="page"@endif>New post</a>
 <a href="/portal/library" @if(request()->is('portal/library'))aria-current="page"@endif>Media library</a>
-@if($user->admin)<a href="/people" @if(request()->is('people'))aria-current="page"@endif>People</a>@endif
+@if($user->admin)<a href="/people" @if(request()->is('people'))aria-current="page"@endif>People</a>
+<a href="/portal/settings" @if(request()->is('portal/settings'))aria-current="page"@endif>Settings</a>@endif
 <a href="/portal/guide" @if(request()->is('portal/guide'))aria-current="page"@endif>Quick guide</a>
-<a class="siteLink" href="/">View website ↗</a>
+<a class="siteLink" href="/" target="_blank" rel="noopener">View website ↗</a>
 </div>
 <div class="rail-foot"><img src="/assets/play.webp" alt=""><p>Every child belongs here.</p></div>
 </aside>
 <div class="desk">
 <div class="deskbar">
-<a class="miniBrand" href="/">EmWeBe</a>
+<a class="miniBrand" href="/portal">EmWeBe</a>
 <strong>{{$user->admin?'Admin panel':'Partner portal'}}</strong>
 <div class="identity"><span class="initial">{{mb_substr($user->name,0,1)}}</span><div>{{$user->name}}<small>{{$user->admin?'Administrator':'Teacher'}}</small></div></div>
 <form method="post" action="/logout">@csrf<button id="logout" aria-label="Sign out"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H4v16h6M10 12h11m-5-5 5 5-5 5"/></svg><span>Sign out</span></button></form>

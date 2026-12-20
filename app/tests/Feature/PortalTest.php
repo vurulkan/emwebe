@@ -137,10 +137,10 @@ class PortalTest extends TestCase
         $this->get('/portal/posts/1')->assertForbidden();
         $this->post('/portal/posts/1', $this->entry())->assertForbidden();
         $this->asUser($this->a)->get('/people')->assertOk();
-        $this->delete('/people/'.$this->teacher->id.'/2')->assertRedirect();
+        $this->delete('/people/'.$this->teacher->id.'/schools/2')->assertRedirect();
         $this->asUser($this->teacher)->get('/portal/posts/1/preview')->assertForbidden();
-        $this->asUser($this->a)->delete('/people/'.$this->b->id)->assertRedirect();
-        $this->delete('/people/'.$this->a->id)->assertStatus(409);
+        $this->asUser($this->a)->post('/people/'.$this->b->id.'/disable')->assertRedirect();
+        $this->post('/people/'.$this->a->id.'/disable')->assertStatus(409);
         $this->asUser($this->b->fresh())->get('/portal')->assertForbidden();
     }
 

@@ -58,9 +58,11 @@ class MediaController extends Controller
         $items = DB::table('media')->where('school_id', $school)->whereNotNull('kind')
             ->when($r->kind, fn ($q, $type) => $q->where('kind', $type))
             ->when($r->q, fn ($q, $term) => $q->where(fn ($q) => $q->where('name', 'like', "%$term%")->orWhere('description', 'like', "%$term%")))
-            ->orderByDesc('id')->paginate(12, ['id', 'author_id', 'name', 'description', 'kind', 'youtube', 'bytes', 'permission', 'expires', 'revoked_at']);
+            ->orderByDesc('id')->paginate(12, ['id', 'author_id', 'name', 'description', 'kind', 'youtube', 'bytes', 'permission', 'expires', 'revoked_at', 'transcript', 'created_at']);
+        $authors = DB::table('users')->whereIn('id', $items->pluck('author_id')->filter()->unique())->pluck('name', 'id');
         $usage = $this->usage($items->pluck('id')->all())->get(['link.media_id', 'p.id', 'p.kind', 'p.slug', 'p.live', 'p.latest', 'p.user_id', 'r.title', 'r.state', 'r.id as revision'])->groupBy('media_id');
-        $items->through(function ($m) use ($usage) {
+        $items->through(function ($m) use ($usage, $authors) {
+            $m->author = $authors->get($m->author_id);
             $m->uses = $usage->get($m->id, collect())->map(function ($post) {
                 $live = $post->revision === $post->live;
                 $allowed = auth()->id() === $post->user_id || (auth()->user()->admin && $post->state !== 'draft');

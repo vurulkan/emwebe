@@ -27,13 +27,13 @@
 <div class="inline-photos">@foreach(explode(',',$block['text']) as $photo) @include('attachment',['m'=>$media[$photo]]) @endforeach</div>
 @break
 @case('heading')<h2>{{$block['text']}}</h2>@break
-@case('link')<a href="{{$block['text']}}" rel="noopener noreferrer">{{$block['text']}} ↗</a>@break
+@case('link')<a href="{{$block['text']}}" target="_blank" rel="noopener noreferrer">{{$block['text']}} ↗</a>@break
 @case('list')<ol>@foreach(explode("\n",$block['text']) as $line)<li>{{$line}}</li>@endforeach</ol>@break
 @default<p class="story">{{$block['text']}}</p>
 @endswitch
 @endforeach
 @if(!empty($data['adapt']))<h2>Ways to adapt</h2><p>{{$data['adapt']}}</p>@endif
-@if(isset($data['url']))<a href="{{$data['url']}}">Open Padlet · Board {{$data['board']}} ↗</a>@endif
+@if(isset($data['url']))<a href="{{$data['url']}}" target="_blank" rel="noopener noreferrer">Open Padlet · Board {{$data['board']}} ↗</a>@endif
 @foreach([['Photo gallery','gallery',['image']],['Video gallery','video-gallery',['video','youtube']],['Files','file-list',['file']]] as [$heading,$class,$kinds])
 @php($group=$media->whereIn('kind',$kinds)->filter(fn($item)=>\App\MediaAccess::available($item)))
 @if($group->count())
@@ -44,7 +44,7 @@
 @if($related->count())<section class="related-activities stack"><h2>Related activities</h2><div class="cards">@foreach($related as $item) @include('tile') @endforeach</div></section>@endif
 @if($private)
 <div class="panel stack">
-@if($p->live)<a href="{{\App\Http\Controllers\PostController::url($p)}}">View published version</a>@endif
+@if($p->live)<a href="{{\App\Http\Controllers\PostController::url($p)}}" target="_blank" rel="noopener">View live page ↗</a>@endif
 @if(auth()->user()->admin||$rev->state!=='pending')<a href="/portal/posts/{{$p->id}}">Edit post</a>@endif
 @if(auth()->user()->admin)
 <form class="stack" action="/portal/posts/{{$p->id}}/decision" method="post">@csrf<input type="hidden" name="version" value="{{$rev->id}}">
@@ -55,7 +55,7 @@
 @elseif($rev->state==='draft')
 <form method="post" action="/portal/posts/{{$p->id}}/submit">@csrf<input type="hidden" name="version" value="{{$rev->id}}"><button class="btn">Send for review</button></form>
 @endif
-@if($media->count())<details><summary>Publication permissions</summary>@foreach($media as $m)<p>{{$m->name}} · {{$m->permission}} · {{$m->revoked_at?'Revoked':'Until '.$m->expires}}</p>@endforeach</details>@endif
+@if($media->count())<details><summary>Permission to publish ({{$media->count()}})</summary>@foreach($media as $m)<p>{{$m->name}} · record {{$m->permission ?: 'missing'}} · {{$m->revoked_at?'Revoked':(\App\MediaAccess::available($m)?'valid until ':'expired ').$m->expires}}</p>@endforeach</details>@endif
 <h2>Revision history</h2>
 @foreach($history as $event)<details><summary>{{$event->created_at}} · {{$event->name}} · {{$event->state}}</summary>
 <strong>{{$event->title}}</strong><p>{{$event->feedback}}</p>@foreach(json_decode($event->content)->blocks as $b)<p>{{$b->text}}</p>@endforeach</details>@endforeach

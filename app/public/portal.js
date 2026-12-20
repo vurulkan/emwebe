@@ -12,6 +12,28 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && window.Intersecti
     });
     document.querySelectorAll('.tiles a,.reader > p,.reader > h2').forEach((el) => watch.observe(el));
 }
+const people = document.getElementById('peopleList');
+if (people) {
+    const find = document.getElementById('findPerson');
+    find.oninput = () => {
+        const term = find.value.trim().toLocaleLowerCase();
+        let shown = 0;
+        for (const person of people.children) {
+            person.hidden = !!term && !person.dataset.search.includes(term);
+            if (!person.hidden) shown++;
+        }
+        document.getElementById('noPerson').hidden = shown > 0;
+        document.getElementById('personCount').textContent = term ? `${shown} ${shown === 1 ? 'person' : 'people'} shown.` : '';
+    };
+    const invite = document.getElementById('invite');
+    const role = () => {
+        const teacher = invite.elements.role.value === 'teacher';
+        const schools = document.getElementById('inviteSchools');
+        schools.hidden = schools.disabled = !teacher;
+    };
+    invite.addEventListener('change', role);
+    role();
+}
 const form = document.querySelector('#composer');
 if (form) setup(form);
 function setup(form) {
@@ -44,6 +66,19 @@ function setup(form) {
             }
         });
     }
+    const hints = {
+        paragraph: 'Write a paragraph…',
+        heading: 'Section heading',
+        list: 'One item per line',
+        link: 'https://…',
+    };
+    function hint(row) {
+        row.querySelector('textarea').placeholder = hints[row.querySelector('select').value] || '';
+        row.querySelector('textarea').rows = row.querySelector('select').value === 'heading' || row.querySelector('select').value === 'link' ? 1 : 4;
+    }
+    blocks.addEventListener('change', (e) => {
+        if (e.target.matches('select')) hint(e.target.closest('.block'));
+    });
     function focusBlock(row, action) {
         row.querySelector('select:not([hidden]),button:not(:disabled)')?.focus();
         el('blockUpdate').textContent = action + '. ' + row.getAttribute('aria-label');
@@ -60,7 +95,10 @@ function setup(form) {
         for (const id of field.value.split(',')) preview.append(mediaPreview(window.postMedia[id]));
         block.append(preview);
     }
-    for (const block of blocks.children) decorate(block);
+    for (const block of blocks.children) {
+        decorate(block);
+        hint(block);
+    }
     function renderCover() {
         const view = el('coverView'),
             input = form.elements.cover;
@@ -101,21 +139,26 @@ function setup(form) {
         const { row, index, placeholder } = trash.pop();
         if (placeholder && !placeholder.querySelector('textarea').value) placeholder.remove();
         blocks.insertBefore(row, blocks.children[index] || null);
-        el('undo').disabled = !trash.length;
+        el('undo').disabled = el('undo').hidden = !trash.length;
         order();
         focusBlock(row, 'Restored');
         changed();
     };
     order();
-    el('addBlock').onclick = () => {
-        const block = template.cloneNode(true);
-        block.querySelector('textarea').value = '';
-        block.querySelector('select').selectedIndex = 0;
-        blocks.append(block);
-        order();
-        focusBlock(block, 'Added');
-        changed();
-    };
+    form.querySelectorAll('[data-add]').forEach(
+        (button) =>
+            (button.onclick = () => {
+                const block = template.cloneNode(true);
+                block.querySelector('textarea').value = '';
+                block.querySelector('select').value = button.dataset.add;
+                hint(block);
+                blocks.append(block);
+                order();
+                block.querySelector('textarea').focus();
+                el('blockUpdate').textContent = 'Added ' + button.dataset.add + '. ' + block.getAttribute('aria-label');
+                changed();
+            }),
+    );
     blocks.onclick = (e) => {
         const op = e.target.dataset.move;
         if (!op) return;
@@ -126,7 +169,7 @@ function setup(form) {
         if (op === 'remove') {
             focus = row.nextElementSibling || row.previousElementSibling;
             trash.push({ row, index: [...blocks.children].indexOf(row) });
-            el('undo').disabled = false;
+            el('undo').disabled = el('undo').hidden = false;
             row.remove();
             if (!focus) {
                 el('addBlock').click();
@@ -311,44 +354,85 @@ function mediaPreview(item) {
     return box;
 }
 if (!form && document.querySelector('#library')) setupLibrary();
+function shortDate(value) {
+    return new Date(value + 'T12:00:00').toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+    });
+}
+function consent(m) {
+    if (m.revoked_at) return ['Permission revoked', 'bad'];
+    if (!m.permission || !m.expires) return ['No permission record', 'bad'];
+    const days = (new Date(m.expires + 'T23:59:59') - new Date()) / 864e5;
+    if (days < 0) return ['Permission expired ' + shortDate(m.expires), 'bad'];
+    if (days <= 30) return ['Permission ends ' + shortDate(m.expires), 'warn'];
+    return ['Permission until ' + shortDate(m.expires), 'ok'];
+}
+function chip(text, tone = '') {
+    return element('span', text, 'chip ' + tone);
+}
+function kindLabel(m) {
+    return { image: 'Photo', video: 'Video', youtube: 'YouTube video', file: 'Document' }[m.kind] || 'File';
+}
+document.querySelectorAll('dialog').forEach((dialog) => {
+    dialog.addEventListener('click', (e) => {
+        if (e.target.closest('[data-close]')) dialog.close();
+    });
+});
 function setupLibrary(insert) {
     const el = (id) => document.getElementById(id),
         panel = el('library'),
         school = insert ? form.elements.school_id : el('librarySchool'),
         selected = new Map(),
         upload = el('upload'),
+        uploadDialog = el('uploadDialog'),
+        detail = el('mediaDetail'),
         csrf = upload.elements._token.value;
     let page = 1,
         timer,
         request,
         jobs = [],
         busy = false,
-        schoolId = school.value;
+        schoolId = school.value,
+        items = [];
     function status(text) {
         el('mediaStatus').textContent = text;
     }
     function update() {
+        for (const card of el('collection').children) {
+            const on = selected.has(+card.dataset.id);
+            card.classList.toggle('is-selected', on);
+            const box = card.querySelector('input[type=checkbox]');
+            if (box) box.checked = on;
+        }
         if (!insert) return;
         const photos = [...selected.values()].every((m) => m.kind === 'image');
         el('insert').disabled = !selected.size;
-        el('insert').textContent = 'Insert selected (' + selected.size + ')';
+        el('insert').textContent = selected.size > 1 ? 'Insert ' + selected.size + ' items' : 'Insert';
+        el('selectionCount').textContent = selected.size
+            ? selected.size + (selected.size === 1 ? ' item selected' : ' items selected')
+            : 'Select one or more items.';
         el('setCover').disabled = !photos || selected.size !== 1;
         el('groupPhotos').disabled = !photos || selected.size < 2 || selected.size > 30;
     }
-    function close() {
-        panel.hidden = true;
-        selected.clear();
+    function toggle(m) {
+        if (selected.has(m.id)) selected.delete(m.id);
+        else selected.set(m.id, m);
         update();
-        el('openLibrary').focus();
     }
     if (insert) {
         el('openLibrary').onclick = () => {
-            panel.hidden = false;
+            panel.showModal();
             load();
             el('findMedia').focus();
-            panel.scrollIntoView({ block: 'start' });
         };
-        el('closeLibrary').onclick = close;
+        el('closeLibrary').onclick = () => panel.close();
+        panel.addEventListener('close', () => {
+            selected.clear();
+            update();
+            el('openLibrary').focus();
+        });
         for (const [id, mode] of Object.entries({
             insert: 'media',
             groupPhotos: 'gallery',
@@ -356,46 +440,100 @@ function setupLibrary(insert) {
         })) {
             el(id).onclick = () => {
                 insert([...selected.values()], mode);
-                close();
+                panel.close();
             };
         }
     }
+    el('openUpload').onclick = () => {
+        uploadDialog.showModal();
+        el('files').focus();
+    };
     function card(m) {
         const tile = element('article', '', 'media-card');
-        tile.append(mediaPreview(m), element('p', m.description));
-        if (m.usable) {
-            const link = element(
-                'a',
-                m.kind === 'file'
-                    ? 'Download · ' + Math.max(1, Math.round(m.bytes / 1024)) + ' KB'
-                    : 'Preview ↗',
-            );
-            link.href = m.youtube ? 'https://www.youtube.com/watch?v=' + m.youtube : '/media/' + m.id;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
-            tile.append(link);
-            if (insert) {
-                const check = element('input'),
-                    label = element('label', '', 'choice');
-                check.type = 'checkbox';
-                check.checked = selected.has(m.id);
-                check.onchange = () => {
-                    if (check.checked) selected.set(m.id, m);
-                    else selected.delete(m.id);
-                    update();
-                };
-                label.append(check, 'Select');
-                tile.append(label);
-            }
-        } else tile.append(element('strong', m.revoked_at ? 'Permission revoked' : 'Permission expired'));
-        const info = element('details');
-        info.append(element('summary', 'Permission'), element('p', m.permission + ' · ' + m.expires));
+        tile.dataset.id = m.id;
+        const open = element('button', '', 'media-thumb');
+        open.type = 'button';
+        open.setAttribute('aria-label', (insert && m.usable ? 'Select ' : 'Details · ') + m.name);
+        open.append(mediaPreview(m));
+        open.onclick = () => (insert && m.usable ? toggle(m) : showDetail(m));
+        tile.append(open);
+        if (insert && m.usable) {
+            const box = element('input');
+            box.type = 'checkbox';
+            box.className = 'pick';
+            box.tabIndex = -1;
+            box.setAttribute('aria-hidden', 'true');
+            box.onchange = () => toggle(m);
+            tile.append(box);
+        }
+        const meta = element('div', '', 'media-meta');
+        meta.append(element('strong', m.name, 'media-name'), element('p', m.description, 'media-desc'));
+        const [text, tone] = consent(m);
+        const chips = element('div', '', 'chips');
+        chips.append(
+            chip(text, tone),
+            chip(m.uses.length ? 'Used in ' + m.uses.length + (m.uses.length === 1 ? ' post' : ' posts') : 'Not used'),
+        );
+        meta.append(chips);
+        const more = element('button', 'Details', 'textlink');
+        more.type = 'button';
+        more.setAttribute('aria-label', 'Details · ' + m.name);
+        more.onclick = () => showDetail(m);
+        meta.append(more);
+        tile.append(meta);
+        return tile;
+    }
+    function fact(list, term, value) {
+        if (value === null || value === undefined || value === '') return;
+        list.append(element('dt', term), element('dd', value));
+    }
+    function showDetail(m) {
+        el('detailTitle').textContent = m.name;
+        const body = el('detailBody'),
+            actions = el('detailActions');
+        body.replaceChildren();
+        actions.replaceChildren(element('span'));
+        const view = element('div', '', 'detail-preview');
+        if (m.usable && m.kind === 'image') {
+            const img = element('img');
+            img.src = '/media/' + m.id;
+            img.alt = m.description;
+            view.append(img);
+        } else if (m.usable && m.kind === 'video') {
+            const video = element('video');
+            video.src = '/media/' + m.id;
+            video.controls = true;
+            video.preload = 'metadata';
+            view.append(video);
+        } else view.append(mediaPreview(m));
+        const facts = element('dl', '', 'facts');
+        fact(facts, 'Type', kindLabel(m) + (m.bytes ? ' · ' + Math.max(1, Math.round(m.bytes / 1024)) + ' KB' : ''));
+        fact(facts, 'Description', m.description);
+        fact(facts, 'Uploaded', (m.created_at ? shortDate(m.created_at.slice(0, 10)) : '') + (m.author ? ' by ' + m.author : ''));
+        if (m.transcript) fact(facts, 'Transcript', m.transcript);
+        const info = element('div', '', 'stack');
+        info.append(facts);
+        const [text, tone] = consent(m);
+        const permit = element('section', '', 'consent stack');
+        permit.append(element('h3', 'Permission to publish'), chip(text, tone));
+        const record = element('dl', '', 'facts');
+        fact(record, 'Record', m.permission || 'None');
+        fact(record, 'Valid until', m.expires ? shortDate(m.expires) : '—');
+        permit.append(
+            record,
+            element(
+                'p',
+                'The school’s written permission for this material. Posts using it are hidden from the website when it ends or is revoked.',
+                'hint',
+            ),
+        );
         if (m.canRevoke) {
-            const button = element('button', 'Revoke permission', 'soft');
-            button.onclick = async () => {
+            const revoke = element('button', 'Revoke permission', 'soft danger');
+            revoke.type = 'button';
+            revoke.onclick = async () => {
                 if (
                     !confirm(
-                        'Permanently revoke permission? Every published post using this item will be hidden immediately.',
+                        'Revoke permission for this file? This cannot be undone. Every published post using it is hidden immediately.',
                     )
                 )
                     return;
@@ -406,44 +544,90 @@ function setupLibrary(insert) {
                     });
                     if (!res.ok) throw Error();
                     selected.delete(m.id);
-                    update();
-                    load();
+                    detail.close();
+                    await load();
+                    status('Permission revoked. Posts using this file are hidden.');
                 } catch {
                     status('Could not revoke permission. Please try again.');
                 }
             };
-            info.append(button);
+            permit.append(revoke);
         }
-        const uses = element('details');
-        uses.append(element('summary', m.uses.length ? 'Used in ('+m.uses.length+')' : 'Not in use'));
-        for (const use of m.uses) {
-            const line = element(use.url ? 'a' : 'span',use.title+' · '+use.state);
-            if (use.url) line.href=use.url;
-            const row=element('p');row.append(line);uses.append(row);
+        info.append(permit);
+        const uses = element('section', '', 'stack');
+        uses.append(element('h3', 'Used in'));
+        if (!m.uses.length) uses.append(element('p', 'Not used in any post yet.', 'hint'));
+        else {
+            const list = element('ul', '', 'use-list');
+            for (const use of m.uses) {
+                const item = element('li');
+                if (use.url) {
+                    const link = element('a', use.title + ' ↗');
+                    link.href = use.url;
+                    link.target = '_blank';
+                    link.rel = 'noopener';
+                    item.append(link);
+                } else item.append(element('span', use.title));
+                item.append(' ', chip(use.state, use.state === 'Published' ? 'ok' : ''));
+                list.append(item);
+            }
+            uses.append(list);
         }
-        tile.append(uses,info);
-        if(m.canDelete && !insert){
-            const remove=element('button','Delete media','soft danger');
-            remove.onclick=async()=>{
-                if(!confirm('Permanently delete this unused item?'))return;
-                remove.disabled=true;
-                try{
-                    const response=await fetch('/portal/library/'+m.id,{method:'DELETE',headers:{'X-CSRF-TOKEN':csrf,Accept:'application/json'}});
-                    if(response.status===409){await load();status('File in use. Remove it from its posts first.');return;}
-                    if(!response.ok)throw Error();
-                    if(el('collection').children.length===1 && page>1)page--;
+        info.append(uses);
+        body.append(view, info);
+        if (m.usable) {
+            const open = element('a', m.kind === 'file' ? 'Download' : 'Open in new tab ↗', 'soft');
+            open.href = m.youtube ? 'https://www.youtube.com/watch?v=' + m.youtube : '/media/' + m.id;
+            open.target = '_blank';
+            open.rel = 'noopener noreferrer';
+            actions.append(open);
+        }
+        if (m.canDelete && !insert) {
+            const remove = element('button', 'Delete', 'soft danger');
+            remove.type = 'button';
+            remove.onclick = async () => {
+                if (!confirm('Permanently delete this file from the library?')) return;
+                remove.disabled = true;
+                try {
+                    const response = await fetch('/portal/library/' + m.id, {
+                        method: 'DELETE',
+                        headers: { 'X-CSRF-TOKEN': csrf, Accept: 'application/json' },
+                    });
+                    if (response.status === 409) {
+                        detail.close();
+                        await load();
+                        status('File in use. Remove it from its posts first.');
+                        return;
+                    }
+                    if (!response.ok) throw Error();
+                    detail.close();
+                    if (el('collection').children.length === 1 && page > 1) page--;
                     await load();
-                }catch{status('Could not delete media. Refresh and try again.');remove.disabled=false}
+                    status('File deleted.');
+                } catch {
+                    status('Could not delete the file. Refresh and try again.');
+                    remove.disabled = false;
+                }
             };
-            tile.append(remove);
+            actions.append(remove);
+        } else if (!insert && m.uses.length) {
+            actions.append(element('span', 'Remove it from its posts before deleting.', 'hint'));
         }
-        return tile;
+        if (insert && m.usable) {
+            const pick = element('button', selected.has(m.id) ? 'Deselect' : 'Select', 'btn');
+            pick.type = 'button';
+            pick.onclick = () => {
+                toggle(m);
+                detail.close();
+            };
+            actions.append(pick);
+        }
+        detail.showModal();
     }
     async function load() {
         request?.abort();
         request = new AbortController();
         status('Loading…');
-        el('collection').replaceChildren();
         try {
             const result = await fetch(
                 '/portal/library?' +
@@ -457,14 +641,22 @@ function setupLibrary(insert) {
             );
             if (!result.ok) throw Error();
             const data = await result.json();
-            el('collection').replaceChildren(...data.data.map(card));
-            status(data.total ? data.total + ' items' : 'No matching media yet.');
+            items = data.data;
+            el('collection').replaceChildren(...items.map(card));
+            update();
+            status(
+                data.total
+                    ? `${data.total} ${data.total === 1 ? 'item' : 'items'}`
+                    : el('findMedia').value || el('fileKind').value
+                      ? 'No matching media. Try another search.'
+                      : 'No media yet. Choose Upload to add photos, videos or documents.',
+            );
             el('filePage').textContent = page + ' / ' + data.last_page;
+            el('older').parentElement.hidden = data.last_page <= 1;
             el('older').disabled = page <= 1;
             el('newer').disabled = page >= data.last_page;
         } catch (e) {
-            if (e.name !== 'AbortError')
-                status('Library unavailable. Check your connection or sign in again.');
+            if (e.name !== 'AbortError') status('Library unavailable. Check your connection or sign in again.');
         }
     }
     el('older').onclick = () => {
@@ -489,7 +681,7 @@ function setupLibrary(insert) {
         selected.clear();
         update();
         page = 1;
-        load();
+        if (!insert || panel.open) load();
     });
     el('findMedia').oninput = () => {
         clearTimeout(timer);
@@ -506,26 +698,27 @@ function setupLibrary(insert) {
         jobs = [...files, ...(el('youtube').value ? [el('youtube').value] : [])].map((file) => {
             const url = typeof file === 'string',
                 video = url || /\.mp4$/i.test(file.name);
-            const box = element('div', '', 'stack block'),
+            const box = element('div', '', 'stack queue-item'),
                 description = element('input'),
                 transcript = element('textarea'),
                 progress = element('progress'),
-                message = element('span');
+                message = element('span', '', 'hint');
             progress.max = 100;
             progress.value = 0;
             message.setAttribute('role', 'status');
-            box.append(element('strong', url ? 'YouTube' : file.name));
-            function field(input, title, max) {
+            box.append(element('strong', url ? 'YouTube video' : file.name));
+            function field(input, title, max, hint) {
                 const label = element('label', title);
                 input.maxLength = max;
                 input.required = true;
+                if (hint) input.placeholder = hint;
                 label.append(input);
                 box.append(label);
             }
-            field(description, 'Description or photo alt text', 500);
+            field(description, video ? 'Short description' : 'Description (read aloud to blind visitors)', 500, 'What does it show?');
             let captions;
             if (video) {
-                field(transcript, 'Transcript or description of silent video', 10000);
+                field(transcript, 'Transcript, or what happens in a silent video', 10000);
                 captions = element('input');
                 captions.type = 'checkbox';
                 captions.required = true;
@@ -537,6 +730,7 @@ function setupLibrary(insert) {
             el('queue').append(box);
             return { file, url, description, transcript, progress, message, captions };
         });
+        el('startUpload').textContent = jobs.length > 1 ? 'Upload ' + jobs.length + ' items' : 'Upload';
     }
     el('files').onchange = prepare;
     el('youtube').oninput = prepare;
@@ -560,6 +754,7 @@ function setupLibrary(insert) {
             xhr.upload.onload = () => (job.message.textContent = 'Scanning and processing…');
             xhr.onloadend = () => {
                 job.done = xhr.status === 201;
+                job.id = xhr.response?.id;
                 job.message.textContent = job.done
                     ? 'Saved'
                     : xhr.response?.message || 'Upload interrupted. Retry this file.';
@@ -572,11 +767,12 @@ function setupLibrary(insert) {
             xhr.send(body);
         });
     }
+    uploadDialog.addEventListener('cancel', (e) => busy && e.preventDefault());
     upload.onsubmit = async (e) => {
         e.preventDefault();
         if (busy) return;
         if (!jobs.length) {
-            status('Choose files or enter a YouTube link.');
+            alert('Choose files or enter a YouTube link.');
             return;
         }
         busy = true;
@@ -585,18 +781,19 @@ function setupLibrary(insert) {
         button.disabled = el('files').disabled = el('youtube').disabled = true;
         for (const job of jobs) if (!job.done) await send(job, target);
         const failed = jobs.some((j) => !j.done);
+        const saved = jobs.filter((j) => j.done).length;
         button.disabled = el('files').disabled = el('youtube').disabled = busy = false;
-        button.textContent = failed ? 'Retry failed uploads' : 'Save to library';
+        button.textContent = failed ? 'Retry failed uploads' : 'Upload';
         if (!failed) {
             upload.reset();
             jobs = [];
-            upload.closest('details').open = false;
             el('queue').replaceChildren();
+            uploadDialog.close();
         }
         page = 1;
         el('findMedia').value = el('fileKind').value = '';
-        await load();
-        if (failed) status('Check the marked files and retry. Saved files will be skipped.');
+        if (!insert || panel.open) await load();
+        status(failed ? 'Some files were not saved. Check them and retry.' : saved + (saved === 1 ? ' item uploaded.' : ' items uploaded.'));
     };
     if (!insert) load();
 }

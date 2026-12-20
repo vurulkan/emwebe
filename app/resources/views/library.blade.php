@@ -1,6 +1,8 @@
 @extends('layout',['title'=>'Media library'])
 @section('body')
-<h1>Media library</h1>
-<label>School<select id="librarySchool">@foreach($schools as $school)<option value="{{$school->id}}">{{$school->city}} · {{$school->name}}</option>@endforeach</select></label>
+<div class="stack">
+<div><h1>Media library</h1>
+<p class="hint">Photos, videos and documents for your school’s posts. Open an item to see its permission and where it is used.</p></div>
 @include('picker',['editing'=>false])
+</div>
 @endsection

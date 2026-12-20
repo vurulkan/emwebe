@@ -20,7 +20,7 @@ $types=\App\Http\Controllers\PostController::TYPES;
 <div class="columns">
 <div class="panel stack">
 <label>Title<input required name="title" maxlength="200" value="{{old('title',$rev?->title)}}"></label>
-<div class="row between"><h2>Content</h2><button class="soft" type="button" id="undo" disabled>Undo removal</button></div>
+<div class="row between"><h2>Content</h2><button class="soft" type="button" id="undo" disabled hidden>Undo removal</button></div>
 <script>window.postMedia=@js($library);</script>
 <input type="hidden" name="cover" value="{{old('cover',$data['cover']??'')}}">
 <div id="coverView" class="row"></div>
@@ -31,17 +31,20 @@ $types=\App\Http\Controllers\PostController::TYPES;
 <div class="row">
 <select aria-label="Block type" name="blocks[{{$loop->index}}][type]">@foreach(['paragraph','heading','list','link'] as $type)<option value="{{$type}}" @selected($type===$block['type'])>{{ucfirst($type)}}</option>@endforeach
 @foreach(['media','gallery'] as $type)<option hidden value="{{$type}}" @selected($type===$block['type'])>{{ucfirst($type)}}</option>@endforeach</select>
-<button type="button" class="soft" data-move="up" aria-label="Move up">↑</button>
-<button type="button" class="soft" data-move="down" aria-label="Move down">↓</button>
-<button type="button" class="soft" data-move="remove">Remove</button>
+<span class="block-tools"><button type="button" class="icon-btn" data-move="up" aria-label="Move up" title="Move up">↑</button>
+<button type="button" class="icon-btn" data-move="down" aria-label="Move down" title="Move down">↓</button>
+<button type="button" class="icon-btn" data-move="remove" aria-label="Remove block" title="Remove">×</button></span>
 </div><textarea rows="5" aria-label="Block text" required name="blocks[{{$loop->index}}][text]">{{$block['text']}}</textarea></div>
 @endforeach
 </div>
-<p>Use one line per list item or a full web address for a link.</p>
-<div class="row"><button class="soft" type="button" id="addBlock">+ Add block</button>
-<button class="btn" type="button" id="openLibrary">+ Add media</button></div>
+<div class="add-bar" role="group" aria-label="Add to the post">
+<button class="soft" type="button" id="addBlock" data-add="paragraph">+ Text</button>
+<button class="soft" type="button" data-add="heading">+ Heading</button>
+<button class="soft" type="button" data-add="list">+ List</button>
+<button class="soft" type="button" data-add="link">+ Link</button>
+<button class="btn" type="button" id="openLibrary">+ Photos, videos or files</button></div>
 </div>
-<aside class="panel stack"><h2>Post settings</h2>
+<aside class="panel stack sticky-side"><h2>Post settings</h2>
 <label>School<select name="school_id" required @disabled($p)>@foreach($source ? $schools->where('id',$source->school_id) : $schools as $s)<option value="{{$s->id}}" @selected(old('school_id',$p?->school_id)==$s->id)>{{$s->city}} · {{$s->name}}</option>@endforeach</select></label>
 @if(!$p && !$source)<p>Choose your school and type before saving. Both are fixed after the first save.</p>@endif
 <label>Content type<select name="kind" id="kind" required @disabled($p)>@unless($source)<option value="">Choose a content type</option>@endunless @foreach($source ? [$kind=>$types[$kind]] : $types as $key=>$label)<option value="{{$key}}" @selected($kind===$key)>{{$label}}</option>@endforeach</select></label>
