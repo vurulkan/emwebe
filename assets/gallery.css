@@ -185,7 +185,8 @@
     font-size: 0.95rem;
   }
 }
-.inline-photos {display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.inline-photos {display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin:0 0 25px}
+.inline-photos .photo-link {margin:0}
 .reading figure {min-width:0;overflow-wrap:anywhere}
 img.photo {object-fit:cover;display:block;width:100%}
 
