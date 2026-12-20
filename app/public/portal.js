@@ -12,6 +12,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && window.Intersecti
     });
     document.querySelectorAll('.tiles a,.reader > p,.reader > h2').forEach((el) => watch.observe(el));
 }
+document.querySelectorAll('.post-filters select').forEach((select) => (select.onchange = () => select.form.requestSubmit()));
 const people = document.getElementById('peopleList');
 if (people) {
     const find = document.getElementById('findPerson');
@@ -70,7 +71,7 @@ function setup(form) {
         paragraph: 'Write a paragraph…',
         heading: 'Section heading',
         list: 'One item per line',
-        link: 'https://…',
+        link: 'https://… (YouTube links show as videos)',
     };
     function hint(row) {
         row.querySelector('textarea').placeholder = hints[row.querySelector('select').value] || '';
@@ -700,7 +701,7 @@ function setupLibrary(insert) {
     function prepare() {
         el('queue').replaceChildren();
         const files = [...el('files').files];
-        jobs = [...files, ...(el('youtube').value ? [el('youtube').value] : [])].map((file) => {
+        jobs = files.map((file) => {
             const url = typeof file === 'string',
                 video = url || /\.mp4$/i.test(file.name);
             const box = element('div', '', 'stack queue-item'),
@@ -738,7 +739,6 @@ function setupLibrary(insert) {
         el('startUpload').textContent = jobs.length > 1 ? 'Upload ' + jobs.length + ' items' : 'Upload';
     }
     el('files').onchange = prepare;
-    el('youtube').oninput = prepare;
     function send(job, schoolId) {
         const body = new FormData(upload);
         body.set('school_id', schoolId);
@@ -777,17 +777,17 @@ function setupLibrary(insert) {
         e.preventDefault();
         if (busy) return;
         if (!jobs.length) {
-            alert('Choose files or enter a YouTube link.');
+            alert('Choose one or more files.');
             return;
         }
         busy = true;
         const target = school.value;
         const button = el('startUpload');
-        button.disabled = el('files').disabled = el('youtube').disabled = true;
+        button.disabled = el('files').disabled = true;
         for (const job of jobs) if (!job.done) await send(job, target);
         const failed = jobs.some((j) => !j.done);
         const saved = jobs.filter((j) => j.done).length;
-        button.disabled = el('files').disabled = el('youtube').disabled = busy = false;
+        button.disabled = el('files').disabled = busy = false;
         button.textContent = failed ? 'Retry failed uploads' : 'Upload';
         if (!failed) {
             upload.reset();

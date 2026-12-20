@@ -313,4 +313,30 @@ class PortalTest extends TestCase
         $this->assertAuthenticatedAs($this->a);
         $this->assertFalse(session()->has('challenge'));
     }
+
+    public function test_post_lists_filter_by_type_status_and_school(): void
+    {
+        DB::table('memberships')->insert(['user_id' => $this->teacher->id, 'school_id' => 1]);
+        $this->asUser($this->teacher)->post('/portal/posts', ['title' => 'Spring news'] + $this->entry())->assertRedirect();
+        $this->post('/portal/posts', ['title' => 'Clay activity', 'school_id' => 1] + $this->entry('activities'))->assertRedirect();
+        $this->get('/portal')->assertOk()->assertSee('Spring news')->assertSee('Clay activity')->assertSee('2 posts')->assertSee('All schools');
+        $this->get('/portal?kind=activities')->assertSee('Clay activity')->assertDontSee('Spring news')->assertSee('match your filters')->assertSee('Clear');
+        $this->get('/portal?school=2')->assertSee('Spring news')->assertDontSee('Clay activity');
+        $this->get('/portal?state=pending')->assertSee('No posts match these filters');
+        $this->get('/portal?school=3')->assertSessionHasErrors('school');
+        $this->get('/portal?kind=unknown')->assertSessionHasErrors('kind');
+        $this->asUser($this->other)->get('/portal')->assertDontSee('All schools')->assertDontSee('Spring news');
+    }
+
+    public function test_youtube_link_blocks_show_in_the_video_gallery(): void
+    {
+        $entry = $this->entry();
+        $entry['blocks'][] = ['type' => 'link', 'text' => 'https://www.youtube.com/watch?v=abcdefghijk'];
+        $entry['blocks'][] = ['type' => 'link', 'text' => 'https://youtu.be/abcdefghijk'];
+        $this->asUser($this->teacher)->post('/portal/posts', $entry)->assertRedirect();
+        $page = $this->get('/portal/posts/'.DB::table('posts')->value('id').'/preview')->assertOk()
+            ->assertSee('Video gallery')->assertSee('data-youtube="abcdefghijk"', false)->assertSee('https://example.org ↗')
+            ->assertDontSee('https://www.youtube.com/watch?v=abcdefghijk ↗');
+        $this->assertSame(1, substr_count($page->getContent(), 'data-youtube='));
+    }
 }

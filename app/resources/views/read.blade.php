@@ -27,17 +27,23 @@
 <div class="inline-photos">@foreach(explode(',',$block['text']) as $photo) @include('attachment',['m'=>$media[$photo]]) @endforeach</div>
 @break
 @case('heading')<h2>{{$block['text']}}</h2>@break
-@case('link')<a href="{{$block['text']}}" target="_blank" rel="noopener noreferrer">{{$block['text']}} ↗</a>@break
+@case('link')@if(\App\MediaUpload::youtubeId($block['text'])) @break @endif<a href="{{$block['text']}}" target="_blank" rel="noopener noreferrer">{{$block['text']}} ↗</a>@break
 @case('list')<ol>@foreach(explode("\n",$block['text']) as $line)<li>{{$line}}</li>@endforeach</ol>@break
 @default<p class="story">{{$block['text']}}</p>
 @endswitch
 @endforeach
 @if(!empty($data['adapt']))<h2>Ways to adapt</h2><p>{{$data['adapt']}}</p>@endif
 @if(isset($data['url']))<a href="{{$data['url']}}" target="_blank" rel="noopener noreferrer">Open Padlet · Board {{$data['board']}} ↗</a>@endif
+@php($linkedVideos=collect($data['blocks'])->where('type','link')->map(fn($b)=>\App\MediaUpload::youtubeId($b['text']))->filter()->unique()->values())
 @foreach([['Photo gallery','gallery',['image']],['Video gallery','video-gallery',['video','youtube']],['Files','file-list',['file']]] as [$heading,$class,$kinds])
 @php($group=$media->whereIn('kind',$kinds)->filter(fn($item)=>\App\MediaAccess::available($item)))
-@if($group->count())
-<section><h2>{{$heading}}</h2><div class="{{$class}}">@foreach($group as $m) @include('attachment') @endforeach</div></section>
+@php($extra=$class==='video-gallery'?$linkedVideos:collect())
+@if($group->count() || $extra->count())
+<section><h2>{{$heading}}</h2><div class="{{$class}}">@foreach($group as $m) @include('attachment') @endforeach
+@foreach($extra as $video)<figure>
+<button type="button" class="external" data-youtube="{{$video}}">Load YouTube player</button>
+<a class="external" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v={{$video}}">Watch on YouTube ↗</a>
+<figcaption>YouTube video {{$loop->iteration}}</figcaption></figure>@endforeach</div></section>
 @endif
 @endforeach
 @if(!$private && $p->kind==='news')<a class="external end-link" href="/{{$p->locale==='tr'?'?lang=tr':''}}#news">Browse News →</a>@endif

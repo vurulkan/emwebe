@@ -20,6 +20,8 @@ class PostController extends Controller
 
     const AGES = ['3-5', '6-8', '9-11', '12-14', '15-18'];
 
+    const STATES = ['draft' => 'Draft', 'pending' => 'Waiting for review', 'returned' => 'Changes requested', 'published' => 'Published', 'withdrawn' => 'Moved to draft'];
+
     const TOPICS = ['Arts', 'Sports', 'Relaxation', 'Outdoor'];
 
     // Decorative artwork for text-only posts, separate from documentary photos.
@@ -127,14 +129,27 @@ class PostController extends Controller
     {
         $admin = auth()->user()->admin;
         $queue = $admin && ! request()->boolean('all');
+        $schools = $this->schools()->orderBy('city')->get();
+        $filters = request()->validate([
+            'q' => 'nullable|string|max:150',
+            'kind' => 'nullable|in:'.implode(',', array_keys(self::TYPES)),
+            'state' => 'nullable|in:'.implode(',', array_keys(self::STATES)),
+            'school' => 'nullable|integer|in:'.$schools->pluck('id')->join(','),
+            'locale' => 'nullable|in:en,tr',
+        ]);
         $posts = DB::table('posts as p')->join('revisions as r', 'r.id', '=', 'p.latest')->join('users as u', 'u.id', '=', 'p.user_id')->join('schools as s', 's.id', '=', 'p.school_id')->select('p.*', 'r.title', 'r.state', 'u.name', 's.city')
             ->when(! $admin, fn ($q) => $q->where('p.user_id', auth()->id())->whereIn('p.school_id', $this->schools()->select('id')))
             ->when($admin, fn ($q) => $q->where(fn ($visible) => $visible->where('r.state', '!=', 'draft')->orWhereIn('r.user_id', DB::table('users')->select('id')->where('admin', true))))
             ->when($queue, fn ($q) => $q->where('r.state', 'pending')->orderBy('r.id'), fn ($q) => $q->orderByDesc('r.id'))
-            ->when(request('q'), fn ($q, $term) => $q->where('r.title', 'like', "%$term%"))
+            ->when($filters['q'] ?? null, fn ($q, $term) => $q->where('r.title', 'like', "%$term%"))
+            ->when($filters['kind'] ?? null, fn ($q, $kind) => $q->where('p.kind', $kind))
+            ->when(! $queue ? ($filters['state'] ?? null) : null, fn ($q, $state) => $q->where('r.state', $state))
+            ->when($filters['school'] ?? null, fn ($q, $school) => $q->where('p.school_id', $school))
+            ->when($filters['locale'] ?? null, fn ($q, $locale) => $q->where('p.locale', $locale))
             ->paginate(15)->withQueryString();
+        $filtered = collect($filters)->except($queue ? ['state'] : [])->filter(fn ($value) => $value !== null && $value !== '')->isNotEmpty();
 
-        return view('dashboard', compact('posts', 'queue', 'admin'));
+        return view('dashboard', compact('posts', 'queue', 'admin', 'schools', 'filtered'));
     }
 
     private function getPost(int $id, bool $lock = false)

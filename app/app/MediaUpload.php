@@ -17,19 +17,31 @@ final class MediaUpload
         }
     }
 
-    public function youtube(string $url): array
+    /**
+     * The video ID of an HTTPS YouTube watch, short, embed or youtu.be link, or null for any other address.
+     */
+    public static function youtubeId(string $url): ?string
     {
-        $parts = parse_url($url);
-        $host = strtolower($parts['host'] ?? '');
+        $parts = parse_url(trim($url));
+        if (! $parts || ($parts['scheme'] ?? '') !== 'https' || isset($parts['user']) || isset($parts['port'])) {
+            return null;
+        }
         $path = $parts['path'] ?? '';
-        $this->ensure(($parts['scheme'] ?? '') === 'https' && ! isset($parts['user']) && ! isset($parts['port']), 'Use an HTTPS YouTube link.');
         parse_str($parts['query'] ?? '', $query);
-        $id = match ($host) {
+        $id = match (strtolower($parts['host'] ?? '')) {
             'youtu.be' => substr($path, 1),
             'youtube.com','www.youtube.com','m.youtube.com' => $path === '/watch' ? ($query['v'] ?? '') : (preg_match('~^/(?:embed|shorts)/([^/]+)$~D', $path, $match) ? $match[1] : ''),
             default => ''
         };
-        $this->ensure(is_string($id) && preg_match('/^[A-Za-z0-9_-]{11}$/D', $id), 'Enter a valid YouTube video link.');
+
+        return is_string($id) && preg_match('/^[A-Za-z0-9_-]{11}$/D', $id) ? $id : null;
+    }
+
+    public function youtube(string $url): array
+    {
+        $this->ensure(str_starts_with(strtolower(trim($url)), 'https://'), 'Use an HTTPS YouTube link.');
+        $id = self::youtubeId($url);
+        $this->ensure($id !== null, 'Enter a valid YouTube video link.');
 
         return ['kind' => 'youtube', 'youtube' => $id, 'name' => 'YouTube · '.$id, 'bytes' => 0];
     }

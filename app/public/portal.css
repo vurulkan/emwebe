@@ -384,3 +384,10 @@ dialog::backdrop { background: #1c173a80 }
 .youtube-option summary { cursor: pointer; font-weight: 800; color: var(--primary); padding-block: 4px }
 .youtube-option[open] { display: grid; gap: 10px }
 .dialog-foot .btn { margin: 0 }
+
+/* Post list filters */
+.post-filters { display: grid; gap: 12px 14px; align-items: end; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)) }
+.post-filters .grow { grid-column: span 2 }
+.post-filters .filter-actions { display: flex; gap: 8px; align-items: center }
+.post-filters .filter-actions .btn, .post-filters .filter-actions .soft { min-height: 46px; height: 46px; padding: 0 20px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; margin: 0 }
+@media (max-width: 600px) { .post-filters .grow { grid-column: 1 / -1 } }
