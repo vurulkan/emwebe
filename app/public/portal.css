@@ -383,3 +383,4 @@ dialog::backdrop { background: #1c173a80 }
 .dialog-foot .btn, .dialog-foot .soft { min-height: 46px; padding: 10px 22px; border-radius: 40px; display: inline-flex; align-items: center; justify-content: center; line-height: 1.2 }
 .youtube-option summary { cursor: pointer; font-weight: 800; color: var(--primary); padding-block: 4px }
 .youtube-option[open] { display: grid; gap: 10px }
+.dialog-foot .btn { margin: 0 }

@@ -51,3 +51,22 @@ function countries() {
     sk: t('Slovakia', 'Slovakya'),
   };
 }
+
+// Close any open dialog when a click starts and ends outside it. Dialogs that must stay open cancel the "cancel" event.
+if (!window.dialogOutsideClose) {
+  window.dialogOutsideClose = true;
+  const outside = (dialog, e) => {
+    const box = dialog.getBoundingClientRect();
+    return e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom;
+  };
+  let pressed = null;
+  document.addEventListener('pointerdown', (e) => {
+    pressed = e.target instanceof HTMLDialogElement && e.target.open && outside(e.target, e) ? e.target : null;
+  });
+  document.addEventListener('click', (e) => {
+    const dialog = e.target;
+    if (!(dialog instanceof HTMLDialogElement) || !dialog.open || dialog !== pressed || !outside(dialog, e)) return;
+    pressed = null;
+    if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close();
+  });
+}
