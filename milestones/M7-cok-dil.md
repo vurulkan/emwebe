@@ -64,6 +64,7 @@
 - **Ways to adapt:** yazı sayfasında Materials'ın altında, soldaki bilgi kutusunda; medyanın altında kalmaz.
 - **Ana sayfa başlığı:** başlık uzun dillerde resmin üstüne taşıyordu, kalp yalnız İngilizcede doğru yerdeydi. Kalp artık ilk satırın sonuna bağlı; başlık sütuna sığana kadar küçülür (`fitTitle`). Altı dil × 1440/1280/1024/390 pikselde resimle çakışma yok.
 - Dev (0c00d10–54ebb2b): 63 test, 11825 doğrulama.
+- **Çevirisi olmayan yazıda site dili değişmez (M7.7 ve M7.8 kararlarını değiştirir):** yazı ziyaretçinin dil önekinde açılır (`/tr/activities/<İngilizce yazı>`); menü, düğmeler ve kenar kutusu o dilde kalır, yalnız yazının başlığı ve metni İngilizcedir ve `lang="en"` ile işaretlenir. Kartlar, dil menüsü ve ilgili etkinlikler bu adrese gider; arama motoru için `canonical` İngilizce adrestir. Çeviri yayımlanınca bu adres 301 ile çeviriye gider. Önekli olmayan İngilizce adres, tarayıcı veya seçilen dil İngilizce değilse o dilin önekine yönlenir. NVDA ile yeniden denenmedi. Dev: 63 test, 11837 doğrulama; Chrome'da `/tr` kartından açılış ve dil menüsünden Yunancaya geçiş 1440 ve 390 pikselde.
 
 ## Kabul
 
