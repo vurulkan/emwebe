@@ -23,7 +23,7 @@ class TwoFactorTest extends TestCase
     {
         $this->actingAs($user->fresh())->post('/portal/account/two-factor')->assertRedirect('/portal/account#setup');
         $secret = session('two_factor_pending');
-        $this->get('/portal/account')->assertOk()->assertSee(trim(chunk_split($secret, 4, ' ')))->assertSee('otpauth://totp/', false);
+        $this->get('/portal/account')->assertOk()->assertSee(trim(chunk_split($secret, 4, ' ')))->assertSee('otpauth://totp/', false)->assertSee('<svg', false)->assertSee('QR code for setting up EmWeBe');
         $this->post('/portal/account/two-factor/confirm', ['code' => '000000'])->assertSessionHasErrors('code');
         $response = $this->post('/portal/account/two-factor/confirm', ['code' => $this->current($secret)])->assertRedirect('/portal/account');
         $codes = $response->getSession()->get('recovery');

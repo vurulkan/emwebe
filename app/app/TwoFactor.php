@@ -3,6 +3,10 @@
 namespace App;
 
 use App\Models\User;
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 
@@ -79,6 +83,16 @@ final class TwoFactor
     public static function uri(string $email, string $secret): string
     {
         return 'otpauth://totp/'.rawurlencode('EmWeBe:'.$email).'?'.http_build_query(['secret' => $secret, 'issuer' => 'EmWeBe', 'digits' => 6, 'period' => 30]);
+    }
+
+    /**
+     * Render the setup address as an inline SVG QR code. SVG needs no image extension on the host.
+     */
+    public static function qr(string $uri): string
+    {
+        $svg = (new Writer(new ImageRenderer(new RendererStyle(200, 1), new SvgImageBackEnd)))->writeString($uri);
+
+        return trim(preg_replace('/^<\?xml[^>]*>\s*/', '', $svg));
     }
 
     /**

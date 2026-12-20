@@ -18,10 +18,12 @@
 <p>Administrators have turned two-factor sign-in off for this site.</p>
 @elseif($pending)
 <ol class="steps">
-<li>Open your authenticator app and add an account. Choose <strong>Enter a setup key</strong>.</li>
-<li>Enter this key, with the account name <strong>EmWeBe</strong> and the type <strong>Time based</strong>:
+<li>Open your authenticator app, add an account and scan this QR code with your phone's camera.
+<div class="setup-qr" role="img" aria-label="QR code for setting up EmWeBe in an authenticator app">{!! $qr !!}</div>
+<details class="setup-manual"><summary>Can't scan? Enter a setup key instead</summary>
+<p class="hint">Choose <strong>Enter a setup key</strong> in the app. Use the account name <strong>EmWeBe</strong> and the type <strong>Time based</strong>.</p>
 <p class="setup-key"><code id="setupKey">{{trim(chunk_split($pending,4,' '))}}</code> <button type="button" class="soft" data-copy="{{$pending}}">Copy key</button></p>
-<p class="hint">On this phone? <a href="{{$uri}}">Open in authenticator app</a></p></li>
+<p class="hint">On this phone? <a href="{{$uri}}">Open in authenticator app</a></p></details></li>
 <li>Enter the six-digit code the app shows.</li>
 </ol>
 <form class="row align-end" method="post" action="/portal/account/two-factor/confirm">@csrf

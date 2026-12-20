@@ -23,7 +23,8 @@ class AccountController extends Controller
             'enabled' => $user->two_factor_confirmed_at !== null,
             'required' => TwoFactor::requiredFor($user),
             'pending' => $pending,
-            'uri' => $pending ? TwoFactor::uri($user->email, $pending) : null,
+            'uri' => $uri = $pending ? TwoFactor::uri($user->email, $pending) : null,
+            'qr' => $uri ? TwoFactor::qr($uri) : null,
             'left' => count($user->two_factor_recovery ?? []),
         ]);
     }
