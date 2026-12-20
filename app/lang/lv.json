@@ -330,7 +330,7 @@
     "expired :date": "beidzās :date",
     "Revision history": "Versiju vēsture",
     "Email sending": "E-pasta sūtīšana",
-    "The portal emails invitations, password links, sign-in codes, review decisions and maintenance reminders. Enter the outgoing mail (SMTP) details from your hosting panel or email provider.": "Portāls e-pastā sūta ielūgumus, paroļu saites, pieteikšanās kodus, pārskatīšanas lēmumus un uzturēšanas atgādinājumus. Ievadiet izejošā pasta (SMTP) datus no mitināšanas paneļa vai e-pasta pakalpojumu sniedzēja.",
+    "The portal emails invitations, password links, sign-in codes, review decisions and maintenance reminders. Enter the outgoing mail (SMTP) details from your hosting panel or email provider.": "Portāls e-pastā sūta ielūgumus, saites paroles iestatīšanai, pieteikšanās kodus, pārskatīšanas lēmumus un uzturēšanas atgādinājumus. Ievadiet izejošā pasta (SMTP) datus no mitināšanas paneļa vai e-pasta pakalpojumu sniedzēja.",
     "SMTP server": "SMTP serveris",
     "Port": "Ports",
     "Security": "Drošība",
