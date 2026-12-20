@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Language;
 use App\Settings;
 use App\TwoFactor;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class AccountController extends Controller
@@ -29,6 +32,16 @@ class AccountController extends Controller
         ]);
     }
 
+    public function language(Request $r): RedirectResponse
+    {
+        $locale = $r->validate(['locale' => ['required', Rule::in(Language::enabled())]])['locale'];
+        $r->user()->forceFill(['locale' => $locale])->save();
+        Cookie::queue(Language::COOKIE, $locale, 525600, httpOnly: false);
+        app()->setLocale($locale);
+
+        return redirect('/portal/account')->with('status', __('Language saved.'));
+    }
+
     public function start(Request $r): RedirectResponse
     {
         abort_if(Settings::twoFactor() === 'off', 403);
@@ -43,14 +56,14 @@ class AccountController extends Controller
         abort_unless($secret && Settings::twoFactor() !== 'off', 409, 'Start the setup again.');
         $r->validate(['code' => 'required|string|max:10']);
         if (! TwoFactor::verify($secret, (string) $r->string('code'), $r->user()->id)) {
-            throw ValidationException::withMessages(['code' => 'That code did not match. Check that you added the key correctly and try the newest code.']);
+            throw ValidationException::withMessages(['code' => __('That code did not match. Check that you added the key correctly and try the newest code.')]);
         }
         [$plain, $hashed] = TwoFactor::recoveryCodes();
         $r->user()->forceFill(['two_factor_secret' => $secret, 'two_factor_recovery' => $hashed, 'two_factor_confirmed_at' => now()])->save();
         $r->session()->forget('two_factor_pending');
         $this->signOutOtherSessions($r);
 
-        return redirect('/portal/account')->with('recovery', $plain)->with('status', 'Two-factor sign-in is on.');
+        return redirect('/portal/account')->with('recovery', $plain)->with('status', __('Two-factor sign-in is on.'));
     }
 
     public function recovery(Request $r): RedirectResponse
@@ -60,7 +73,7 @@ class AccountController extends Controller
         [$plain, $hashed] = TwoFactor::recoveryCodes();
         $r->user()->forceFill(['two_factor_recovery' => $hashed])->save();
 
-        return redirect('/portal/account')->with('recovery', $plain)->with('status', 'New recovery codes created. The old codes no longer work.');
+        return redirect('/portal/account')->with('recovery', $plain)->with('status', __('New recovery codes created. The old codes no longer work.'));
     }
 
     public function disable(Request $r): RedirectResponse
@@ -69,7 +82,7 @@ class AccountController extends Controller
         $this->checkPassword($r);
         $r->user()->forceFill(['two_factor_secret' => null, 'two_factor_recovery' => null, 'two_factor_confirmed_at' => null])->save();
 
-        return redirect('/portal/account')->with('status', 'Two-factor sign-in is off.');
+        return redirect('/portal/account')->with('status', __('Two-factor sign-in is off.'));
     }
 
     public function cancel(Request $r): RedirectResponse
@@ -83,7 +96,7 @@ class AccountController extends Controller
     {
         $r->validate(['password' => 'required|string']);
         if (! Hash::check((string) $r->string('password'), $r->user()->password)) {
-            throw ValidationException::withMessages(['password' => 'Your password is not correct.']);
+            throw ValidationException::withMessages(['password' => __('Your password is not correct.')]);
         }
     }
 

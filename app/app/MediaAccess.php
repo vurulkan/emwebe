@@ -48,29 +48,29 @@ final class MediaAccess
             return [];
         }
         if (count($ids) > 150) {
-            throw ValidationException::withMessages(['media' => 'Use up to 150 attachments per post.']);
+            throw ValidationException::withMessages(['media' => __('Use up to 150 attachments per post.')]);
         }
         $rows = DB::table('media')->where('school_id', $school)->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
         $error = fn ($message) => throw ValidationException::withMessages(['media' => $message]);
         if ($rows->count() !== count($ids)) {
-            $error('Select files from this school only.');
+            $error(__('Select files from this school only.'));
         }
         foreach ($rows as $row) {
             if (! $row->kind || $row->revoked_at) {
-                $error('Remove unavailable media before saving.');
+                $error(__('Remove unavailable media before saving.'));
             }
             if ($publishing && ! self::available($row)) {
-                $error('Publication requires valid permission for every attachment.');
+                $error(__('Publication requires valid permission for every attachment.'));
             }
         }
         if (! empty($data['cover']) && $rows[$data['cover']]->kind !== 'image') {
-            $error('Choose a photo for the cover.');
+            $error(__('Choose a photo for the cover.'));
         }
         foreach ($data['blocks'] as $b) {
             if ($b['type'] === 'gallery') {
                 foreach (explode(',', $b['text']) as $id) {
                     if ($rows[$id]->kind !== 'image') {
-                        $error('Photo galleries can only contain photos.');
+                        $error(__('Photo galleries can only contain photos.'));
                     }
                 }
             }

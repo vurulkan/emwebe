@@ -5,8 +5,11 @@ namespace Tests\Feature;
 use App\Http\Controllers\PostController;
 use App\Language;
 use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class LanguageTest extends TestCase
@@ -92,26 +95,68 @@ class LanguageTest extends TestCase
         $this->get('/activities/en-practice', ['Accept-Language' => 'tr'])->assertOk()->assertDontSee('tr-practice');
     }
 
-    public function test_every_visitor_text_has_a_translation_in_each_dictionary(): void
+    public function test_every_text_has_a_translation_in_each_dictionary(): void
     {
-        $files = [...glob(base_path('../assets/{paper,examples,gallery,common}.js'), GLOB_BRACE),
-            ...array_map(fn ($view) => resource_path("views/$view.blade.php"), ['public', 'home', 'read', 'information', 'attachment', 'youtube', 'tile'])];
-        $keys = [];
-        foreach ($files as $file) {
-            preg_match_all("/(?:\\bL|__)\\(\\s*'((?:[^'\\\\]|\\\\.)*)'/", file_get_contents($file), $found);
-            preg_match_all("/L\\([^()]*?\\?\\s*'([^']*)'\\s*:\\s*'([^']*)'/", file_get_contents($file), $choices);
-            $keys = [...$keys, ...$found[1], ...$choices[1], ...$choices[2]];
-        }
-        $keys = array_unique(array_map('stripslashes', $keys));
-        $this->assertGreaterThan(100, count($keys));
+        $keys = require base_path('tests/lang-keys.php');
+        $this->assertGreaterThan(600, count($keys));
         foreach (Language::translations() as $code) {
             $dictionary = json_decode(file_get_contents(lang_path("$code.json")), true);
             foreach ($keys as $key) {
                 $this->assertArrayHasKey($key, $dictionary, "$code.json misses: $key");
-                preg_match_all('/:[a-z]+/', $key, $expected);
-                preg_match_all('/:[a-z]+/', $dictionary[$key], $actual);
+                preg_match_all('/:[a-zA-Z]+/', $key, $expected);
+                preg_match_all('/:[a-zA-Z]+/', $dictionary[$key], $actual);
                 $this->assertEqualsCanonicalizing($expected[0], $actual[0], "$code.json placeholder: $key");
+                $this->assertSame(substr_count($key, '<strong>'), substr_count($dictionary[$key], '<strong>'), "$code.json emphasis: $key");
             }
         }
+    }
+
+    public function test_portal_follows_the_account_then_the_sign_in_choice(): void
+    {
+        $this->get('/login?lang=pl')->assertOk()->assertSee('<html lang="pl" dir="ltr">', false)->assertSee('Zaloguj się')->assertPlainCookie(Language::COOKIE, 'pl');
+        $this->get('/forgot', ['Accept-Language' => 'sk'])->assertSee('Zabudli ste heslo?', false)->assertSee('?lang=el', false);
+        $this->get('/login?lang=de')->assertSee('<html lang="en"', false);
+
+        $user = User::factory()->create(['locale' => 'el'])->fresh();
+        $this->actingAs($user)->withUnencryptedCookie(Language::COOKIE, 'pl')->get('/portal/account')->assertOk()
+            ->assertSee('<html lang="el" dir="ltr">', false)->assertSee('Γλώσσα πύλης')->assertSee('window.strings', false);
+        $this->from('/portal/account')->post('/portal/account/language', ['locale' => 'de'])
+            ->assertSessionHasErrors(['locale' => 'Η επιλεγμένη τιμή στο πεδίο γλώσσα δεν είναι έγκυρη.']);
+        $this->post('/portal/account/language', ['locale' => 'tr'])->assertRedirect('/portal/account')
+            ->assertSessionHas('status', 'Dil kaydedildi.')->assertPlainCookie(Language::COOKIE, 'tr');
+        $this->assertSame('tr', $user->fresh()->locale);
+
+        config(['app.languages' => 'en']);
+        $this->get('/portal/account')->assertSee('<html lang="en"', false)->assertDontSee('Portal language')->assertDontSee('window.strings', false);
+    }
+
+    public function test_invitations_and_decisions_use_the_recipients_language(): void
+    {
+        Notification::fake();
+        $admin = User::factory()->create(['admin' => true])->fresh();
+        $katerini = DB::table('schools')->where('city', 'Katerini')->value('id');
+        $invite = fn (array $data) => $this->actingAs($admin)->post('/people', $data + ['name' => 'Guest', 'role' => 'teacher', 'schools' => [$katerini]])->assertRedirect();
+        $invite(['email' => 'greek@example.org']);
+        $invite(['email' => 'polish@example.org', 'locale' => 'pl']);
+        $invite(['email' => 'admin@example.org', 'role' => 'admin', 'schools' => []]);
+        foreach (['greek' => 'el', 'polish' => 'pl', 'admin' => 'en'] as $name => $locale) {
+            $user = User::whereEmail("$name@example.org")->firstOrFail();
+            $this->assertSame($locale, $user->locale);
+            Notification::assertSentTo($user, ResetPassword::class, fn ($notification, $channels, $notifiable, $sentLocale) => $sentLocale === $locale);
+        }
+        $this->get('/people')->assertSee('id="inviteLanguage"', false)->assertSee('data-language="el"', false);
+
+        $author = User::factory()->create(['locale' => 'tr']);
+        DB::table('memberships')->insert(['user_id' => $author->id, 'school_id' => 2]);
+        $id = DB::table('posts')->insertGetId(['user_id' => $author->id, 'school_id' => 2, 'kind' => 'news', 'locale' => 'en', 'slug' => 'pending-news', 'created_at' => now(), 'updated_at' => now()]);
+        $revision = DB::table('revisions')->insertGetId(['post_id' => $id, 'user_id' => $author->id, 'state' => 'pending', 'title' => 'Pending', 'content' => json_encode(['blocks' => [['type' => 'paragraph', 'text' => 'Text']]]), 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('posts')->where('id', $id)->update(['latest' => $revision]);
+        $outbox = Mail::mailer('array')->getSymfonyTransport();
+        $this->post("/portal/posts/$id/decision", ['version' => $revision, 'action' => 'returned', 'feedback' => 'Note'])->assertRedirect()
+            ->assertSessionHas('status', 'Decision recorded.');
+        $email = $outbox->messages()[0]->getOriginalMessage();
+        $this->assertSame('EmWeBe · Gönderiniz için değişiklik istendi', $email->getSubject());
+        $this->assertStringContainsString("#$id numaralı gönderiyi açın", $email->getTextBody());
+        $this->assertSame('en', app()->getLocale());
     }
 }

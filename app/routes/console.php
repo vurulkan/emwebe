@@ -1,5 +1,6 @@
 <?php
 
+use App\Language;
 use App\Maintenance;
 use App\Models\User;
 use App\Settings;
@@ -75,18 +76,21 @@ Artisan::command('emwebe:inventory {--online} {--import}', function (): void {
 
 Artisan::command('emwebe:reminders {--days=7}', function (): int {
     $tasks = Maintenance::upcoming((int) $this->option('days'));
-    $admins = User::where('admin', true)->where('active', true)->pluck('email');
+    $admins = User::where('admin', true)->where('active', true)->get();
     if ($tasks->isEmpty() || $admins->isEmpty()) {
         $this->info('No reminders to send.');
 
         return 0;
     }
     $today = today()->toDateString();
-    $lines = $tasks->map(fn ($task) => ($task->due < $today ? 'Overdue ' : 'Due ').$task->due.' · '.$task->owner.' · '.$task->title);
-    $body = "Maintenance tasks that need attention:\n\n".$lines->implode("\n")."\n\nOpen ".url('/portal/maintenance').' to record each check and set the next date.';
     try {
-        foreach ($admins as $email) {
-            Mail::raw($body, fn (Message $message) => $message->to($email)->subject('EmWeBe maintenance: '.$tasks->count().' task(s) due'));
+        // Task titles and roles are register data and stay as recorded; the surrounding text follows each administrator's language.
+        foreach ($admins as $admin) {
+            Language::using($admin->preferredLocale(), function () use ($admin, $tasks, $today): void {
+                $lines = $tasks->map(fn ($task) => __($task->due < $today ? 'Overdue :date' : 'Due :date', ['date' => $task->due]).' · '.$task->owner.' · '.$task->title);
+                $body = __('Maintenance tasks that need attention:')."\n\n".$lines->implode("\n")."\n\n".__('Open :url to record each check and set the next date.', ['url' => url('/portal/maintenance')]);
+                Mail::raw($body, fn (Message $message) => $message->to($admin->email)->subject(__('EmWeBe maintenance: :count task(s) due', ['count' => $tasks->count()])));
+            });
         }
     } catch (Throwable $e) {
         report($e);

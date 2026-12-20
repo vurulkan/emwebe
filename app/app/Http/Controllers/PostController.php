@@ -220,7 +220,7 @@ class PostController extends Controller
         $request->validate(['translate' => 'required|integer|min:1', 'lang' => ['required', Rule::in(Language::translations())]]);
         [$source] = $this->getPost($request->integer('translate'), $lock);
         abort_unless($source->user_id === auth()->id(), 403);
-        abort_if($source->locale === $request->input('lang') || $this->counterparts($source)->has($request->input('lang')), 409, 'This translation already exists. Open it from the workspace.');
+        abort_if($source->locale === $request->input('lang') || $this->counterparts($source)->has($request->input('lang')), 409, __('This translation already exists. Open it from the workspace.'));
 
         return $source;
     }
@@ -282,7 +282,7 @@ class PostController extends Controller
             abort_unless($rev->state === 'draft' && $p->latest === $r->integer('version'), 409);
             $this->append($id, 'pending', $rev->title, $rev->content);
 
-            return redirect('/portal')->with('status', 'Sent for review.');
+            return redirect('/portal')->with('status', __('Sent for review.'));
         });
     }
 
@@ -292,7 +292,7 @@ class PostController extends Controller
             $admin = auth()->user()->admin;
             if ($id) {
                 [$p,$rev] = $this->getPost($id, true);
-                abort_unless($p->latest === $r->integer('version'), 409, 'Newer version available. Reload this post.');
+                abort_unless($p->latest === $r->integer('version'), 409, __('Newer version available. Reload this post.'));
                 abort_if(! $admin && $rev->state === 'pending', 403);
                 $kind = $p->kind;
             } else {
@@ -329,7 +329,7 @@ class PostController extends Controller
             // Explicit per-block rules are validated before wildcard rules.
             ksort($d['blocks'], SORT_NUMERIC);
             if (count($d['related'] ?? []) !== $this->related($d['related'] ?? [])->count()) {
-                throw ValidationException::withMessages(['related' => 'Select published activities only.']);
+                throw ValidationException::withMessages(['related' => __('Select published activities only.')]);
             }
             $state = $admin || $d['intent'] === 'submit' ? 'pending' : 'draft';
             $title = $d['title'];
@@ -339,7 +339,7 @@ class PostController extends Controller
                 return response()->json(compact('version', 'id'));
             }
 
-            return redirect($r->intent === 'preview' ? "/portal/posts/$id/preview" : '/portal')->with('status', $state === 'draft' ? 'Draft saved.' : 'Saved for review.');
+            return redirect($r->intent === 'preview' ? "/portal/posts/$id/preview" : '/portal')->with('status', __($state === 'draft' ? 'Draft saved.' : 'Saved for review.'));
         });
     }
 
@@ -351,7 +351,7 @@ class PostController extends Controller
             DB::table('revisions')->where('post_id', $id)->delete();
             DB::table('posts')->where('id', $id)->delete();
 
-            return redirect(auth()->user()->admin ? '/portal?all=1' : '/portal')->with('status', 'Draft deleted.');
+            return redirect(auth()->user()->admin ? '/portal?all=1' : '/portal')->with('status', __('Draft deleted.'));
         });
     }
 
@@ -362,7 +362,7 @@ class PostController extends Controller
             abort_unless($post->latest === $request->integer('version') && ($post->live || $rev->state !== 'draft'), 409);
             $this->toDraft($post, $rev);
 
-            return redirect(auth()->user()->admin ? '/portal?all=1' : '/portal')->with('status', 'Moved to draft. The post is no longer public.');
+            return redirect(auth()->user()->admin ? '/portal?all=1' : '/portal')->with('status', __('Moved to draft. The post is no longer public.'));
         });
     }
 
@@ -409,7 +409,7 @@ class PostController extends Controller
                 DB::table('posts')->where('id', $id)->update(['latest' => $post->latest]);
             }
 
-            return redirect('/portal')->with('status', 'Publication removed.');
+            return redirect('/portal')->with('status', __('Publication removed.'));
         });
     }
 
@@ -417,7 +417,7 @@ class PostController extends Controller
     {
         $d = $r->validate(
             ['action' => 'required|in:published,returned,withdrawn', 'feedback' => 'required_if:action,returned|nullable|string|max:3000'],
-            ['feedback.required_if' => 'Add feedback for the author before requesting changes.'],
+            ['feedback.required_if' => __('Add feedback for the author before requesting changes.')],
         );
 
         return DB::transaction(function () use ($id, $r, $d) {
@@ -428,7 +428,7 @@ class PostController extends Controller
             if ($state === 'withdrawn') {
                 $this->toDraft($p, $rev);
 
-                return redirect('/portal?all=1')->with('status', 'Moved to draft.');
+                return redirect('/portal?all=1')->with('status', __('Moved to draft.'));
             }
             if ($state === 'published' && $p->kind === 'news') {
                 $ids = json_decode($rev->content)->related ?? [];
@@ -440,18 +440,21 @@ class PostController extends Controller
                 if (! $author || (! $author->admin && ! DB::table('memberships')->where(['user_id' => $p->user_id, 'school_id' => $p->school_id])->exists())) {
                     return;
                 }
-                $subject = $state === 'published' ? 'Your post has been published' : 'Changes requested for your post';
                 try {
-                    Mail::raw("$subject. Sign in to the EmWeBe Partner Portal and open post #$id for details.", function (Message $message) use ($author, $subject): void {
-                        $message->to($author->email)->subject("EmWeBe · $subject");
+                    // The author's language; the admin's own session language is restored afterwards.
+                    Language::using($author->locale, function () use ($author, $state, $id): void {
+                        $subject = __($state === 'published' ? 'Your post has been published' : 'Changes requested for your post');
+                        Mail::raw(__(':subject. Sign in to the EmWeBe Partner Portal and open post #:id for details.', ['subject' => $subject, 'id' => $id]), function (Message $message) use ($author, $subject): void {
+                            $message->to($author->email)->subject('EmWeBe · '.$subject);
+                        });
                     });
                 } catch (\Throwable $error) {
                     report($error);
-                    session()->flash('status', 'Decision recorded. Email failed. Please contact the author through your school.');
+                    session()->flash('status', __('Decision recorded. Email failed. Please contact the author through your school.'));
                 }
             });
 
-            return redirect('/portal')->with('status', 'Decision recorded.');
+            return redirect('/portal')->with('status', __('Decision recorded.'));
         });
     }
 }

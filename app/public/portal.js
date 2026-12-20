@@ -1,4 +1,8 @@
 'use strict';
+// Portal text in the page language; layout.blade.php sends the dictionary as window.strings.
+const __ = (text, values = {}) =>
+    Object.entries(values).reduce((s, [key, value]) => s.replaceAll(':' + key, value), window.strings?.[text] ?? text);
+const pageLanguage = document.documentElement.lang || 'en';
 document
     .querySelectorAll('[data-confirm]')
     .forEach((button) => (button.onclick = () => confirm(button.dataset.confirm)));
@@ -18,9 +22,9 @@ document.querySelectorAll('[data-copy]').forEach(
         (button.onclick = async () => {
             try {
                 await navigator.clipboard.writeText(button.dataset.copy);
-                button.textContent = 'Copied';
+                button.textContent = __('Copied');
             } catch {
-                button.textContent = 'Select and copy manually';
+                button.textContent = __('Select and copy manually');
             }
         }),
 );
@@ -35,7 +39,7 @@ if (people) {
             if (!person.hidden) shown++;
         }
         document.getElementById('noPerson').hidden = shown > 0;
-        document.getElementById('personCount').textContent = term ? `${shown} ${shown === 1 ? 'person' : 'people'} shown.` : '';
+        document.getElementById('personCount').textContent = term ? __(shown === 1 ? ':count person shown.' : ':count people shown.', { count: shown }) : '';
     };
     const invite = document.getElementById('invite');
     const role = () => {
@@ -43,6 +47,13 @@ if (people) {
         const schools = document.getElementById('inviteSchools');
         schools.hidden = schools.disabled = !teacher;
     };
+    const language = document.getElementById('inviteLanguage');
+    let chosen = false;
+    language?.addEventListener('change', () => (chosen = true));
+    invite.addEventListener('change', (e) => {
+        const first = invite.querySelector('[name="schools[]"]:checked');
+        if (language && !chosen && e.target.name === 'schools[]' && first) language.value = first.dataset.language;
+    });
     invite.addEventListener('change', role);
     role();
 }
@@ -65,7 +76,7 @@ function setup(form) {
     function order() {
         Array.from(blocks.children).forEach((row, index) => {
             row.setAttribute('role', 'group');
-            row.setAttribute('aria-label', `Block ${index + 1} of ${blocks.children.length}`);
+            row.setAttribute('aria-label', __('Block :n of :total', { n: index + 1, total: blocks.children.length }));
             row.querySelector('select').name = `blocks[${index}][type]`;
             row.querySelector('textarea').name = `blocks[${index}][text]`;
             for (const button of row.querySelectorAll('button')) {
@@ -79,10 +90,10 @@ function setup(form) {
         });
     }
     const hints = {
-        paragraph: 'Write a paragraph…',
-        heading: 'Section heading',
-        list: 'One item per line',
-        link: 'https://… (a YouTube link plays here as a video)',
+        paragraph: __('Write a paragraph…'),
+        heading: __('Section heading'),
+        list: __('One item per line'),
+        link: __('https://… (a YouTube link plays here as a video)'),
     };
     function hint(row) {
         row.querySelector('textarea').placeholder = hints[row.querySelector('select').value] || '';
@@ -93,7 +104,7 @@ function setup(form) {
         let note = row.querySelector('.video-note');
         const show = row.querySelector('select').value === 'link' && youtubeLink.test(row.querySelector('textarea').value);
         if (show && !note) {
-            note = element('p', '▶ YouTube video · plays at this point on the page', 'hint video-note');
+            note = element('p', '▶ ' + __('YouTube video · plays at this point on the page'), 'hint video-note');
             row.querySelector('textarea').after(note);
         }
         if (note) note.hidden = !show;
@@ -134,13 +145,13 @@ function setup(form) {
         const remove = document.createElement('button');
         remove.type = 'button';
         remove.className = 'soft';
-        remove.textContent = 'Remove cover';
+        remove.textContent = __('Remove cover');
         remove.onclick = () => {
             input.value = '';
             renderCover();
             changed();
         };
-        view.append('Cover', mediaPreview(window.postMedia[input.value]), remove);
+        view.append(__('Cover'), mediaPreview(window.postMedia[input.value]), remove);
     }
     renderCover();
     setupLibrary((items, mode) => {
@@ -168,7 +179,7 @@ function setup(form) {
         blocks.insertBefore(row, blocks.children[index] || null);
         el('undo').disabled = el('undo').hidden = !trash.length;
         order();
-        focusBlock(row, 'Restored');
+        focusBlock(row, __('Restored'));
         changed();
     };
     order();
@@ -182,7 +193,7 @@ function setup(form) {
                 blocks.append(block);
                 order();
                 block.querySelector('textarea').focus();
-                el('blockUpdate').textContent = 'Added ' + button.dataset.add + '. ' + block.getAttribute('aria-label');
+                el('blockUpdate').textContent = __('Added :type', { type: __(button.dataset.add[0].toUpperCase() + button.dataset.add.slice(1)) }) + '. ' + block.getAttribute('aria-label');
                 changed();
             }),
     );
@@ -205,7 +216,7 @@ function setup(form) {
             }
         }
         order();
-        focusBlock(focus, op === 'remove' ? 'Removed. Now on the next available block' : 'Moved');
+        focusBlock(focus, __(op === 'remove' ? 'Removed. Now on the next available block' : 'Moved'));
         changed();
     };
     function load(paginating = false) {
@@ -216,7 +227,7 @@ function setup(form) {
         clearTimeout(timer);
         request?.abort();
         request = new AbortController();
-        el('count').textContent = 'Searching…';
+        el('count').textContent = __('Searching…');
         el('next').disabled = el('prev').disabled = true;
         el('resultsList').replaceChildren();
         timer = setTimeout(async () => {
@@ -252,15 +263,15 @@ function setup(form) {
                     el('resultsList').append(label);
                 }
                 el('count').textContent = data.total
-                    ? `${page} / ${data.pages} · ${data.total} ${data.total === 1 ? 'result' : 'results'}`
-                    : 'No matches. Try another title.';
+                    ? `${page} / ${data.pages} · ` + __(data.total === 1 ? ':count result' : ':count results', { count: data.total })
+                    : __('No matches. Try another title.');
                 el('next').disabled = page >= data.pages;
                 el('prev').disabled = page <= 1;
                 if (paginating && document.activeElement === el('count')) {
                     (el('resultsList').querySelector('input') || search).focus();
                 }
             } catch (e) {
-                if (e.name !== 'AbortError') el('count').textContent = 'Unable to load. Search again.';
+                if (e.name !== 'AbortError') el('count').textContent = __('Unable to load. Search again.');
             }
         }, 220);
     }
@@ -302,7 +313,7 @@ function setup(form) {
     function changed() {
         if (!autosave) return;
         dirty++;
-        saveState.textContent = 'Unsaved changes';
+        saveState.textContent = __('Unsaved changes');
         clearTimeout(saveTimer);
         saveTimer = setTimeout(save, 1800);
     }
@@ -313,7 +324,7 @@ function setup(form) {
         const creating = !kind.disabled;
         if (creating) kind.disabled = form.elements.school_id.disabled = true;
         data.set('intent', 'draft');
-        saveState.textContent = 'Saving…';
+        saveState.textContent = __('Saving…');
         pending = fetch(form.action, {
             method: 'POST',
             body: data,
@@ -326,20 +337,20 @@ function setup(form) {
                 if (creating) {
                     form.action = '/portal/posts/' + saved.id;
                     history.replaceState(null, '', form.action);
-                    document.querySelector('h1').textContent = 'Edit post';
+                    document.querySelector('h1').textContent = __('Edit post');
                     const language = el('postLanguage');
                     if (language?.hidden) {
                         for (const link of language.querySelectorAll('a')) link.href = `/portal/new?translate=${saved.id}&lang=${link.hreflang}`;
                         language.hidden = false;
                     }
                 }
-                saveState.textContent = 'Saved ' + new Date().toLocaleTimeString();
+                saveState.textContent = __('Saved :time', { time: new Date().toLocaleTimeString(pageLanguage) });
                 failed = false;
             })
             .catch(() => {
                 if (creating) kind.disabled = form.elements.school_id.disabled = false;
                 failed = true;
-                saveState.textContent = 'Save failed. Check your fields or reload the latest version.';
+                saveState.textContent = __('Save failed. Check your fields or reload the latest version.');
             });
         await pending;
         pending = null;
@@ -382,26 +393,26 @@ function mediaPreview(item) {
 }
 if (!form && document.querySelector('#library')) setupLibrary();
 function shortDate(value) {
-    return new Date(value + 'T12:00:00').toLocaleDateString('en-GB', {
+    return new Date(value + 'T12:00:00').toLocaleDateString(pageLanguage, {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
     });
 }
 function consent(m) {
-    if (!window.mediaPermissions) return m.revoked_at ? ['Removed from website', 'bad'] : null;
-    if (m.revoked_at) return ['Permission revoked', 'bad'];
-    if (!m.permission || !m.expires) return ['No permission record', 'bad'];
+    if (!window.mediaPermissions) return m.revoked_at ? [__('Removed from website'), 'bad'] : null;
+    if (m.revoked_at) return [__('Permission revoked'), 'bad'];
+    if (!m.permission || !m.expires) return [__('No permission record'), 'bad'];
     const days = (new Date(m.expires + 'T23:59:59') - new Date()) / 864e5;
-    if (days < 0) return ['Permission expired ' + shortDate(m.expires), 'bad'];
-    if (days <= 30) return ['Permission ends ' + shortDate(m.expires), 'warn'];
-    return ['Permission until ' + shortDate(m.expires), 'ok'];
+    if (days < 0) return [__('Permission expired :date', { date: shortDate(m.expires) }), 'bad'];
+    if (days <= 30) return [__('Permission ends :date', { date: shortDate(m.expires) }), 'warn'];
+    return [__('Permission until :date', { date: shortDate(m.expires) }), 'ok'];
 }
 function chip(text, tone = '') {
     return element('span', text, 'chip ' + tone);
 }
 function kindLabel(m) {
-    return { image: 'Photo', video: 'Video', youtube: 'YouTube video', file: 'Document' }[m.kind] || 'File';
+    return __({ image: 'Photo', video: 'Video', youtube: 'YouTube video', file: 'Document' }[m.kind] || 'File');
 }
 document.querySelectorAll('dialog').forEach((dialog) => {
     dialog.addEventListener('click', (e) => {
@@ -437,10 +448,10 @@ function setupLibrary(insert) {
         if (!insert) return;
         const photos = [...selected.values()].every((m) => m.kind === 'image');
         el('insert').disabled = !selected.size;
-        el('insert').textContent = selected.size > 1 ? 'Insert ' + selected.size + ' items' : 'Insert';
+        el('insert').textContent = selected.size > 1 ? __('Insert :count items', { count: selected.size }) : __('Insert');
         el('selectionCount').textContent = selected.size
-            ? selected.size + (selected.size === 1 ? ' item selected' : ' items selected')
-            : 'Select one or more items.';
+            ? __(selected.size === 1 ? ':count item selected' : ':count items selected', { count: selected.size })
+            : __('Select one or more items.');
         el('setCover').disabled = !photos || selected.size !== 1;
         el('groupPhotos').disabled = !photos || selected.size < 2 || selected.size > 30;
     }
@@ -481,7 +492,7 @@ function setupLibrary(insert) {
         tile.dataset.id = m.id;
         const open = element('button', '', 'media-thumb');
         open.type = 'button';
-        open.setAttribute('aria-label', (insert && m.usable ? 'Select ' : 'Details · ') + m.name);
+        open.setAttribute('aria-label', __(insert && m.usable ? 'Select :name' : 'Details · :name', { name: m.name }));
         open.append(mediaPreview(m));
         open.onclick = () => (insert && m.usable ? toggle(m) : showDetail(m));
         tile.append(open);
@@ -499,11 +510,11 @@ function setupLibrary(insert) {
         const state = consent(m);
         const chips = element('div', '', 'chips');
         if (state) chips.append(chip(...state));
-        chips.append(chip(m.uses.length ? 'Used in ' + m.uses.length + (m.uses.length === 1 ? ' post' : ' posts') : 'Not used'));
+        chips.append(chip(m.uses.length ? __(m.uses.length === 1 ? 'Used in :count post' : 'Used in :count posts', { count: m.uses.length }) : __('Not used')));
         meta.append(chips);
         const more = element('button', 'Details', 'textlink');
         more.type = 'button';
-        more.setAttribute('aria-label', 'Details · ' + m.name);
+        more.setAttribute('aria-label', __('Details · :name', { name: m.name }));
         more.onclick = () => showDetail(m);
         meta.append(more);
         tile.append(meta);
@@ -533,39 +544,39 @@ function setupLibrary(insert) {
             view.append(video);
         } else view.append(mediaPreview(m));
         const facts = element('dl', '', 'facts');
-        fact(facts, 'Type', kindLabel(m) + (m.bytes ? ' · ' + Math.max(1, Math.round(m.bytes / 1024)) + ' KB' : ''));
-        fact(facts, 'Description', m.description);
-        fact(facts, 'Uploaded', (m.created_at ? shortDate(m.created_at.slice(0, 10)) : '') + (m.author ? ' by ' + m.author : ''));
-        if (m.transcript) fact(facts, 'Transcript', m.transcript);
+        fact(facts, __('Type'), kindLabel(m) + (m.bytes ? ' · ' + Math.max(1, Math.round(m.bytes / 1024)) + ' KB' : ''));
+        fact(facts, __('Description'), m.description);
+        fact(facts, __('Uploaded'), (m.created_at ? shortDate(m.created_at.slice(0, 10)) : '') + (m.author ? ' · ' + m.author : ''));
+        if (m.transcript) fact(facts, __('Transcript'), m.transcript);
         const info = element('div', '', 'stack');
         info.append(facts);
         const state = consent(m);
         const asking = !!window.mediaPermissions;
         const permit = element('section', '', 'consent stack');
-        permit.append(element('h3', asking ? 'Permission to publish' : 'On the website'));
+        permit.append(element('h3', __(asking ? 'Permission to publish' : 'On the website')));
         if (state) permit.append(chip(...state));
         if (asking) {
             const record = element('dl', '', 'facts');
-            fact(record, 'Record', m.permission || 'None');
-            fact(record, 'Valid until', m.expires ? shortDate(m.expires) : '—');
+            fact(record, __('Record'), m.permission || __('None'));
+            fact(record, __('Valid until'), m.expires ? shortDate(m.expires) : '—');
             permit.append(
                 record,
                 element(
                     'p',
-                    'The school’s written permission for this material. Posts using it are hidden from the website when it ends or is revoked.',
+                    __('The school’s written permission for this material. Posts using it are hidden from the website when it ends or is revoked.'),
                     'hint',
                 ),
             );
         } else if (!m.revoked_at)
-            permit.append(element('p', 'Posts using this file show it on the website. Remove it to hide those posts at once.', 'hint'));
+            permit.append(element('p', __('Posts using this file show it on the website. Remove it to hide those posts at once.'), 'hint'));
         if (m.canRevoke) {
             const revoke = element('button', asking ? 'Revoke permission' : 'Remove from website', 'soft danger');
             revoke.type = 'button';
             revoke.onclick = async () => {
                 if (
                     !confirm(
-                        (asking ? 'Revoke permission for this file?' : 'Remove this file from the website?') +
-                            ' This cannot be undone. Every published post using it is hidden immediately.',
+                        __(asking ? 'Revoke permission for this file?' : 'Remove this file from the website?') +
+                            ' ' + __('This cannot be undone. Every published post using it is hidden immediately.'),
                     )
                 )
                     return;
@@ -578,17 +589,17 @@ function setupLibrary(insert) {
                     selected.delete(m.id);
                     detail.close();
                     await load();
-                    status((asking ? 'Permission revoked.' : 'File removed from the website.') + ' Posts using it are hidden.');
+                    status(__(asking ? 'Permission revoked.' : 'File removed from the website.') + ' ' + __('Posts using it are hidden.'));
                 } catch {
-                    status('Could not update the file. Please try again.');
+                    status(__('Could not update the file. Please try again.'));
                 }
             };
             permit.append(revoke);
         }
         if (asking || m.canRevoke || m.revoked_at) info.append(permit);
         const uses = element('section', '', 'stack');
-        uses.append(element('h3', 'Used in'));
-        if (!m.uses.length) uses.append(element('p', 'Not used in any post yet.', 'hint'));
+        uses.append(element('h3', __('Used in')));
+        if (!m.uses.length) uses.append(element('p', __('Not used in any post yet.'), 'hint'));
         else {
             const list = element('ul', '', 'use-list');
             for (const use of m.uses) {
@@ -600,7 +611,7 @@ function setupLibrary(insert) {
                     link.rel = 'noopener';
                     item.append(link);
                 } else item.append(element('span', use.title));
-                item.append(' ', chip(use.state, use.state === 'Published' ? 'ok' : ''));
+                item.append(' ', chip(use.state, use.live ? 'ok' : ''));
                 list.append(item);
             }
             uses.append(list);
@@ -618,7 +629,7 @@ function setupLibrary(insert) {
             const remove = element('button', 'Delete', 'soft danger');
             remove.type = 'button';
             remove.onclick = async () => {
-                if (!confirm('Permanently delete this file from the library?')) return;
+                if (!confirm(__('Permanently delete this file from the library?'))) return;
                 remove.disabled = true;
                 try {
                     const response = await fetch('/portal/library/' + m.id, {
@@ -628,16 +639,16 @@ function setupLibrary(insert) {
                     if (response.status === 409) {
                         detail.close();
                         await load();
-                        status('File in use. Remove it from its posts first.');
+                        status(__('File in use. Remove it from its posts first.'));
                         return;
                     }
                     if (!response.ok) throw Error();
                     detail.close();
                     if (el('collection').children.length === 1 && page > 1) page--;
                     await load();
-                    status('File deleted.');
+                    status(__('File deleted.'));
                 } catch {
-                    status('Could not delete the file. Refresh and try again.');
+                    status(__('Could not delete the file. Refresh and try again.'));
                     remove.disabled = false;
                 }
             };
@@ -659,7 +670,7 @@ function setupLibrary(insert) {
     async function load() {
         request?.abort();
         request = new AbortController();
-        status('Loading…');
+        status(__('Loading…'));
         try {
             const result = await fetch(
                 '/portal/library?' +
@@ -678,17 +689,17 @@ function setupLibrary(insert) {
             update();
             status(
                 data.total
-                    ? `${data.total} ${data.total === 1 ? 'item' : 'items'}`
+                    ? __(data.total === 1 ? ':count item' : ':count items', { count: data.total })
                     : el('findMedia').value || el('fileKind').value
-                      ? 'No matching media. Try another search.'
-                      : 'No media yet. Choose Upload to add photos, videos or documents.',
+                      ? __('No matching media. Try another search.')
+                      : __('No media yet. Choose Upload to add photos, videos or documents.'),
             );
             el('filePage').textContent = page + ' / ' + data.last_page;
             el('older').parentElement.hidden = data.last_page <= 1;
             el('older').disabled = page <= 1;
             el('newer').disabled = page >= data.last_page;
         } catch (e) {
-            if (e.name !== 'AbortError') status('Library unavailable. Check your connection or sign in again.');
+            if (e.name !== 'AbortError') status(__('Library unavailable. Check your connection or sign in again.'));
         }
     }
     el('older').onclick = () => {
@@ -706,7 +717,7 @@ function setupLibrary(insert) {
             (insert && (form.elements.cover.value || el('blocks').querySelector('select[hidden]')))
         ) {
             school.value = schoolId;
-            alert('Finish the upload and remove selected media before changing school.');
+            alert(__('Finish the upload and remove selected media before changing school.'));
             return;
         }
         schoolId = school.value;
@@ -738,7 +749,7 @@ function setupLibrary(insert) {
             progress.max = 100;
             progress.value = 0;
             message.setAttribute('role', 'status');
-            box.append(element('strong', url ? 'YouTube video' : file.name));
+            box.append(element('strong', url ? __('YouTube video') : file.name));
             function field(input, title, max, hint) {
                 const label = element('label', title);
                 input.maxLength = max;
@@ -747,22 +758,22 @@ function setupLibrary(insert) {
                 label.append(input);
                 box.append(label);
             }
-            field(description, video ? 'Short description' : 'Description (read aloud to blind visitors)', 500, 'What does it show?');
+            field(description, __(video ? 'Short description' : 'Description (read aloud to blind visitors)'), 500, __('What does it show?'));
             let captions;
             if (video) {
-                field(transcript, 'Transcript, or what happens in a silent video', 10000);
+                field(transcript, __('Transcript, or what happens in a silent video'), 10000);
                 captions = element('input');
                 captions.type = 'checkbox';
                 captions.required = true;
                 const label = element('label', '', 'choice');
-                label.append(captions, 'I checked the captions, or this video is silent.');
+                label.append(captions, __('I checked the captions, or this video is silent.'));
                 box.append(label);
             }
             box.append(progress, message);
             el('queue').append(box);
             return { file, url, description, transcript, progress, message, captions };
         });
-        el('startUpload').textContent = jobs.length > 1 ? 'Upload ' + jobs.length + ' items' : 'Upload';
+        el('startUpload').textContent = jobs.length > 1 ? __('Upload :count items', { count: jobs.length }) : __('Upload');
     }
     el('files').onchange = prepare;
     function send(job, schoolId) {
@@ -778,17 +789,17 @@ function setupLibrary(insert) {
             xhr.setRequestHeader('Accept', 'application/json');
             xhr.responseType = 'json';
             xhr.timeout = 120000;
-            job.message.textContent = 'Uploading…';
+            job.message.textContent = __('Uploading…');
             xhr.upload.onprogress = (e) => {
                 if (e.lengthComputable) job.progress.value = (e.loaded * 100) / e.total;
             };
-            xhr.upload.onload = () => (job.message.textContent = 'Scanning and processing…');
+            xhr.upload.onload = () => (job.message.textContent = __('Scanning and processing…'));
             xhr.onloadend = () => {
                 job.done = xhr.status === 201;
                 job.id = xhr.response?.id;
                 job.message.textContent = job.done
-                    ? 'Saved'
-                    : xhr.response?.message || 'Upload interrupted. Retry this file.';
+                    ? __('Saved')
+                    : xhr.response?.message || __('Upload interrupted. Retry this file.');
                 if (job.done) {
                     if (job.captions) job.captions.disabled = true;
                     job.description.disabled = job.transcript.disabled = true;
@@ -803,7 +814,7 @@ function setupLibrary(insert) {
         e.preventDefault();
         if (busy) return;
         if (!jobs.length) {
-            alert('Choose one or more files.');
+            alert(__('Choose one or more files.'));
             return;
         }
         busy = true;
@@ -814,7 +825,7 @@ function setupLibrary(insert) {
         const failed = jobs.some((j) => !j.done);
         const saved = jobs.filter((j) => j.done).length;
         button.disabled = el('files').disabled = busy = false;
-        button.textContent = failed ? 'Retry failed uploads' : 'Upload';
+        button.textContent = __(failed ? 'Retry failed uploads' : 'Upload');
         if (!failed) {
             upload.reset();
             jobs = [];
@@ -824,7 +835,7 @@ function setupLibrary(insert) {
         page = 1;
         el('findMedia').value = el('fileKind').value = '';
         if (!insert || panel.open) await load();
-        status(failed ? 'Some files were not saved. Check them and retry.' : saved + (saved === 1 ? ' item uploaded.' : ' items uploaded.'));
+        status(failed ? __('Some files were not saved. Check them and retry.') : __(saved === 1 ? ':count item uploaded.' : ':count items uploaded.', { count: saved }));
     };
     if (!insert) load();
 }

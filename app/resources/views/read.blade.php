@@ -1,13 +1,13 @@
 @extends($private?'layout':'public',['title'=>$rev->title])
 @section('body')
 @if($private)
-<div class="reader stack reading"><a href="/portal">← Workspace</a><p>{{ucfirst($rev->state)}} · {{\App\Language::name($p->locale)}}</p><h1>{{$rev->title}}</h1>
+<div class="reader stack reading"><a href="/portal">← {{__('Workspace')}}</a><p>{{__(\App\Http\Controllers\PostController::STATES[$rev->state] ?? ucfirst($rev->state))}} · {{\App\Language::name($p->locale)}}</p><h1>{{$rev->title}}</h1>
 @else
 <div class="wrap detail" lang="{{$p->locale}}">
 @if(auth()->user()?->admin && auth()->user()->active)
-<div class="admin-bar" role="region" aria-label="Administrator tools" lang="en"><p><strong>Live on the website.</strong> <span>Only administrators see this bar.</span></p>
-<div class="admin-actions"><a href="/portal/posts/{{$p->id}}/preview">Open in portal</a>
-<form method="post" action="/portal/posts/{{$p->id}}/withdraw">@csrf<input type="hidden" name="version" value="{{$p->live}}"><button onclick="return confirm('Remove this post from the website? It moves back to drafts.')">Unpublish</button></form></div></div>
+<div class="admin-bar" role="region" aria-label="{{__('Administrator tools')}}"><p><strong>{{__('Live on the website.')}}</strong> <span>{{__('Only administrators see this bar.')}}</span></p>
+<div class="admin-actions"><a href="/portal/posts/{{$p->id}}/preview">{{__('Open in portal')}}</a>
+<form method="post" action="/portal/posts/{{$p->id}}/withdraw">@csrf<input type="hidden" name="version" value="{{$p->live}}"><button onclick="return confirm(@js(__('Remove this post from the website? It moves back to drafts.')))">{{__('Unpublish')}}</button></form></div></div>
 @endif
 <div class="trail"><a class="more" href="{{\App\Language::prefix($p->locale) ?: '/'}}#{{$p->kind}}">← {{__('Back to :section', ['section' => __($p->kind==='activities'?'Activities':\App\Http\Controllers\PostController::TYPES[$p->kind])])}}</a><button id="print" class="textbtn">{{__('Print')}}</button></div>
 <h1>{{$rev->title}}</h1>
@@ -18,8 +18,8 @@
 </aside><div class="reading">
 @if($media->isEmpty())<figure class="text-cover"><div class="photo pic{{$p->illustration}}" aria-hidden="true"></div><figcaption>{{__('AI-generated illustration')}}</figcaption></figure>@endif
 @endif
-@if($private && isset($data['topic']))<p class="notice">{{$data['topic']}} · {{$data['duration']}} min</p>@endif
-@if($private && !empty($data['materials']))<h2>Materials</h2><p>{{$data['materials']}}</p>@endif
+@if($private && isset($data['topic']))<p class="notice">{{__($data['topic'])}} · {{__(':n min', ['n' => $data['duration']])}}</p>@endif
+@if($private && !empty($data['materials']))<h2>{{__('Materials')}}</h2><p>{{$data['materials']}}</p>@endif
 @if(isset($data['position']))<p>{{__('Part :n', ['n' => $data['position']])}}</p>@endif
 @if(!empty($data['cover'])) @include('attachment',['m'=>$media[$data['cover']],'priority'=>true]) @endif
 @php($shownVideos=collect())
@@ -44,20 +44,20 @@
 @if($related->count())<section class="related-activities stack"><h2>{{__('Related activities')}}</h2><div class="cards">@foreach($related as $item) @include('tile') @endforeach</div></section>@endif
 @if($private)
 <div class="panel stack">
-@if($p->live)<a href="{{\App\Http\Controllers\PostController::url($p)}}" target="_blank" rel="noopener">View live page ↗</a>@endif
-@if(auth()->user()->admin||$rev->state!=='pending')<a href="/portal/posts/{{$p->id}}">Edit post</a>@endif
+@if($p->live)<a href="{{\App\Http\Controllers\PostController::url($p)}}" target="_blank" rel="noopener">{{__('View live page')}} ↗</a>@endif
+@if(auth()->user()->admin||$rev->state!=='pending')<a href="/portal/posts/{{$p->id}}">{{__('Edit post')}}</a>@endif
 @if(auth()->user()->admin)
 <form class="stack" action="/portal/posts/{{$p->id}}/decision" method="post">@csrf<input type="hidden" name="version" value="{{$rev->id}}">
-@if($rev->state==='pending')<label>Feedback for the author<textarea name="feedback"></textarea></label>
-<div class="row"><button class="soft" name="action" value="returned">Request changes</button>
-<button class="btn" name="action" value="published" data-confirm="Publish this version?">Publish</button></div>@endif
-@if($p->live)<button name="action" value="withdrawn" data-confirm="Remove this post from the website?">Move to draft</button>@endif</form>
+@if($rev->state==='pending')<label>{{__('Feedback for the author')}}<textarea name="feedback"></textarea></label>
+<div class="row"><button class="soft" name="action" value="returned">{{__('Request changes')}}</button>
+<button class="btn" name="action" value="published" data-confirm="{{__('Publish this version?')}}">{{__('Publish')}}</button></div>@endif
+@if($p->live)<button name="action" value="withdrawn" data-confirm="{{__('Remove this post from the website?')}}">{{__('Move to draft')}}</button>@endif</form>
 @elseif($rev->state==='draft')
-<form method="post" action="/portal/posts/{{$p->id}}/submit">@csrf<input type="hidden" name="version" value="{{$rev->id}}"><button class="btn">Send for review</button></form>
+<form method="post" action="/portal/posts/{{$p->id}}/submit">@csrf<input type="hidden" name="version" value="{{$rev->id}}"><button class="btn">{{__('Send for review')}}</button></form>
 @endif
-@if($media->count() && \App\Settings::permissions())<details><summary>Permission to publish ({{$media->count()}})</summary>@foreach($media as $m)<p>{{$m->name}} · record {{$m->permission ?: 'missing'}} · {{$m->revoked_at?'Revoked':(\App\MediaAccess::available($m)?'valid until ':'expired ').$m->expires}}</p>@endforeach</details>@endif
-<h2>Revision history</h2>
-@foreach($history as $event)<details><summary>{{$event->created_at}} · {{$event->name}} · {{$event->state}}</summary>
+@if($media->count() && \App\Settings::permissions())<details><summary>{{__('Permission to publish (:count)', ['count' => $media->count()])}}</summary>@foreach($media as $m)<p>{{$m->name}} · {{__('record :record', ['record' => $m->permission ?: __('missing')])}} · {{$m->revoked_at?__('Revoked'):__(\App\MediaAccess::available($m)?'valid until :date':'expired :date', ['date' => $m->expires])}}</p>@endforeach</details>@endif
+<h2>{{__('Revision history')}}</h2>
+@foreach($history as $event)<details><summary>{{$event->created_at}} · {{$event->name}} · {{__(\App\Http\Controllers\PostController::STATES[$event->state] ?? $event->state)}}</summary>
 <strong>{{$event->title}}</strong><p>{{$event->feedback}}</p>@foreach(json_decode($event->content)->blocks as $b)<p>{{$b->text}}</p>@endforeach</details>@endforeach
 </div>@else</div></div>@endif</div>
 @endsection

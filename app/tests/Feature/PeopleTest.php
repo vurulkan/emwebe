@@ -71,7 +71,7 @@ class PeopleTest extends TestCase
 
         $post = DB::table('posts')->insertGetId(['user_id' => $this->teacher->id, 'school_id' => 2, 'kind' => 'news', 'slug' => 'kept-post', 'created_at' => now(), 'updated_at' => now()]);
         $email = $this->teacher->email;
-        $this->delete("/people/{$this->teacher->id}")->assertRedirect('/people')->assertSessionHas('status', "Tina Teacher's account was deleted.");
+        $this->delete("/people/{$this->teacher->id}")->assertRedirect('/people')->assertSessionHas('status', 'Tina Teacher’s account was deleted.');
         $gone = $this->teacher->fresh();
         $this->assertSame('Deleted user', $gone->name);
         $this->assertFalse((bool) $gone->active);

@@ -24,7 +24,7 @@ class MaintenanceController extends Controller
     {
         $count = Maintenance::import(Maintenance::inventory(false));
 
-        return redirect('/portal/maintenance')->with('status', "$count new or reopened inventory tasks.");
+        return redirect('/portal/maintenance')->with('status', __(':count new or reopened inventory tasks.', ['count' => $count]));
     }
 
     public function platform(Request $request): RedirectResponse
@@ -36,8 +36,8 @@ class MaintenanceController extends Controller
             'duplicates' => 'required|integer|min:0|lte:events',
             'source' => 'required|string|max:500',
         ], [
-            'month.before_or_equal' => 'Record totals for the current or an earlier month.',
-            'duplicates.lte' => 'Overlapping events cannot exceed the platform total.',
+            'month.before_or_equal' => __('Record totals for the current or an earlier month.'),
+            'duplicates.lte' => __('Overlapping events cannot exceed the platform total.'),
         ]);
         DB::table('platform_counts')->upsert(
             [['platform' => trim($data['platform']), 'month' => $data['month'], 'events' => $data['events'], 'duplicates' => $data['duplicates'], 'source' => $data['source'], 'user_id' => $request->user()->id, 'created_at' => now(), 'updated_at' => now()]],
@@ -45,7 +45,7 @@ class MaintenanceController extends Controller
             ['events', 'duplicates', 'source', 'user_id', 'updated_at'],
         );
 
-        return redirect('/portal/maintenance#platforms')->with('status', 'Platform total saved.');
+        return redirect('/portal/maintenance#platforms')->with('status', __('Platform total saved.'));
     }
 
     public function update(Request $request, int $id): RedirectResponse
@@ -65,7 +65,7 @@ class MaintenanceController extends Controller
             $changed = DB::table('maintenance_tasks')->where('id', $id)->where('version', $data['version'])->update([
                 'owner' => $data['owner'], 'due' => $due, 'version' => DB::raw('version + 1'),
             ]);
-            abort_unless($changed, 409, 'Task changed. Reload the register before saving.');
+            abort_unless($changed, 409, __('Task changed. Reload the register before saving.'));
             if ($complete) {
                 DB::table('maintenance_checks')->insert([
                     'task_id' => $id, 'user_id' => $request->user()->id, 'owner' => $data['owner'],
@@ -74,6 +74,6 @@ class MaintenanceController extends Controller
             }
         });
 
-        return redirect('/portal/maintenance')->with('status', $complete ? 'Check recorded.' : 'Plan updated.');
+        return redirect('/portal/maintenance')->with('status', __($complete ? 'Check recorded.' : 'Plan updated.'));
     }
 }

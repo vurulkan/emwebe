@@ -10,10 +10,10 @@ use ZipArchive;
 
 final class MediaUpload
 {
-    private function ensure(bool $ok, string $message = 'The file is damaged or its contents do not match the extension.'): void
+    private function ensure(bool $ok, ?string $message = null): void
     {
         if (! $ok) {
-            throw ValidationException::withMessages(['file' => $message]);
+            throw ValidationException::withMessages(['file' => $message ?? __('The file is damaged or its contents do not match the extension.')]);
         }
     }
 
@@ -39,9 +39,9 @@ final class MediaUpload
 
     public function youtube(string $url): array
     {
-        $this->ensure(str_starts_with(strtolower(trim($url)), 'https://'), 'Use an HTTPS YouTube link.');
+        $this->ensure(str_starts_with(strtolower(trim($url)), 'https://'), __('Use an HTTPS YouTube link.'));
         $id = self::youtubeId($url);
-        $this->ensure($id !== null, 'Enter a valid YouTube video link.');
+        $this->ensure($id !== null, __('Enter a valid YouTube video link.'));
 
         return ['kind' => 'youtube', 'youtube' => $id, 'name' => 'YouTube · '.$id, 'bytes' => 0];
     }
@@ -65,15 +65,15 @@ final class MediaUpload
         $ext = strtolower($file->getClientOriginalExtension());
         $mime = $file->getMimeType();
         $head = file_get_contents($source, false, null, 0, 1024);
-        $this->ensure(in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'mp4', 'pdf', 'docx', 'pptx', 'doc', 'ppt'], true), 'Choose a photo, MP4, PDF, Word or PowerPoint file.');
-        $this->run([config('media.scanner'), '--stream', '--no-summary', $source], 'Security scan failed. Check the file or contact your administrator.');
+        $this->ensure(in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'mp4', 'pdf', 'docx', 'pptx', 'doc', 'ppt'], true), __('Choose a photo, MP4, PDF, Word or PowerPoint file.'));
+        $this->run([config('media.scanner'), '--stream', '--no-summary', $source], __('Security scan failed. Check the file or contact your administrator.'));
         $disk = Storage::disk('local');
         $thumb = null;
         $kind = 'file';
         if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'])) {
             $expected = 'image/'.($ext === 'jpg' ? 'jpeg' : $ext);
             $info = @getimagesize($source);
-            $this->ensure($info && $mime === $expected && $info['mime'] === $mime && $info[0] * $info[1] <= 16000000, 'Choose a valid photo of up to 16 megapixels.');
+            $this->ensure($info && $mime === $expected && $info['mime'] === $mime && $info[0] * $info[1] <= 16000000, __('Choose a valid photo of up to 16 megapixels.'));
             $photo = match ($mime) {
                 'image/jpeg' => @imagecreatefromjpeg($source),
                 'image/png' => @imagecreatefrompng($source),
@@ -104,12 +104,12 @@ final class MediaUpload
                 ob_start();
                 imagejpeg($canvas, null, 87);
                 $jpeg = ob_get_clean();
-                $this->ensure($jpeg && $disk->put($target, $jpeg), 'Could not save the photo.');
+                $this->ensure($jpeg && $disk->put($target, $jpeg), __('Could not save the photo.'));
                 unset($canvas);
             }
         } else {
             if ($ext === 'mp4') {
-                $this->ensure($mime === 'video/mp4' && substr($head, 4, 4) === 'ftyp', 'Choose an MP4 video with H.264 and AAC.');
+                $this->ensure($mime === 'video/mp4' && substr($head, 4, 4) === 'ftyp', __('Choose an MP4 video with H.264 and AAC.'));
                 $kind = 'video';
                 if (config('media.ffmpeg')) {
                     $out = $this->run(['ffprobe', '-v', 'error', '-protocol_whitelist', 'file', '-f', 'mov', '-show_entries', 'stream=codec_name,codec_type:format=duration', '-of', 'json', $source], 'Cannot read this MP4.');
@@ -139,7 +139,7 @@ final class MediaUpload
                 $this->ensure(in_array($mime, [$expected, 'application/x-ole-storage', 'application/CDFV2']) && str_starts_with($head, hex2bin('d0cf11e0a1b11ae1')) && str_contains(file_get_contents($source), $marker));
                 $mime = $expected;
             }
-            $this->ensure($disk->put($path, fopen($source, 'rb')), 'Could not store this file.');
+            $this->ensure($disk->put($path, fopen($source, 'rb')), __('Could not store this file.'));
         }
         $bytes = $disk->size($path);
 

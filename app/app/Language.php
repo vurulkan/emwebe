@@ -2,7 +2,9 @@
 
 namespace App;
 
+use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\HtmlString;
 
 final class Language
 {
@@ -59,6 +61,39 @@ final class Language
         $remembered = $request->cookie(self::COOKIE);
 
         return in_array($remembered, self::enabled(), true) ? $remembered : $request->getPreferredLanguage(self::enabled());
+    }
+
+    /** Language of a partner country (countries.code); Greece is gr, its language el. */
+    public static function forCountry(?string $country): string
+    {
+        $code = $country === 'gr' ? 'el' : (string) $country;
+
+        return in_array($code, self::enabled(), true) ? $code : 'en';
+    }
+
+    /**
+     * Run a callback, such as sending an email, in another language.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $callback
+     * @return T
+     */
+    public static function using(?string $locale, Closure $callback): mixed
+    {
+        $previous = app()->getLocale();
+        app()->setLocale(in_array($locale, self::enabled(), true) ? $locale : 'en');
+        try {
+            return $callback();
+        } finally {
+            app()->setLocale($previous);
+        }
+    }
+
+    /** Translated text that may mark words with <strong> or <em>; everything else stays escaped. */
+    public static function rich(string $key, array $replace = []): HtmlString
+    {
+        return new HtmlString(preg_replace('#&lt;(/?)(strong|em)&gt;#', '<$1$2>', e(__($key, $replace))));
     }
 
     /** Search engines and link previews always get the address they asked for. */

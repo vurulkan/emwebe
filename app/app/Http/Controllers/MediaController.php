@@ -68,7 +68,7 @@ class MediaController extends Controller
                 $live = $post->revision === $post->live;
                 $allowed = auth()->id() === $post->user_id || (auth()->user()->admin && $post->state !== 'draft');
 
-                return ['title' => $allowed || $live ? $post->title : 'Private post #'.$post->id, 'state' => $live ? 'Published' : ucfirst($post->state),
+                return ['title' => $allowed || $live ? $post->title : __('Private post #:id', ['id' => $post->id]), 'live' => (bool) $live, 'state' => __($live ? 'Published' : (PostController::STATES[$post->state] ?? ucfirst($post->state))),
                     'url' => $live ? PostController::url($post) : ($allowed ? "/portal/posts/$post->id/preview" : null)];
             })->values();
             $m->canDelete = $m->uses->isEmpty() && (auth()->user()->admin || auth()->id() === $m->author_id);
@@ -93,13 +93,13 @@ class MediaController extends Controller
                 $r->validate(['captions' => 'accepted']);
             }
             if (in_array($meta['kind'], ['video', 'youtube']) && empty($data['transcript'])) {
-                throw ValidationException::withMessages(['transcript' => 'Add a transcript or a description of the silent video.']);
+                throw ValidationException::withMessages(['transcript' => __('Add a transcript or a description of the silent video.')]);
             }
             unset($data['file'],$data['url']);
             $id = DB::transaction(function () use ($school, $meta, $path, $data) {
                 DB::table('schools')->lockForUpdate()->find($school);
                 if (DB::table('media')->where('school_id', $school)->sum('bytes') + $meta['bytes'] > config('media.quota_mb') * 1048576) {
-                    throw ValidationException::withMessages(['file' => 'School storage limit reached.']);
+                    throw ValidationException::withMessages(['file' => __('School storage limit reached.')]);
                 }
 
                 return DB::table('media')->insertGetId($data + $meta + ['path' => $path, 'author_id' => auth()->id(), 'created_at' => now()]);

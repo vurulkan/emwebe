@@ -326,7 +326,7 @@ class PortalTest extends TestCase
         $this->asUser($this->teacher)->post('/portal/posts', ['title' => 'Spring news'] + $this->entry())->assertRedirect();
         $this->post('/portal/posts', ['title' => 'Clay activity', 'school_id' => 1] + $this->entry('activities'))->assertRedirect();
         $this->get('/portal')->assertOk()->assertSee('Spring news')->assertSee('Clay activity')->assertSee('2 posts')->assertSee('All schools');
-        $this->get('/portal?kind=activities')->assertSee('Clay activity')->assertDontSee('Spring news')->assertSee('match your filters')->assertSee('Clear');
+        $this->get('/portal?kind=activities')->assertSee('Clay activity')->assertDontSee('Spring news')->assertSee('1 post matches your filters')->assertSee('Clear');
         $this->get('/portal?school=2')->assertSee('Spring news')->assertDontSee('Clay activity');
         $this->get('/portal?state=pending')->assertSee('No posts match these filters');
         $this->get('/portal?school=3')->assertSessionHasErrors('school');

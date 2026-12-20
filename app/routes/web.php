@@ -5,6 +5,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\MediaController as Media;
 use App\Http\Controllers\Member;
+use App\Http\Controllers\PortalLanguage;
 use App\Http\Controllers\PostController as Post;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SiteLanguage;
@@ -14,7 +15,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/storage/{path}', fn () => abort(403))->where('path', '.*');
 Route::get('/published-media/{id}/{variant?}', [Media::class, 'file'])->whereNumber('id')->where('variant', 'thumb')->name('published-media');
-Route::middleware('guest')->group(function () {
+Route::middleware(['guest', PortalLanguage::class])->group(function () {
     Route::view('/login', 'access', ['mode' => 'login'])->name('login');
     Route::view('/verify', 'access', ['mode' => 'verify']);
     Route::view('/forgot', 'access', ['mode' => 'forgot']);
@@ -24,10 +25,12 @@ Route::middleware('guest')->group(function () {
     }
 });
 Route::post('/logout', [Access::class, 'logout'])->middleware('auth');
-Route::middleware(['auth', 'auth.session', Member::class])->group(function () {
+// PortalLanguage runs before Member so its redirects and messages use the person's language.
+Route::middleware(['auth', 'auth.session', PortalLanguage::class, Member::class])->group(function () {
     Route::get('/portal', [Post::class, 'dashboard'])->name('dashboard');
     Route::get('/media/{id}/{variant?}', [Media::class, 'file'])->whereNumber('id')->where('variant', 'thumb');
     Route::get('/portal/account', [AccountController::class, 'index'])->middleware('cache.headers:private;no_store');
+    Route::post('/portal/account/language', [AccountController::class, 'language']);
     Route::post('/portal/account/two-factor', [AccountController::class, 'start']);
     Route::post('/portal/account/two-factor/confirm', [AccountController::class, 'confirm'])->middleware('throttle:10,1');
     Route::post('/portal/account/two-factor/cancel', [AccountController::class, 'cancel']);

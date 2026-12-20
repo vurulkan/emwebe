@@ -1,6 +1,6 @@
 @php($src=($private?'/media/':'/published-media/').$m->id)
 @if(!\App\MediaAccess::available($m))
-@if($private)<p class="notice">Permission unavailable · {{$m->name}}. Remove this attachment before submitting.</p>@endif
+@if($private)<p class="notice">{{__('Permission unavailable · :name. Remove this attachment before submitting.', ['name' => $m->name])}}</p>@endif
 @elseif($m->kind==='image')
 <button type="button" class="photo-link" aria-haspopup="dialog" aria-label="{{__('Enlarge photo · :description', ['description' => $m->description])}}" data-photo-index="{{$photos->search($m->id)}}">
 <img loading="{{($priority??false)?'eager':'lazy'}}"  src="{{$src}}" alt="{{$m->description}}">

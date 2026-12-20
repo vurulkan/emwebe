@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Language;
 use App\Models\User;
 use App\Settings;
 use App\TwoFactor;
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Throwable;
 
 class AccessController extends Controller
@@ -21,11 +23,11 @@ class AccessController extends Controller
         $d = $r->validate(['email' => 'required|email', 'password' => 'required|string']);
         $r->session()->forget('challenge');
         if (! Auth::validate($d + ['active' => true])) {
-            return back()->withErrors(['email' => 'Check your email and password.']);
+            return back()->withErrors(['email' => __('Check your email and password.')]);
         }
         $user = User::whereEmail($d['email'])->firstOrFail();
         if (! $user->email_verified_at) {
-            return back()->withErrors(['email' => 'Complete your invitation first.']);
+            return back()->withErrors(['email' => __('Complete your invitation first.')]);
         }
         $fingerprint = hash('sha256', $user->password);
         if (TwoFactor::enabled($user)) {
@@ -39,12 +41,12 @@ class AccessController extends Controller
             $r->session()->regenerate();
             $r->session()->put('challenge', ['type' => 'email', 'user' => $user->id, 'code' => Hash::make($code), 'expires' => now()->getTimestamp() + 300, 'password' => $fingerprint]);
             try {
-                Mail::raw("Your EmWeBe sign-in code is $code. It expires in five minutes.", fn ($m) => $m->to($user->email)->subject('EmWeBe sign-in'));
+                Language::using($user->preferredLocale() ?? app()->getLocale(), fn () => Mail::raw(__('Your EmWeBe sign-in code is :code. It expires in five minutes.', ['code' => $code]), fn ($m) => $m->to($user->email)->subject(__('EmWeBe sign-in'))));
             } catch (Throwable $e) {
                 report($e);
                 $r->session()->forget('challenge');
 
-                return back()->withErrors(['email' => 'We could not email your sign-in code. Ask the site administrator to check the mail settings.']);
+                return back()->withErrors(['email' => __('We could not email your sign-in code. Ask the site administrator to check the mail settings.')]);
             }
 
             return redirect('/verify');
@@ -77,17 +79,17 @@ class AccessController extends Controller
                 if (TwoFactor::useRecoveryCode($user, $code)) {
                     $left = count($user->two_factor_recovery ?? []);
 
-                    return $this->enter($user)->with('status', "You used a recovery code. $left left. Create new codes in Account if you are running low.");
+                    return $this->enter($user)->with('status', __('You used a recovery code. :count left. Create new codes in Account if you are running low.', ['count' => $left]));
                 }
                 if (++$challenge['attempts'] < 5) {
                     $r->session()->put('challenge', $challenge);
 
-                    return redirect('/verify')->withErrors(['code' => 'That code did not work. Check the time on your phone and try the newest code.']);
+                    return redirect('/verify')->withErrors(['code' => __('That code did not work. Check the time on your phone and try the newest code.')]);
                 }
             }
         }
 
-        return redirect('/login')->withErrors(['code' => 'Invalid or expired code. Sign in again.']);
+        return redirect('/login')->withErrors(['code' => __('Invalid or expired code. Sign in again.')]);
     }
 
     public function logout(Request $r)
@@ -104,7 +106,7 @@ class AccessController extends Controller
         $email = $r->validate(['email' => 'required|email']);
         Password::sendResetLink($email + ['active' => true]);
 
-        return back()->with('status', 'If your account is active, check your email.');
+        return back()->with('status', __('If your account is active, check your email.'));
     }
 
     public function reset(Request $r)
@@ -122,24 +124,25 @@ class AccessController extends Controller
             });
         });
 
-        return $result === Password::PASSWORD_RESET ? redirect('/login')->with('status', 'Password saved. Sign in to continue.') : back()->withErrors(['email' => __($result)]);
+        return $result === Password::PASSWORD_RESET ? redirect('/login')->with('status', __('Password saved. Sign in to continue.')) : back()->withErrors(['email' => __($result)]);
     }
 
     public function people()
     {
         return view('people', [
             'people' => User::whereNull('deleted_at')->orderByDesc('active')->orderByDesc('admin')->orderBy('name')->get(),
-            'schools' => DB::table('schools')->orderBy('city')->get(),
+            'schools' => DB::table('schools')->join('countries', 'countries.id', '=', 'schools.country_id')->orderBy('city')->get(['schools.*', 'countries.code']),
             'members' => DB::table('memberships')->get()->groupBy('user_id'),
         ]);
     }
 
     public function invite(Request $r)
     {
-        $d = $r->validate(['name' => 'required|string|max:120', 'email' => 'required|email|max:254|unique:users', 'role' => 'required|in:admin,teacher', 'schools' => 'required_if:role,teacher|array', 'schools.*' => 'integer|distinct|exists:schools,id'], ['schools.required_if' => 'Choose at least one school for a teacher.']);
+        $d = $r->validate(['name' => 'required|string|max:120', 'email' => 'required|email|max:254|unique:users', 'role' => 'required|in:admin,teacher', 'schools' => 'required_if:role,teacher|array', 'schools.*' => 'integer|distinct|exists:schools,id', 'locale' => ['nullable', Rule::in(Language::enabled())]], ['schools.required_if' => __('Choose at least one school for a teacher.')]);
         $user = DB::transaction(function () use ($d) {
             $user = new User(['name' => $d['name'], 'email' => strtolower($d['email']), 'password' => Str::random(60)]);
             $user->admin = $d['role'] === 'admin';
+            $user->locale = $d['locale'] ?? Language::forCountry(DB::table('schools')->join('countries', 'countries.id', '=', 'schools.country_id')->where('schools.id', $d['schools'][0] ?? 0)->value('countries.code'));
             $user->save();
             foreach ($d['role'] === 'teacher' ? $d['schools'] : [] as $school) {
                 DB::table('memberships')->insert(['user_id' => $user->id, 'school_id' => $school]);
@@ -149,7 +152,7 @@ class AccessController extends Controller
         });
         Password::sendResetLink(['email' => $user->email]);
 
-        return back()->with('status', "Invitation sent to $user->email.");
+        return back()->with('status', __('Invitation sent to :email.', ['email' => $user->email]));
     }
 
     public function resend(User $user)
@@ -157,7 +160,7 @@ class AccessController extends Controller
         abort_if($user->deleted_at || ! $user->active, 404);
         Password::sendResetLink(['email' => $user->email]);
 
-        return back()->with('status', $user->email_verified_at ? "Password link sent to $user->email." : "Invitation sent again to $user->email.");
+        return back()->with('status', __($user->email_verified_at ? 'Password link sent to :email.' : 'Invitation sent again to :email.', ['email' => $user->email]));
     }
 
     public function addSchool(Request $r, User $user)
@@ -166,14 +169,14 @@ class AccessController extends Controller
         $d = $r->validate(['school_id' => 'required|integer|exists:schools,id']);
         DB::table('memberships')->insertOrIgnore(['user_id' => $user->id, 'school_id' => $d['school_id']]);
 
-        return back()->with('status', "$user->name can now work for ".DB::table('schools')->where('id', $d['school_id'])->value('city').'.');
+        return back()->with('status', __(':name can now work for :city.', ['name' => $user->name, 'city' => DB::table('schools')->where('id', $d['school_id'])->value('city')]));
     }
 
     public function removeSchool(User $user, int $school)
     {
         DB::table('memberships')->where(['user_id' => $user->id, 'school_id' => $school])->delete();
 
-        return back()->with('status', "$user->name no longer works for ".DB::table('schools')->where('id', $school)->value('city').'.');
+        return back()->with('status', __(':name no longer works for :city.', ['name' => $user->name, 'city' => DB::table('schools')->where('id', $school)->value('city')]));
     }
 
     public function role(Request $r, User $user)
@@ -189,7 +192,7 @@ class AccessController extends Controller
             DB::table('sessions')->where('user_id', $user->id)->delete();
         });
 
-        return back()->with('status', "$user->name is now ".($admin ? 'an administrator.' : 'a teacher.'));
+        return back()->with('status', __($admin ? ':name is now an administrator.' : ':name is now a teacher.', ['name' => $user->name]));
     }
 
     public function disable(User $user)
@@ -202,7 +205,7 @@ class AccessController extends Controller
             Password::deleteToken($user);
         });
 
-        return redirect('/people')->with('status', "$user->name can no longer sign in.");
+        return redirect('/people')->with('status', __(':name can no longer sign in.', ['name' => $user->name]));
     }
 
     public function enable(User $user)
@@ -211,7 +214,7 @@ class AccessController extends Controller
         $user->active = true;
         $user->save();
 
-        return redirect('/people')->with('status', "$user->name can sign in again.");
+        return redirect('/people')->with('status', __(':name can sign in again.', ['name' => $user->name]));
     }
 
     /**
@@ -243,7 +246,7 @@ class AccessController extends Controller
             $user->save();
         });
 
-        return redirect('/people')->with('status', "$name's account was deleted.");
+        return redirect('/people')->with('status', __(':name’s account was deleted.', ['name' => $name]));
     }
 
     public function resetTwoFactor(User $user)
@@ -252,7 +255,7 @@ class AccessController extends Controller
         $user->forceFill(['two_factor_secret' => null, 'two_factor_recovery' => null, 'two_factor_confirmed_at' => null])->save();
         DB::table('sessions')->where('user_id', $user->id)->delete();
 
-        return back()->with('status', "Two-factor sign-in was reset for $user->name. They can set it up again in Account.");
+        return back()->with('status', __('Two-factor sign-in was reset for :name. They can set it up again in Account.', ['name' => $user->name]));
     }
 
     private function keepAdministrator(User $user): void
