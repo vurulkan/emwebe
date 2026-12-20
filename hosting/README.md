@@ -16,7 +16,7 @@ Bu işlem `dist/EmWeBe-hosting.zip` üretir. Aynı klasördeki zaman damgalı di
 
 ## 2. Paneli ve klasörleri hazırla
 
-- PHP 8.3 veya 8.4, MySQL 8, HTTPS ve Apache uyumlu URL yönlendirme (.htaccess) kullan. PHP uzantıları arasında PDO MySQL, mbstring, OpenSSL, ctype, fileinfo, XML, DOM, curl, tokenizer ve session bulunmalı.
+- PHP 8.3 veya 8.4, MySQL 8, HTTPS ve Apache uyumlu URL yönlendirme (.htaccess) kullan. PHP uzantıları arasında PDO MySQL, mbstring, OpenSSL, ctype, fileinfo, XML, DOM, curl, tokenizer, session ve iconv bulunmalı. iconv, iki adımlı giriş kurulumundaki QR kodu için gerekir.
 - Var olan bir site varsa önce dosya ve veritabanı yedeğini al. Boş bir site kökü ve boş bir veritabanı seç. Panelden MySQL kullanıcısını oluştur ve yalnız bu veritabanı için yetkilendir.
 - Arşivi bilgisayarında aç. FTP veya dosya yöneticisiyle **emwebe** klasörünü web kökünün bir üstüne, **public_html** ile yan yana koy. **public_html içindekileri** alan adının belge köküne taşı. Gizli dosyaların da aktarıldığından emin ol.
 
