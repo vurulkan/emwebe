@@ -63,10 +63,12 @@ class MediaTest extends TestCase
         $blocks = [['type' => 'paragraph', 'text' => 'Start here'], ['type' => 'gallery', 'text' => '1,2'], ['type' => 'paragraph', 'text' => 'Next step'], $video, $doc, $doc];
         $this->postJson('/portal/posts', ['intent' => 'draft', 'kind' => 'news', 'school_id' => 2, 'title' => 'Before', 'blocks' => $blocks, 'cover' => 1])->assertOk();
         $this->get('/portal/posts/1')->assertOk()->assertSee('ball.jpg');
-        $this->get('/portal/posts/1/preview')->assertOk()->assertSeeInOrder(['Start here', '/media/2', 'Next step', 'Watch on YouTube', 'Photo gallery', 'Video gallery', 'Files', 'guide.pdf']);
+        $this->get('/portal/posts/1/preview')->assertOk()->assertSeeInOrder(['Start here', '/media/2', 'Next step', 'Watch on YouTube', 'Photo gallery', 'Files', 'guide.pdf']);
         $url = $this->publish($blocks, 1, 1);
-        $html = $this->get($url)->assertOk()->assertDontSee('school-ref-42')->assertSeeInOrder(['Start here', '/published-media/2', 'Next step', 'Watch on YouTube', 'Photo gallery', 'Video gallery', 'Files', 'guide.pdf'])->getContent();
+        $html = $this->get($url)->assertOk()->assertDontSee('school-ref-42')->assertSeeInOrder(['Start here', '/published-media/2', 'Next step', 'Watch on YouTube', 'Photo gallery', 'Files', 'guide.pdf'])->getContent();
         $this->assertSame(1, substr_count($html, 'guide.pdf'), 'A file block is listed once under Files, not inline.');
+        $this->assertSame(1, substr_count($html, 'data-youtube='), 'A video placed in the text is not repeated in the Video gallery.');
+        $this->assertStringNotContainsString('Video gallery', $html);
         $this->assertSame(2, substr_count($html, 'data-photo-index="1"'));
         $this->get('/published-media/1/thumb')->assertOk()->assertHeader('cache-control', 'no-store, private');
         $other = $this->publish([$doc]);
