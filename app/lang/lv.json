@@ -1,4 +1,13 @@
 {
+    "Media descriptions and transcripts": "Multivides apraksti un atšifrējumi",
+    "Missing media translations": "Trūkstošie multivides tekstu tulkojumi",
+    "If you leave a field blank, readers will see the English text when available.": "Ja lauku atstāsiet tukšu, lasītāji redzēs tekstu angļu valodā, ja tas ir pieejams.",
+    "Use library text": "Izmantot bibliotēkas tekstu",
+    "Edit library text": "Rediģēt bibliotēkas tekstu",
+    "Save text": "Saglabāt tekstu",
+    "The text has changed. Reopen the file to see the latest version.": "Teksts ir mainīts. Lai redzētu jaunāko versiju, vēlreiz atveriet failu.",
+    "Enter the English text here. To update a post, use the library text in its editor and submit it for review.": "Šeit ievadiet tekstu angļu valodā. Lai atjauninātu ierakstu, tā redaktorā izvēlieties “Izmantot bibliotēkas tekstu” un nosūtiet ierakstu pārskatīšanai.",
+    "Enter descriptions and transcripts in English. Translate them in each language tab of the post.": "Ievadiet aprakstus un atšifrējumus angļu valodā. Tulkojumus pievienojiet attiecīgajās ieraksta valodu cilnēs.",
     "Sign in": "Pieteikties",
     "Two-factor sign-in": "Divpakāpju pieteikšanās",
     "Check your email": "Pārbaudiet e-pastu",

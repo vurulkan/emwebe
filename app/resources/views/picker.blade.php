@@ -39,6 +39,7 @@
 <p class="hint" id="consentHelp">{{$consentHelp}}</p>
 </fieldset>
 @endif
+<p class="hint">{{__('Enter descriptions and transcripts in English. Translate them in each language tab of the post.')}}</p>
 <div class="stack" id="queue"></div>
 </div>
 <div class="dialog-foot"><span></span><button type="button" class="soft" data-close>{{__('Cancel')}}</button><button class="btn" id="startUpload">{{__('Upload')}}</button></div>

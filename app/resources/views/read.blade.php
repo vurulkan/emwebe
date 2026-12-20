@@ -37,7 +37,7 @@
 @break
 @case('heading')<h2{{$text ?? ''}}>{{$block['text']}}</h2>@break
 @case('link')@php($videoId=\App\MediaUpload::youtubeId($block['text']))
-@if($videoId)@unless($shownVideos->contains($videoId)) @include('youtube',['id'=>$videoId,'title'=>__('YouTube video')]) @php($shownVideos->push($videoId)) @endunless @break @endif<a href="{{$block['text']}}" target="_blank" rel="noopener noreferrer">{{$block['text']}} ↗</a>@break
+@if($videoId)@unless($shownVideos->contains($videoId)) @include('youtube',['id'=>$videoId,'videoText'=>\App\MediaText::display($data,$p->locale,'yt_'.$videoId)]) @php($shownVideos->push($videoId)) @endunless @break @endif<a href="{{$block['text']}}" target="_blank" rel="noopener noreferrer">{{$block['text']}} ↗</a>@break
 @case('list')<ol{{$text ?? ''}}>@foreach(explode("\n",$block['text']) as $line)<li>{{$line}}</li>@endforeach</ol>@break
 @default<p class="story"{{$text ?? ''}}>{{$block['text']}}</p>
 @endswitch

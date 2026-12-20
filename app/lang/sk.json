@@ -1,4 +1,13 @@
 {
+    "Media descriptions and transcripts": "Popisy médií a prepisy",
+    "Missing media translations": "Chýbajúce preklady textov k médiám",
+    "If you leave a field blank, readers will see the English text when available.": "Ak necháte pole prázdne, čitatelia uvidia anglický text, ak je k dispozícii.",
+    "Use library text": "Použiť text z knižnice",
+    "Edit library text": "Upraviť text v knižnici",
+    "Save text": "Uložiť text",
+    "The text has changed. Reopen the file to see the latest version.": "Text sa zmenil. Najnovšiu verziu zobrazíte opätovným otvorením súboru.",
+    "Enter the English text here. To update a post, use the library text in its editor and submit it for review.": "Sem zadajte anglický text. Ak chcete aktualizovať príspevok, v jeho editore vyberte „Použiť text z knižnice“ a odošlite príspevok na kontrolu.",
+    "Enter descriptions and transcripts in English. Translate them in each language tab of the post.": "Popisy a prepisy zadajte v angličtine. Preklady doplňte na kartách jednotlivých jazykov v príspevku.",
     "Sign in": "Prihlásiť sa",
     "Two-factor sign-in": "Dvojfaktorové prihlásenie",
     "Check your email": "Skontrolujte e-mail",

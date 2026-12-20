@@ -110,10 +110,9 @@ function setup(form) {
         row.querySelector('textarea').placeholder = hints[row.querySelector('select').value] || '';
         row.querySelector('textarea').rows = row.querySelector('select').value === 'heading' || row.querySelector('select').value === 'link' ? 1 : 4;
     }
-    const youtubeLink = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)[\w-]{11}/;
     function videoNote(row) {
         let note = row.querySelector('.video-note');
-        const show = row.querySelector('select').value === 'link' && youtubeLink.test(row.querySelector('textarea').value);
+        const show = row.querySelector('select').value === 'link' && !!youtubeId(row.querySelector('textarea').value);
         if (show && !note) {
             note = element('p', '▶ ' + __('YouTube video · The player will appear here'), 'hint video-note');
             row.querySelector('textarea').after(note);
@@ -166,6 +165,8 @@ function setup(form) {
         if (!locked) view.append(remove);
     }
     renderCover();
+    const syncMedia = setupMediaTexts(form, blocks, locked, changed);
+    syncMedia();
     setupLibrary((items, mode) => {
         items.forEach((item) => (window.postMedia[item.id] = item));
         if (replacing) {
@@ -346,6 +347,7 @@ function setup(form) {
     kind.onchange();
     const autosave = form.querySelector('[value="draft"]');
     function changed() {
+        syncMedia();
         form.dataset.unsaved = 1;
         if (!autosave) return;
         dirty++;
@@ -403,6 +405,113 @@ function setup(form) {
             await pending;
             if (!failed) form.requestSubmit(e.submitter);
         }
+    };
+}
+
+function youtubeId(value) {
+    try {
+        const url = new URL(value);
+        if (url.protocol !== 'https:' || url.username || url.password || url.port) return;
+        let id;
+        if (url.hostname === 'youtu.be') id = url.pathname.slice(1);
+        if (['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(url.hostname))
+            id = url.pathname === '/watch' ? url.searchParams.get('v') : url.pathname.match(/^\/(?:embed|shorts)\/([^/]+)$/)?.[1];
+        if (id && /^[\w-]{11}$/.test(id)) return id;
+    } catch {
+        // The link is still being typed.
+    }
+}
+
+function textFields(box, item, values, language, required, id = null) {
+    const fields = {};
+    function add(key, title, limit, rows) {
+        const label = element('label', title);
+        const input = element('textarea');
+        input.rows = rows;
+        input.maxLength = limit;
+        input.lang = language;
+        input.required = required;
+        input.name = id ? `media_texts[${id}][${key}]` : key;
+        input.value = values[key] ?? '';
+        label.append(input);
+        box.append(label);
+        fields[key] = input;
+    }
+    add('description', item.kind === 'image' ? __('Description for screen readers') : __('Description'), 500, 2);
+    if (['video', 'youtube'].includes(item.kind))
+        add('transcript', __('Transcript or description of a video without sound'), 10000, 5);
+    return fields;
+}
+
+function setupMediaTexts(form, blocks, translating, changed) {
+    const panel = document.getElementById('mediaTexts');
+    const list = document.getElementById('mediaFields');
+    // Keep the actual inputs during removal/undo, but submit only the attached ones.
+    const cache = new Map();
+    let previous = '';
+    function editor(id) {
+        if (cache.has(id)) return cache.get(id);
+        const link = id.startsWith('yt_');
+        const item = link ? { kind: 'youtube', name: 'YouTube · ' + id.slice(3) } : window.postMedia[id];
+        const box = element('section', '', 'stack media-text');
+        const heading = element('h3', item.name);
+        heading.id = 'media-heading-' + id;
+        box.setAttribute('aria-labelledby', heading.id);
+        box.append(heading);
+        if (item.kind === 'image') {
+            const preview = mediaPreview(item);
+            preview.setAttribute('aria-hidden', 'true');
+            box.append(preview);
+        }
+        if (translating) {
+            const source = window.mediaSource[id] || item;
+            if (source.description || source.transcript) {
+                const reference = element('details', '', 'reference');
+                reference.lang = 'en';
+                reference.open = true;
+                reference.append(element('summary', 'English'));
+                for (const value of [source.description, source.transcript]) if (value) reference.append(element('p', value));
+                box.append(reference);
+            }
+        }
+        const values = window.mediaTexts[id] || (translating ? {} : item);
+        const fields = textFields(box, item, values, panel.dataset.language, !translating && !link, id);
+        if (!link && !translating) {
+            const apply = element('button', __('Use library text'), 'soft');
+            apply.type = 'button';
+            const update = () => (apply.hidden = Object.keys(fields).every((key) => fields[key].value === (window.postMedia[id][key] ?? '')));
+            apply.onclick = () => {
+                for (const [key, input] of Object.entries(fields)) input.value = window.postMedia[id][key] ?? '';
+                fields.description.focus();
+                update();
+                changed();
+            };
+            box.addEventListener('input', update);
+            box.addEventListener('librarytext', update);
+            box.append(apply);
+            update();
+        }
+        cache.set(id, box);
+        return box;
+    }
+    return () => {
+        const ids = new Set();
+        const add = (id) => { if (id && window.postMedia[id]) ids.add(id); };
+        add(form.elements.cover.value);
+        for (const row of blocks.children) {
+            const type = row.querySelector('select').value;
+            const text = row.querySelector('textarea').value;
+            if (type === 'media' || type === 'gallery') text.split(',').forEach(add);
+            if (type === 'link') {
+                const id = youtubeId(text);
+                if (id) ids.add('yt_' + id);
+            }
+        }
+        const key = [...ids].join(',');
+        if (key === previous) return;
+        previous = key;
+        panel.hidden = !ids.size;
+        list.replaceChildren(...Array.from(ids, editor));
     };
 }
 
@@ -587,6 +696,52 @@ function setupLibrary(insert) {
         if (m.transcript) fact(facts, __('Transcript'), m.transcript);
         const info = element('div', '', 'stack');
         info.append(facts);
+        if (m.canEdit) {
+            const edit = element('details', '', 'edit-media');
+            const fields = element('form', '', 'stack');
+            edit.append(element('summary', __('Edit library text')), fields);
+            fields.append(element('p', __('Enter the English text here. To update a post, use the library text in its editor and submit it for review.'), 'hint'));
+            textFields(fields, m, m, 'en', true);
+            const save = element('button', __('Save text'), 'btn');
+            const message = element('p', '', 'hint');
+            message.setAttribute('role', 'status');
+            fields.append(save, message);
+            fields.onsubmit = async (event) => {
+                event.preventDefault();
+                const data = Object.fromEntries(new FormData(fields));
+                save.disabled = true;
+                message.textContent = __('Saving…');
+                try {
+                    const result = await fetch('/portal/library/' + m.id, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, Accept: 'application/json' },
+                        body: JSON.stringify({ ...data, text_version: m.text_version }),
+                    });
+                    if (!result.ok) {
+                        message.textContent = result.status === 409
+                            ? __('The text has changed. Reopen the file to see the latest version.')
+                            : __('Save failed. Check your fields or reload the latest version.');
+                        if (result.status === 409) await load();
+                        return;
+                    }
+                    const saved = await result.json();
+                    Object.assign(m, saved);
+                    if (selected.has(m.id)) Object.assign(selected.get(m.id), saved);
+                    if (window.postMedia?.[m.id]) {
+                        Object.assign(window.postMedia[m.id], saved);
+                        document.getElementById('media-heading-' + m.id)?.parentElement.dispatchEvent(new Event('librarytext'));
+                    }
+                    if (body.contains(edit)) detail.close();
+                    await load();
+                    status(__('Saved'));
+                } catch {
+                    message.textContent = __('Could not update the file. Please try again.');
+                } finally {
+                    save.disabled = false;
+                }
+            };
+            info.append(edit);
+        }
         const state = consent(m);
         const asking = !!window.mediaPermissions;
         const permit = element('section', '', 'consent stack');

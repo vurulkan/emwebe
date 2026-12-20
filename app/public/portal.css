@@ -344,6 +344,12 @@ input[type='radio'] {
 .media-preview strong, .media-preview img { display: grid; place-items: center; object-fit: contain; width: 100%; height: 138px; border-radius: 12px; background: #f1edff; font-size: 1.3rem; color: #473683 }
 .media-preview strong { text-transform: uppercase; background: #fff1c6 }
 #coverView .media-preview { max-width: 210px }
+.media-text { border-top: 1px solid var(--line); padding-top: 16px; overflow-wrap: anywhere; min-width: 0 }
+.media-text h3 { margin: 0; font-size: 1.1rem }
+.media-text .media-preview { max-width: 220px }
+.media-text .media-preview span { display: none }
+.media-text textarea, .edit-media textarea { width: 100%; min-width: 0; resize: vertical }
+.edit-media summary { cursor: pointer; font-weight: 800; min-height: 44px; padding-block: 10px }
 .pager-row { justify-content: center }
 dialog.library-dialog, dialog.upload-dialog, dialog.detail-dialog { border: 0; border-radius: 22px; padding: 0; box-shadow: 0 24px 80px #1d164a40; color: var(--ink) }
 dialog.library-dialog { width: min(96vw, 1120px); height: min(92vh, 900px) }

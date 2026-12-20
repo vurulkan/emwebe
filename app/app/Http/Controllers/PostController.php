@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Language;
 use App\Maintenance;
 use App\MediaAccess;
+use App\MediaText;
 use App\ResourceUsage;
 use Illuminate\Http\Request;
 use Illuminate\Mail\Message;
@@ -368,21 +369,31 @@ class PostController extends Controller
             $mine = $versions->get($post->translation_group, collect())->keyBy('locale');
             $missing = [];
             $stale = [];
+            $mediaMissing = [];
+            $source = json_decode($post->content, true);
+            $hasMedia = MediaAccess::ids($source) || ! empty($source['media_texts']);
             foreach ($codes as $code) {
                 $version = $mine->get($code);
                 $open = $version ? '/portal/posts/'.$version->id.($version->state === 'pending' && ! $admin ? '/preview' : '') : "/portal/new?translate=$post->id&lang=$code";
                 if (! $version?->live) {
                     $missing[$code] = $open;
+                    if ($hasMedia) {
+                        $mediaMissing[$code] = $open;
+                    }
 
                     continue;
                 }
-                $basis = $bases->get(json_decode($version->content)->basis ?? 0);
+                $translation = json_decode($version->content, true);
+                if (MediaText::missing($translation)) {
+                    $mediaMissing[$code] = $open;
+                }
+                $basis = $bases->get($translation['basis'] ?? 0);
                 if (! $basis || $basis->title !== $post->title || $basis->content !== $post->content) {
                     $stale[$code] = $open;
                 }
             }
-            if ($missing || $stale) {
-                $rows[] = compact('post', 'missing', 'stale');
+            if ($missing || $stale || $mediaMissing) {
+                $rows[] = compact('post', 'missing', 'stale', 'mediaMissing');
             }
         }
 
@@ -414,7 +425,13 @@ class PostController extends Controller
             $changes = $this->changes($reference, $data['basis'] ?? null);
         }
 
-        $library = DB::table('media')->whereIn('school_id', $this->schools()->select('id'))->whereIn('id', MediaAccess::ids(['cover' => old('cover', $data['cover'] ?? null), 'blocks' => $english ? $data['blocks'] : old('blocks', $data['blocks'] ?? [])]))->get(['id', 'name', 'description', 'kind'])->keyBy('id');
+        $attached = MediaAccess::ids(['cover' => old('cover', $data['cover'] ?? null), 'blocks' => $english ? $data['blocks'] : old('blocks', $data['blocks'] ?? [])]);
+        $library = MediaText::library(array_unique([...$attached, ...MediaAccess::ids($reference ?? [])]), $this->schools()->select('id'));
+        $mediaSource = MediaText::reference($reference ?? $data, $library);
+        $mediaTexts = old('media_texts', $english ? ($data['media_texts'] ?? []) : $mediaSource);
+        foreach ($library as $item) {
+            unset($item->original_text);
+        }
 
         $tabs = [];
         $missing = [];
@@ -437,7 +454,7 @@ class PostController extends Controller
             }
         }
 
-        return view('editor', compact('source', 'language', 'tabs', 'missing', 'reference', 'leftover', 'changes') + ['library' => $library, 'p' => $p, 'rev' => $rev, 'data' => $data, 'schools' => $this->schools()->get(), 'selected' => $this->related(old('related', $data['related'] ?? []))->map(fn ($item) => ['id' => $item->id, 'title' => $item->title])]);
+        return view('editor', compact('source', 'language', 'tabs', 'missing', 'reference', 'leftover', 'changes', 'mediaSource', 'mediaTexts') + ['library' => $library, 'p' => $p, 'rev' => $rev, 'data' => $data, 'schools' => $this->schools()->get(), 'selected' => $this->related(old('related', $data['related'] ?? []))->map(fn ($item) => ['id' => $item->id, 'title' => $item->title])]);
     }
 
     public function preview(int $id)
@@ -457,6 +474,11 @@ class PostController extends Controller
         $ids = MediaAccess::ids($data);
         $rows = DB::table('media')->where('school_id', $p->school_id)->whereIn('id', $ids)->get()->keyBy('id');
         $media = collect($ids)->map(fn ($id) => $rows->get($id))->filter()->keyBy('id');
+        foreach ($media as $item) {
+            foreach (MediaText::display($data, $p->locale, $item->id, $item) as $field => $value) {
+                $item->$field = $value;
+            }
+        }
         $photos = $media->where('kind', 'image')->filter(fn ($m) => MediaAccess::available($m))->keys();
 
         return view('read', compact('media', 'photos', 'p', 'rev', 'data', 'private', 'related', 'history'));
@@ -533,7 +555,12 @@ class PostController extends Controller
                 'course','guidebook' => ['position' => 'required|integer|min:1'],
                 'padlet' => ['board' => 'required|in:1,2', 'url' => ['required', 'url:https', 'regex:~^https://(?:[a-z0-9-]+\.)*padlet\.com/~i']]
             };
-            $d = $r->validate($rules);
+            $d = $r->validate($rules + [
+                'media_texts' => 'sometimes|array|max:300',
+                'media_texts.*' => 'array:description,transcript',
+                'media_texts.*.description' => 'nullable|string|max:500',
+                'media_texts.*.transcript' => 'nullable|string|max:10000',
+            ]);
             // Explicit per-block rules are validated before wildcard rules.
             ksort($d['blocks'], SORT_NUMERIC);
             if (count($d['related'] ?? []) !== $this->related($d['related'] ?? [])->count()) {
@@ -546,6 +573,7 @@ class PostController extends Controller
                 // The English revision this translation follows; a newer English version marks it for update.
                 $d['basis'] = $english->revision;
             }
+            $d = MediaText::snapshot($d, $post->school_id, $base ?? null, isset($rev) ? json_decode($rev->content, true) : []);
             $version = $this->append($id, $state, $title, json_encode($d, JSON_THROW_ON_ERROR));
             if ($r->expectsJson()) {
                 return response()->json(compact('version', 'id'));

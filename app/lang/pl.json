@@ -1,4 +1,13 @@
 {
+    "Media descriptions and transcripts": "Opisy multimediów i transkrypcje",
+    "Missing media translations": "Brakujące tłumaczenia tekstów multimedialnych",
+    "If you leave a field blank, readers will see the English text when available.": "Jeśli pozostawisz pole puste, czytelnicy zobaczą tekst angielski, o ile jest dostępny.",
+    "Use library text": "Użyj tekstu z biblioteki",
+    "Edit library text": "Edytuj tekst w bibliotece",
+    "Save text": "Zapisz tekst",
+    "The text has changed. Reopen the file to see the latest version.": "Tekst się zmienił. Otwórz plik ponownie, aby zobaczyć najnowszą wersję.",
+    "Enter the English text here. To update a post, use the library text in its editor and submit it for review.": "Tu wpisz tekst po angielsku. Aby zaktualizować wpis, w jego edytorze wybierz „Użyj tekstu z biblioteki” i prześlij wpis do sprawdzenia.",
+    "Enter descriptions and transcripts in English. Translate them in each language tab of the post.": "Wpisz opisy i transkrypcje po angielsku. Tłumaczenia dodaj w zakładkach poszczególnych języków we wpisie.",
     "Sign in": "Zaloguj się",
     "Two-factor sign-in": "Logowanie dwuetapowe",
     "Check your email": "Sprawdź pocztę",

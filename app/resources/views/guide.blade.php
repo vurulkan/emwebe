@@ -19,6 +19,7 @@
 <h2>{{__('Share an activity')}}</h2>
 <p>{{\App\Language::rich('Choose <strong>New post</strong>. Select your school and <strong>Activity</strong> before the first save. Add a title, category, duration and steps. Describe a way to adapt the activity.')}}</p>
 <p>{{\App\Language::rich(\App\Settings::permissions() ? 'Use <strong>+ Photos, videos or files</strong> for approved materials. Each upload needs a short description, the reference of the school’s permission record (no names) and the date the permission ends. Keep consent forms, names and personal details out of posts and uploads.' : 'Use <strong>+ Photos, videos or files</strong> for approved materials. Each upload needs a short description. Keep consent forms, names and personal details out of posts and uploads.')}}</p>
+<p>{{__('Enter descriptions and transcripts in English. Translate them in each language tab of the post.')}}</p>
 <p>{{\App\Language::rich('Choose <strong>Save & preview</strong>. Check the reading order, links and media. Choose <strong>Send for review</strong>.')}}</p>
 <p>{{\App\Language::rich('If the reviewer requests changes, open <strong>My posts</strong> and choose <strong>Edit</strong>. Read the private note, revise the post, preview and submit again. The previous published version stays online during review.')}}</p>
 @if(\App\Language::many())

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\MediaAccess;
+use App\MediaText;
 use App\MediaUpload;
 use App\ResourceUsage;
 use App\Settings;
@@ -59,7 +60,7 @@ class MediaController extends Controller
         $items = DB::table('media')->where('school_id', $school)->whereNotNull('kind')
             ->when($r->kind, fn ($q, $type) => $q->where('kind', $type))
             ->when($r->q, fn ($q, $term) => $q->where(fn ($q) => $q->where('name', 'like', "%$term%")->orWhere('description', 'like', "%$term%")))
-            ->orderByDesc('id')->paginate(12, ['id', 'author_id', 'name', 'description', 'kind', 'youtube', 'bytes', 'permission', 'expires', 'revoked_at', 'transcript', 'created_at']);
+            ->orderByDesc('id')->paginate(12, ['id', 'author_id', 'name', 'description', 'kind', 'youtube', 'bytes', 'permission', 'expires', 'revoked_at', 'transcript', 'text_version', 'created_at']);
         $authors = DB::table('users')->whereIn('id', $items->pluck('author_id')->filter()->unique())->pluck('name', 'id');
         $usage = $this->usage($items->pluck('id')->all())->get(['link.media_id', 'p.id', 'p.kind', 'p.slug', 'p.live', 'p.latest', 'p.user_id', 'r.title', 'r.state', 'r.id as revision'])->groupBy('media_id');
         $items->through(function ($m) use ($usage, $authors) {
@@ -72,6 +73,7 @@ class MediaController extends Controller
                     'url' => $live ? PostController::url($post) : ($allowed ? "/portal/posts/$post->id/preview" : null)];
             })->values();
             $m->canDelete = $m->uses->isEmpty() && (auth()->user()->admin || auth()->id() === $m->author_id);
+            $m->canEdit = auth()->user()->admin || auth()->id() === $m->author_id;
             $m->usable = MediaAccess::available($m);
             $m->canRevoke = ! $m->revoked_at && (auth()->user()->admin || auth()->id() === $m->author_id);
 
@@ -79,6 +81,30 @@ class MediaController extends Controller
         });
 
         return response()->json($items)->header('Cache-Control', 'private, no-store');
+    }
+
+    public function update(Request $request, int $id)
+    {
+        return DB::transaction(function () use ($request, $id) {
+            $item = DB::table('media')->whereNotNull('kind')->lockForUpdate()->find($id);
+            abort_unless($item, 404);
+            abort_unless(auth()->user()->admin || ($item->author_id === auth()->id() && $this->schools()->where('id', $item->school_id)->exists()), 403);
+            $video = MediaText::video($item->kind);
+            $fields = $request->validate([
+                'text_version' => 'required|integer|min:0',
+                'description' => 'required|string|max:500',
+                'transcript' => $video ? 'required|string|max:10000' : 'prohibited',
+            ]);
+            abort_unless($request->integer('text_version') === $item->text_version, 409, __('The text has changed. Reopen the file to see the latest version.'));
+
+            // Revisions created before media texts were versioned still use the original wording.
+            $fields['original_text'] = $item->original_text ?? json_encode(MediaText::defaults($item), JSON_THROW_ON_ERROR);
+            $fields['text_version'] = $item->text_version + 1;
+            DB::table('media')->where('id', $id)->update($fields);
+            unset($fields['original_text']);
+
+            return response()->json($fields);
+        });
     }
 
     public function upload(Request $r, MediaUpload $upload)

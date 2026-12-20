@@ -30,7 +30,7 @@ $types=\App\Http\Controllers\PostController::TYPES;
 @if($reference)<details class="reference" lang="en" open><summary>English @include('change', ['change' => $changes['title'] ?? null])</summary>{{$reference['title']}}@include('change-earlier', ['change' => $changes['title'] ?? null])</details>@endif
 <label>{{__('Title')}}<input required name="title" maxlength="200" value="{{old('title',$rev?->title)}}"></label>
 <div class="row between"><h2>{{__('Content')}}</h2><button class="soft" type="button" id="undo" disabled hidden>{{__('Undo removal')}}</button></div>
-<script>window.postMedia=@js($library);</script>
+<script>window.postMedia=@js($library);window.mediaTexts=@js($mediaTexts);window.mediaSource=@js($reference ? $mediaSource : []);</script>
 <input type="hidden" name="cover" value="{{old('cover',$data['cover']??'')}}">
 <div id="coverView" class="row"></div>
 <span class="sr" role="status" id="blockUpdate"></span>
@@ -55,6 +55,11 @@ $types=\App\Http\Controllers\PostController::TYPES;
 <button class="soft" type="button" data-add="list">+ {{__('List')}}</button>
 <button class="soft" type="button" data-add="link">+ {{__('Link')}}</button>
 <button class="btn" type="button" id="openLibrary">+ {{__('Photos, videos or files')}}</button></div>
+<section class="stack" id="mediaTexts" data-language="{{$language}}" hidden>
+<h2>{{__('Media descriptions and transcripts')}} · <span lang="{{$language}}">{{\App\Language::name($language)}}</span></h2>
+@if($reference)<p class="hint">{{__('If you leave a field blank, readers will see the English text when available.')}}</p>@endif
+<div class="stack" id="mediaFields"></div>
+</section>
 </div>
 <aside class="panel stack sticky-side"><h2>{{__('Post settings')}}</h2>
 <label>{{__('School')}}<select name="school_id" required @disabled($p)>@foreach($source ? $schools->where('id',$source->school_id) : $schools as $s)<option value="{{$s->id}}" @selected(old('school_id',$p?->school_id)==$s->id)>{{$s->city}} · {{$s->name}}</option>@endforeach</select></label>

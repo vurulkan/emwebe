@@ -8,6 +8,7 @@ use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -43,6 +44,75 @@ class MediaTest extends TestCase
         $this->flushSession()->actingAs($this->admin)->post("/portal/posts/$row->id/decision", ['action' => 'published', 'version' => $row->latest])->assertRedirect()->assertSessionHasNoErrors();
 
         return '/news/'.$row->slug;
+    }
+
+    public function test_library_edits_preserve_legacy_publications_and_require_permission_and_current_version(): void
+    {
+        Mail::fake();
+        $this->upload(['url' => 'https://youtu.be/ABCDEFGHIJK'])->assertCreated();
+        $blocks = [['type' => 'media', 'text' => '1']];
+        $url = $this->publish($blocks);
+        // Simulate a live revision saved before per-language descriptions were introduced.
+        DB::table('revisions')->where('id', DB::table('posts')->value('live'))->update(['content' => json_encode(compact('blocks'))]);
+        $change = ['description' => 'New exercise', 'transcript' => 'Walk slowly', 'text_version' => 0, 'permission' => 'changed', 'school_id' => 1];
+        $other = User::factory()->create();
+        DB::table('memberships')->insert(['user_id' => $other->id, 'school_id' => 2]);
+        $this->flushSession()->actingAs($other)->getJson('/portal/library?school_id=2')->assertJsonPath('data.0.canEdit', false);
+        $this->patchJson('/portal/library/1', $change)->assertForbidden();
+        $this->flushSession()->actingAs($this->teacher)->getJson('/portal/library?school_id=2')->assertJsonPath('data.0.canEdit', true);
+        $this->patchJson('/portal/library/1', ['transcript' => ''] + $change)->assertJsonValidationErrors('transcript');
+        $this->patchJson('/portal/library/1', ['description' => str_repeat('a', 501)] + $change)->assertJsonValidationErrors('description');
+        $this->patchJson('/portal/library/1', $change)->assertOk()->assertJsonPath('text_version', 1);
+        $this->patchJson('/portal/library/1', $change)->assertConflict();
+        $this->getJson('/portal/library?school_id=2&q=exercise')->assertJsonPath('data.0.transcript', 'Walk slowly');
+        $this->assertDatabaseHas('media', ['school_id' => 2, 'permission' => 'school-ref-42', 'youtube' => 'ABCDEFGHIJK']);
+        $this->flushSession()->actingAs($this->admin)->patchJson('/portal/library/1', ['description' => 'Final exercise', 'text_version' => 1] + $change)->assertOk();
+        $this->get($url)->assertOk()->assertSee('Class activity')->assertSee('Silent practice')->assertDontSee('Final exercise')->assertDontSee('Walk slowly');
+        $this->get('/portal/posts/1')->assertOk()->assertSee('Final exercise')->assertSee('Silent practice');
+        $this->get($this->publish($blocks))->assertSee('Final exercise')->assertSee('Walk slowly');
+        $this->get($url)->assertSee('Silent practice');
+        DB::table('memberships')->where('user_id', $this->teacher->id)->delete();
+        $this->flushSession()->actingAs($this->teacher)->patchJson('/portal/library/1', ['text_version' => 2] + $change)->assertForbidden();
+    }
+
+    public function test_media_translations_are_reviewed_with_the_post_and_missing_fields_use_frozen_english(): void
+    {
+        Mail::fake();
+        Process::fake();
+        config(['app.languages' => 'en,tr,pl']);
+        $this->upload(['file' => UploadedFile::fake()->image('leaf.png')])->assertCreated();
+        $this->upload(['url' => 'https://youtu.be/ABCDEFGHIJK'])->assertCreated();
+        DB::table('media')->where('id', 2)->update(['kind' => 'video', 'youtube' => null]);
+        $blocks = [['type' => 'gallery', 'text' => '1'], ['type' => 'media', 'text' => '2'], ['type' => 'link', 'text' => 'https://youtu.be/abcdefghijk']];
+        $post = ['kind' => 'news', 'school_id' => 2, 'blocks' => $blocks, 'intent' => 'submit', 'title' => 'Practice', 'cover' => 1];
+        $texts = [1 => ['description' => 'A green leaf'], 2 => ['description' => 'A walk', 'transcript' => 'Walk together'], 'yt_abcdefghijk' => ['description' => 'Song', 'transcript' => 'Sing together']];
+        $this->postJson('/portal/posts', ['media_texts' => [1 => ['description' => []]]] + $post)->assertJsonValidationErrors('media_texts.1.description');
+        $this->postJson('/portal/posts', ['media_texts' => $texts] + $post)->assertOk();
+        $approve = function (int $id) {
+            $this->flushSession()->actingAs($this->admin)->post("/portal/posts/$id/decision", ['action' => 'published', 'version' => DB::table('posts')->find($id)->latest])->assertRedirect()->assertSessionHasNoErrors();
+        };
+        $approve(1);
+        $url = '/news/'.DB::table('posts')->find(1)->slug;
+        $this->get($url)->assertOk()->assertSee('alt="A green leaf"', false)->assertSee('Walk together')->assertSee('Sing together');
+        $translator = User::factory()->create(['translator' => true])->fresh();
+        $this->flushSession()->actingAs($translator)->get('/portal/new?translate=1&lang=tr')->assertOk()->assertSee('Walk together')->assertSee('Sing together');
+        $this->patchJson('/portal/library/2', [])->assertForbidden();
+        $tr = [1 => ['description' => 'Yeşil yaprak', 'transcript' => 'Discard'], 2 => ['description' => 'Yürüyüş'], 'yt_abcdefghijk' => ['description' => 'Şarkı', 'transcript' => 'Birlikte söyleyin'], 999 => ['description' => 'Discard']];
+        $this->postJson('/portal/posts', ['translate' => 1, 'lang' => 'tr', 'media_texts' => $tr] + $post)->assertOk();
+        $this->assertStringNotContainsString('Discard', DB::table('revisions')->find(DB::table('posts')->find(2)->latest)->content);
+        $approve(2);
+        $turkish = '/tr/news/'.DB::table('posts')->find(2)->slug;
+        $this->get($turkish)->assertOk()->assertSee('lang="tr" alt="Yeşil yaprak"', false)->assertSee('aria-label="Yürüyüş"', false)->assertSee('lang="en">Walk together', false)->assertSee('Birlikte söyleyin');
+        $this->flushSession()->actingAs($translator)->get('/portal/to-translate?lang=tr')->assertSee('Missing media translations');
+        $tr[2]['transcript'] = 'Birlikte yürüyün';
+        $this->postJson('/portal/posts/2', ['version' => DB::table('posts')->find(2)->latest, 'media_texts' => $tr] + $post)->assertOk();
+        $this->get('/portal/posts/2/preview')->assertSee('Birlikte yürüyün');
+        $this->get($turkish)->assertSee('Walk together')->assertDontSee('Birlikte yürüyün');
+        $approve(2);
+        $this->get($turkish)->assertSee('Birlikte yürüyün')->assertDontSee('Walk together');
+        $this->get($url)->assertSee('Walk together')->assertDontSee('Birlikte yürüyün');
+        $this->get('/portal/to-translate?lang=tr')->assertSee('Nothing to translate');
+        $this->get('/portal/to-translate?lang=pl')->assertSee('Missing media translations');
     }
 
     public function test_gallery_permissions_reuse_and_unpublished_changes()

@@ -1,4 +1,13 @@
 {
+    "Media descriptions and transcripts": "Medya açıklamaları ve metin dökümleri",
+    "Missing media translations": "Eksik medya çevirileri",
+    "If you leave a field blank, readers will see the English text when available.": "Bir alanı boş bırakırsanız okurlar o alanın varsa İngilizce metnini görür.",
+    "Use library text": "Kütüphanedeki metni kullan",
+    "Edit library text": "Kütüphanedeki metni düzenle",
+    "Save text": "Metni kaydet",
+    "The text has changed. Reopen the file to see the latest version.": "Metin değişti. Son halini görmek için dosyayı yeniden açın.",
+    "Enter the English text here. To update a post, use the library text in its editor and submit it for review.": "Buraya İngilizce metni girin. Mevcut bir gönderiyi güncellemek için editörde “Kütüphanedeki metni kullan”ı seçip gönderiyi incelemeye gönderin.",
+    "Enter descriptions and transcripts in English. Translate them in each language tab of the post.": "Açıklamaları ve metin dökümlerini İngilizce girin. Çevirileri gönderideki ilgili dil sekmesine yazın.",
     "Sign in": "Giriş yap",
     "Two-factor sign-in": "İki adımlı giriş",
     "Check your email": "E-postanızı kontrol edin",

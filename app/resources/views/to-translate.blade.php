@@ -10,7 +10,7 @@
 @forelse($rows as $row)
 <section class="panel stack translate-row"><div><h2><a href="/portal/posts/{{$row['post']->id}}/preview" lang="en">{{$row['post']->title}}</a></h2>
 <p class="hint">{{__(\App\Http\Controllers\PostController::TYPES[$row['post']->kind])}} · {{$row['post']->city}}</p></div>
-@foreach(['missing' => __('Missing'), 'stale' => __('Needs update')] as $key => $label)@if($row[$key])
+@foreach(['missing' => __('Missing'), 'stale' => __('Needs update'), 'mediaMissing' => __('Missing media translations')] as $key => $label)@if($row[$key])
 <p class="row"><span>{{$label}}:</span>@foreach($row[$key] as $code => $href)<a class="chip-link" href="{{$href}}" hreflang="{{$code}}" title="{{\App\Language::name($code)}}"><span class="sr">{{\App\Language::name($code)}}</span><span aria-hidden="true">{{strtoupper($code)}}</span></a>@endforeach</p>
 @endif @endforeach
 </section>
