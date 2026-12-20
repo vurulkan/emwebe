@@ -393,7 +393,7 @@ dialog::backdrop { background: #1c173a80 }
 @media (max-width: 600px) { .post-filters .grow { grid-column: 1 / -1 } }
 .rail-brand a:hover, .miniBrand:hover, .rail-menu a:hover, .deskbar a:hover { text-decoration: none }
 /* Sign-in welcome: same drawing as the homepage heading */
-.access .welcome-content em .heart { right: -0.62em; top: -0.42em }
+.access .welcome-content em .heart { right: -0.5em; top: -0.28em }
 @media screen and (prefers-reduced-motion: no-preference) {
   .access .welcome-content .line { animation: draw-line 0.54s cubic-bezier(0.2, 0.8, 0.25, 1) 0.25s backwards }
   .access .welcome-content .heart path { stroke-dasharray: 280; animation: draw-heart 0.68s ease-out 0.45s backwards }
