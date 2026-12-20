@@ -344,6 +344,10 @@ class PortalTest extends TestCase
     {
         $proxied = $this->withServerVariables(['REMOTE_ADDR' => '104.16.0.10'])->withHeader('X-Forwarded-Proto', 'https')->get('/portal');
         $this->assertStringStartsWith('https://', $proxied->headers->get('Location'));
+    }
+
+    public function test_forwarded_https_from_other_addresses_is_ignored(): void
+    {
         $direct = $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])->withHeader('X-Forwarded-Proto', 'https')->get('/portal');
         $this->assertStringStartsWith('http://', $direct->headers->get('Location'));
     }
