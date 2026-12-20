@@ -1,6 +1,8 @@
 # M7 · Çok dilli site ve portal
 
-> **Planlandı · 21 Aralık 2026** — Kullanıcı altı dil, site ve portal çevirisi, eksik çeviride etiketli İngilizce ve dil ön ekli adresler kararını verdi. Yalnız dev ortamında uygulanır. Kutular dev kabulünden sonra işaretlenir.
+> **Sürüyor · 21 Aralık 2026** — M7.1–M7.3 dev ortamında kabul edildi. Dev sunucusunda altı dil açık (`EMWEBE_LANGUAGES=en,tr,lv,pl,sk,el`).
+>
+> **Planlandı** — Kullanıcı altı dil, site ve portal çevirisi, eksik çeviride etiketli İngilizce ve dil ön ekli adresler kararını verdi. Yalnız dev ortamında uygulanır. Kutular dev kabulünden sonra işaretlenir.
 
 [Durum kaydı](status.md) · [M4 · Açık arşiv](M4-genel-site.md) · [M6 · Bakım, raporlama ve devir](M6-bakim-arsiv.md)
 
@@ -23,14 +25,17 @@
 
 ## Altyapı
 
-- [ ] **M7.1** `EMWEBE_TURKISH` yerine yapılandırmadan okunan dil listesi (`EMWEBE_LANGUAGES=en,tr,lv,pl,sk,el`). Dil kodu, kendi dilindeki adı ve yön bilgisi tek yerde tutulur. Kodda İngilizce/Türkçe varsayan yerler (doğrulama, "öteki dil" mantığı, medya sorgusu, bakım raporu, rehber, editör, liste filtresi) listeye bağlanır. Tek dil açıkken seçiciler gizli kalır. Testler altı dile genişler.
-- [ ] **M7.2** Dil ön ekli adresler, doğru `<html lang>`, her sayfada diğer dillerdeki karşılıklara `hreflang` bağlantıları. `?lang=tr` kalıcı yönlendirme alır. Hatırlanan seçim yoksa site ve portal tarayıcı diliyle açılır. Kural: dil ön eki olmayan sayfaya ilk girişte yönlendir; ön ekli bir adres (paylaşılan bağlantı) her zaman kendi dilinde açılır, yönlendirilmez. Arama motoru tarayıcıları yönlendirilmez.
+- [x] **M7.1** `EMWEBE_TURKISH` yerine yapılandırmadan okunan dil listesi (`EMWEBE_LANGUAGES=en,tr,lv,pl,sk,el`). Dil kodu, kendi dilindeki adı ve yön bilgisi tek yerde tutulur. Kodda İngilizce/Türkçe varsayan yerler (doğrulama, "öteki dil" mantığı, medya sorgusu, bakım raporu, rehber, editör, liste filtresi) listeye bağlanır. Tek dil açıkken seçiciler gizli kalır. Testler altı dile genişler.
+  - *Kabul:* `config/app.php` `locales` ve `languages`, `App\Language`. `EMWEBE_TURKISH=true` eski kurulumlarda `en,tr` sayılır. Çeviri bağlantısı `/portal/new?translate={id}&lang={kod}`; editör her açık dil için bir kod gösterir. Envanter İngilizce yazı için her eksik dili, çeviri için yalnız İngilizceyi denetler. PHPUnit `EMWEBE_LANGUAGES=en` ile çalışır; dil testleri kendi listesini açar. Dev (30946fe ve sonrası): 52 test, 2053 doğrulama.
+- [x] **M7.2** Dil ön ekli adresler, doğru `<html lang>`, her sayfada diğer dillerdeki karşılıklara `hreflang` bağlantıları. `?lang=tr` kalıcı yönlendirme alır. Hatırlanan seçim yoksa site ve portal tarayıcı diliyle açılır. Kural: dil ön eki olmayan sayfaya ilk girişte yönlendir; ön ekli bir adres (paylaşılan bağlantı) her zaman kendi dilinde açılır, yönlendirilmez. Arama motoru tarayıcıları yönlendirilmez.
+  - *Kabul:* Her yazının tek adresi var: dil öneki yazının dilidir (`/tr/activities/...`); yanlış önek 301 ile doğru adrese gider. Ön eksiz İngilizce yazı, ziyaretçinin dilindeki yayımlanmış çeviriye 302 ile gider; çeviri yoksa İngilizce açılır. Seçim düz `emwebe_lang` çerezinde (yalnız dil kodu). Portal ön eksiz kalır (kullanıcı kararı); portalın dili M7.4 ile gelir, o zamana kadar `lang="en"`. Geçici dil bağlantıları başlığın altında; tasarımı M7.8. Chrome: Türkçe tarayıcı `/` → `/tr`, `sk` → `/sk`, Googlebot yönlendirilmez, English seçimi `/#news` bölümünü korur ve hatırlanır. Dev (30946fe ve sonrası): 52 test, 2053 doğrulama.
 
 **Ara kontrol** — Dil listesi `en,tr` iken bugünkü davranış aynen korunur; `en` tek başına iken hiçbir seçici görünmez.
 
 ## Arayüz çevirisi
 
-- [ ] **M7.3** Ziyaretçi sitesi metinleri Laravel `lang/{dil}.json` sözlüklerine taşınır. `paper.js` ve `examples.js` metinleri sunucudan gelen sözlükle beslenir. Tarih ve sayı biçimleri dile göre.
+- [x] **M7.3** Ziyaretçi sitesi metinleri Laravel `lang/{dil}.json` sözlüklerine taşınır. `paper.js` ve `examples.js` metinleri sunucudan gelen sözlükle beslenir. Tarih ve sayı biçimleri dile göre.
+  - *Kabul:* `lang/{tr,lv,pl,sk,el}.json` içinde 121 ziyaretçi metni; JS `L()` ile aynı sözlüğü okur, prototip İngilizce kalır. Ülke, konu ve okul odak adları da çevrildi. Bir test her anahtarı ve `:yer tutucu`yu beş sözlükte denetler. Çeviriler kullanıcının isteğiyle Claude taslağıdır; kurum onayı M7.5 CSV akışında. Ziyaretçi sitesinde tarih gösterilmiyor; sayılar küçük tam sayı (yaş, dakika, KB), ayrı biçimlendirme gerekmedi. 1440, 1024 ve 390 pikselde altı dilde ana sayfa, Activities, News ve Partners yatay taşma göstermedi. Dev (30946fe ve sonrası): 52 test, 2053 doğrulama.
 - [ ] **M7.4** Portal metinleri (menü, editör, kütüphane, kişiler, ayarlar, bakım, rehber, e-postalar, doğrulama iletileri) aynı sözlüklere taşınır. Kullanıcı Account ekranında portal dilini seçer. Davet ve karar e-postaları alıcının dilinde gider.
 - [ ] **M7.5** Sözlükler yöneticinin CSV olarak indirip yükleyebileceği biçimde dışa ve içe aktarılır. Eksik anahtar İngilizceye düşer ve raporda listelenir. Çeviriyi kim yapacağı kurumla netleşir (başvuruya göre çeviri koordinasyonu Piešťany okulunda).
 

@@ -1,6 +1,6 @@
 # EmWeBe · Proje durumu
 
-**Son güncelleme** — 20 Aralık 2026
+**Son güncelleme** — 21 Aralık 2026
 
 **Kaldığımız yer** — M5.2 masaüstü NVDA dinlemesi ve M5.5 temiz paket provası dev ortamında geçti. Fiziksel mobil ekran okuyucu, kurum pilotu, kurum metinleri ve canlı yayın açık. Kullanıcı 20 Aralık'ta M6'nın da dev ortamında uygulanmasını istedi. Platform toplamları, zamanlanmış rapor, envanter ve hatırlatmalar eklendi. M6 kutuları canlı bakım dönemine kadar açık. M0.4–M0.6 hosting, maliyet ve kurum teyitlerini bekliyor. Canlı yayın yapılmadı.
 
@@ -19,7 +19,7 @@
 | [M4 · Ana sayfa, arşivler ve detay sayfaları](M4-genel-site.md) | Tamamlandı | 7 / 7 | Dev kabulü geçti |
 | [M5 · Pilot, erişilebilirlik ve yayına geçiş](M5-pilot-yayin.md) | Engelli | 2 / 6 | M5.2 fiziksel mobil ekran okuyucu, M5.1 görevliler, M5.5 kurum metinleri, M5.6 yayın yetkisi |
 | [M6 · Bakım, raporlama ve devir](M6-bakim-arsiv.md) | Sürüyor | 0 / 5 | Dev kabulü geçti. Canlı yayın, SMTP ve hostingde zamanlanmış çalışma kanıtı bekleniyor |
-| [M7 · Çok dilli site ve portal](M7-cok-dil.md) | Planlandı | 0 / 10 | Kararlar alındı. Kullanıcı kodlamaya başlanmamasını istedi |
+| [M7 · Çok dilli site ve portal](M7-cok-dil.md) | Sürüyor | 3 / 10 | M7.4 · Portal metinleri ve kullanıcı dili |
 
 Sayılar dosyalardaki işaretli görevleri gösterir. Görevlerin eforları farklıdır. Üretim geliştirmesi ve canlı yayın için ilerleme yüzdesi çıkarılmadı.
 
@@ -99,4 +99,5 @@ Hedef [paylaşımlı hosting ve elle kurulum](../hosting/README.md). PHP 8.3 vey
 | 21.12.2026 | M7 kararı | İngilizce zorunlu varsayılan dil; kaynak önce İngilizce girilir, çeviriler sonra. Çevirmen rolü önerisi M7 açık sorularına yazıldı. Kodlama yok. |
 | 21.12.2026 | M7 çevirmen rolü | Dil ataması olmadan Translator rolü: tüm kaynakların İngilizce dışı sürümlerini ekler ve düzenler, çeviriler yönetici onayına gider. Kodlama yok. |
 | 21.12.2026 | Medya yerleşimi | Fotoğraf, video ve YouTube editörde konduğu yerde gösterilir; Photo gallery ve Video gallery bölümleri kaldırıldı, dosyalar yalnız sondaki Files listesinde. Yüklenen video ve YouTube aynı 16:9 kutu; YouTube tıklanınca yüklenir. Fotoğraf görüntüleyicisi sayfadaki bütün fotoğrafları dolaşır. Editörde YouTube ve dosya blokları için not. Dev'de 47 test, 920 doğrulama. |
+| 21.12.2026 | M7.1–M7.3 | 30946fe ve üç düzeltme. Dil listesi (`EMWEBE_LANGUAGES`), dil önekli ziyaretçi adresleri, `hreflang`, tarayıcı dili ve hatırlanan seçimle yönlendirme, beş dilde ziyaretçi sözlüğü. Dev'de altı dil açıldı. 52 test, 2053 doğrulama. Chrome'da altı dil × 1440/1024/390 piksel taşma ölçümü temiz; mobilde dil bağlantıları ilk denemede menü kuralıyla gizleniyordu, düzeltildi. Kalan: çeviriler Claude taslağı (kurum onayı yok), Türkçe dışındaki dillerde dev'de yayımlanmış yazı yok, liste boş görünür (İngilizceye düşme M7.7). |
 | 21.12.2026 | Dosyalar yerinde | Dosyalar da konduğu yerde indirme kartı olarak görünür, Files bölümü kaldırıldı; editör sırası sayfa sırasıdır. Fotoğraf grubu telefonda iki sütun, çift boşluk giderildi. 1280, 1024 ve 390 pikselde taşma yok. Dev'de 47 test, 921 doğrulama. |
