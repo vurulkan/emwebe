@@ -23,9 +23,11 @@
 @if(isset($data['position']))<p>Part {{$data['position']}}</p>@endif
 @if(!empty($data['cover'])) @include('attachment',['m'=>$media[$data['cover']],'priority'=>true]) @endif
 @php($shownVideos=collect())
+@php($shownFiles=collect())
 @foreach($data['blocks'] as $block)
 @switch($block['type'])
-@case('media')@if($media[$block['text']]->kind==='file') @break @endif @include('attachment',['m'=>$media[$block['text']]]) @break
+@case('media')@php($item=$media[$block['text']])
+@if($item->kind==='file')@unless($shownFiles->contains($item->id) || (!$private && !\App\MediaAccess::available($item)))<div class="file-list">@include('attachment',['m'=>$item])</div>@php($shownFiles->push($item->id))@endunless @break @endif @include('attachment',['m'=>$item]) @break
 @case('gallery')
 <div class="inline-photos">@foreach(explode(',',$block['text']) as $photo) @include('attachment',['m'=>$media[$photo]]) @endforeach</div>
 @break
@@ -38,8 +40,6 @@
 @endforeach
 @if(!empty($data['adapt']))<h2>Ways to adapt</h2><p>{{$data['adapt']}}</p>@endif
 @if(isset($data['url']))<a href="{{$data['url']}}" target="_blank" rel="noopener noreferrer">Open Padlet · Board {{$data['board']}} ↗</a>@endif
-@php($files=$media->where('kind','file')->filter(fn($item)=>\App\MediaAccess::available($item)))
-@if($files->count())<section><h2>Files</h2><div class="file-list">@foreach($files as $m) @include('attachment') @endforeach</div></section>@endif
 @if(!$private && $p->kind==='news')<a class="external end-link" href="/{{$p->locale==='tr'?'?lang=tr':''}}#news">Browse News →</a>@endif
 @if($related->count())<section class="related-activities stack"><h2>Related activities</h2><div class="cards">@foreach($related as $item) @include('tile') @endforeach</div></section>@endif
 @if($private)

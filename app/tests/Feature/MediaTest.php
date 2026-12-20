@@ -63,13 +63,14 @@ class MediaTest extends TestCase
         $blocks = [['type' => 'paragraph', 'text' => 'Start here'], ['type' => 'gallery', 'text' => '1,2'], ['type' => 'paragraph', 'text' => 'Next step'], $video, $doc, $doc];
         $this->postJson('/portal/posts', ['intent' => 'draft', 'kind' => 'news', 'school_id' => 2, 'title' => 'Before', 'blocks' => $blocks, 'cover' => 1])->assertOk();
         $this->get('/portal/posts/1')->assertOk()->assertSee('ball.jpg');
-        $this->get('/portal/posts/1/preview')->assertOk()->assertSeeInOrder(['Start here', '/media/2', 'Next step', 'Watch on YouTube', 'Files', 'guide.pdf']);
+        $this->get('/portal/posts/1/preview')->assertOk()->assertSeeInOrder(['Start here', '/media/2', 'Next step', 'Watch on YouTube', 'guide.pdf']);
         $url = $this->publish($blocks, 1, 1);
-        $html = $this->get($url)->assertOk()->assertDontSee('school-ref-42')->assertSeeInOrder(['Start here', '/published-media/2', 'Next step', 'Watch on YouTube', 'Files', 'guide.pdf'])->getContent();
-        $this->assertSame(1, substr_count($html, 'guide.pdf'), 'A file block is listed once under Files, not inline.');
+        $html = $this->get($url)->assertOk()->assertDontSee('school-ref-42')->assertSeeInOrder(['Start here', '/published-media/2', 'Next step', 'Watch on YouTube', 'guide.pdf'])->getContent();
+        $this->assertSame(1, substr_count($html, 'guide.pdf'), 'A file appears once, where it was placed.');
         $this->assertSame(1, substr_count($html, 'data-youtube='), 'A video appears once, where it was placed.');
         $this->assertStringNotContainsString('Video gallery', $html);
         $this->assertStringNotContainsString('Photo gallery', $html);
+        $this->assertStringNotContainsString('<h2>Files</h2>', $html);
         $this->assertSame(1, substr_count($html, 'data-photo-index="1"'), 'Each photo appears once, where it was placed.');
         $this->get('/published-media/1/thumb')->assertOk()->assertHeader('cache-control', 'no-store, private');
         $other = $this->publish([$doc]);

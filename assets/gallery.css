@@ -266,3 +266,8 @@ img.photo {object-fit:cover;display:block;width:100%}
 .reading figure.video .transcript {
   margin-top: 6px;
 }
+
+/* Files sit where they are placed, as one download card each */
+.reading > .file-list {
+  margin: 0 0 25px;
+}
