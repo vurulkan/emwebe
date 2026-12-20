@@ -39,7 +39,8 @@ class AccountController extends Controller
         Cookie::queue(Language::COOKIE, $locale, 525600, httpOnly: false);
         app()->setLocale($locale);
 
-        return redirect('/portal/account')->with('status', __('Language saved.'));
+        // Account and the portal bar's language menu both post here; return to the page it came from.
+        return back(fallback: '/portal/account')->with('status', __('Language saved.'));
     }
 
     public function start(Request $r): RedirectResponse

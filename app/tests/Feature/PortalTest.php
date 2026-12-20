@@ -77,7 +77,7 @@ class PortalTest extends TestCase
     {
         Mail::fake();
         config(['app.languages' => 'en']);
-        $this->get('/')->assertDontSee('languagePick');
+        $this->get('/')->assertDontSee('lang-menu');
         $this->asUser($this->teacher)->post('/portal/posts', ['intent' => 'submit'] + $this->entry('activities'))->assertRedirect();
         $en = DB::table('posts')->first();
         $this->get("/portal/new?translate=$en->id&lang=tr")->assertNotFound();
@@ -101,13 +101,14 @@ class PortalTest extends TestCase
         $this->get('/tr')->assertViewHas('posts', fn ($posts) => $posts->map(fn ($post) => [$post['id'], $post['english'], $post['also']])->all() === [[$en->id, true, null]]);
         $this->asUser($this->a)->post("/portal/posts/$tr->id/decision", ['action' => 'published', 'version' => $tr->latest])->assertRedirect();
         $this->get(PostController::url($tr))->assertOk()->assertSee($en->slug);
-        $this->get(PostController::url($en))->assertSee($tr->slug);
-        $this->get('/')->assertSee('languagePick')->assertViewHas('posts', fn ($posts) => $posts->pluck('id')->all() === [$en->id]);
+        // Slovak has no translation: the menu keeps the reader on the English post and says so.
+        $this->get(PostController::url($en))->assertSee($tr->slug)->assertSee('hreflang="sk" href="'.PostController::url($en).'" data-language="sk"', false)->assertSee('Slovenčina<small lang="en"> · English</small>', false);
+        $this->get('/')->assertSee('lang-menu')->assertViewHas('posts', fn ($posts) => $posts->pluck('id')->all() === [$en->id]);
         $this->get('/tr')->assertViewHas('posts', fn ($posts) => $posts->pluck('id')->all() === [$tr->id] && ! $posts[0]['english'] && str_contains($posts[0]['also'], 'Welcome Start now Step one'));
         $this->get('/sk')->assertViewHas('posts', fn ($posts) => $posts->pluck('id')->all() === [$en->id]);
         config(['app.languages' => 'en']);
         $this->get(PostController::url($tr))->assertNotFound();
-        $this->get(PostController::url($en))->assertOk()->assertDontSee('languagePick');
+        $this->get(PostController::url($en))->assertOk()->assertDontSee('lang-menu');
     }
 
     public function test_translations_follow_the_english_layout_and_wait_for_english(): void

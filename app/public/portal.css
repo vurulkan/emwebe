@@ -438,3 +438,8 @@ details > summary { cursor: pointer; font-weight: 800; color: var(--primary) }
 @media (min-width: 801px) {
     [data-translation] .block:has(> .reference) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch }
 }
+/* M7.8 · language menu in the portal bar and on sign-in pages */
+.deskbar .lang-menu { margin-left: auto }
+.deskbar .lang-menu + .identity { margin-left: 0 }
+.gateway-top { display: flex; justify-content: space-between; align-items: center; gap: 12px }
+.gateway-top .back-link { margin: 0 }

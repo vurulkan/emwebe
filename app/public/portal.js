@@ -872,3 +872,12 @@ if (!window.dialogOutsideClose) {
     if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close();
   });
 }
+
+// Language menu (portal bar and sign-in pages): close on an outside click or Escape.
+document.addEventListener('click', (e) => document.querySelectorAll('.lang-menu[open]').forEach((d) => d.contains(e.target) || (d.open = false)));
+document.addEventListener('keydown', (e) => {
+    const open = e.key === 'Escape' && document.querySelector('.lang-menu[open]');
+    if (!open) return;
+    open.open = false;
+    open.querySelector('summary').focus();
+});

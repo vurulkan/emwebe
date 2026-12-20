@@ -53,6 +53,15 @@ if (site?.detail) {
     .querySelectorAll('header a[href^="#"]:not(.skip), footer a')
     .forEach((a) => (a.href = site.home + a.hash));
 }
+// The language menu sits beside the portal button; the mobile menu lists the same languages.
+const languageMenu = $('#languageMenu')?.content;
+if (languageMenu) {
+  const list = languageMenu.querySelector('ul').cloneNode(true);
+  list.className = 'nav-languages';
+  list.setAttribute('aria-label', L('Language'));
+  $('.actions').prepend(languageMenu.cloneNode(true));
+  $('#nav').append(list);
+}
 // Remember the visitor's choice; the home page keeps its section (#news) in the new language.
 document.querySelectorAll('[data-language]').forEach((link) => link.addEventListener('click', () => {
   document.cookie = `${site.cookie}=${link.dataset.language}; path=/; max-age=31536000; samesite=lax`;
@@ -101,6 +110,7 @@ drop.onfocusout = (e) => {
 };
 document.addEventListener('click', (e) => {
   if (!drop.contains(e.target)) dropdown(false);
+  document.querySelectorAll('.lang-menu[open]').forEach((d) => d.contains(e.target) || (d.open = false));
   if (e.target.closest('a') || !e.target.closest('header')) navigation(false);
   const card = e.target.closest('[data-card]');
   if (card && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !e.defaultPrevented) {
@@ -110,7 +120,11 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  if (!$('#links').hidden) {
+  const language = document.querySelector('.lang-menu[open]');
+  if (language) {
+    language.open = false;
+    language.querySelector('summary').focus();
+  } else if (!$('#links').hidden) {
     dropdown(false);
     trigger.focus();
   } else if ($('#nav').classList.contains('open')) {

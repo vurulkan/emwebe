@@ -47,6 +47,7 @@
 <div class="deskbar">
 <a class="miniBrand" href="/portal">EmWeBe</a>
 <strong>{{__($user->admin?'Admin panel':'Partner portal')}}</strong>
+@if(\App\Language::many())@include('language-menu')@endif
 <div class="identity"><span class="initial">{{mb_substr($user->name,0,1)}}</span><div>{{$user->name}}<small>{{__($user->roleName())}}</small></div></div>
 <form method="post" action="/logout">@csrf<button id="logout" aria-label="{{__('Sign out')}}"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H4v16h6M10 12h11m-5-5 5 5-5 5"/></svg><span>{{__('Sign out')}}</span></button></form>
 </div>

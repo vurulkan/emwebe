@@ -45,7 +45,7 @@ class LanguageTest extends TestCase
 
         config(['app.languages' => 'en']);
         $this->assertFalse(Language::many());
-        $this->get('/')->assertOk()->assertDontSee('languagePick')->assertDontSee('hreflang', false)->assertSee('<html lang="en" dir="ltr">', false);
+        $this->get('/')->assertOk()->assertDontSee('lang-menu')->assertDontSee('hreflang', false)->assertSee('<html lang="en" dir="ltr">', false);
         $this->get('/tr')->assertNotFound();
     }
 
@@ -124,9 +124,13 @@ class LanguageTest extends TestCase
             ->assertSee('<html lang="el" dir="ltr">', false)->assertSee('Γλώσσα πύλης')->assertSee('window.strings', false);
         $this->from('/portal/account')->post('/portal/account/language', ['locale' => 'de'])
             ->assertSessionHasErrors(['locale' => 'Η επιλεγμένη τιμή στο πεδίο γλώσσα δεν είναι έγκυρη.']);
-        $this->post('/portal/account/language', ['locale' => 'tr'])->assertRedirect('/portal/account')
+        $this->from('/portal/account')->post('/portal/account/language', ['locale' => 'tr'])->assertRedirect('/portal/account')
             ->assertSessionHas('status', 'Dil kaydedildi.')->assertPlainCookie(Language::COOKIE, 'tr');
         $this->assertSame('tr', $user->fresh()->locale);
+        // The portal bar's language menu saves the same setting and returns to the page in use.
+        $this->get('/portal/account')->assertSee('action="/portal/account/language"', false)->assertSee('class="lang-menu"', false);
+        $this->from('/portal/library')->post('/portal/account/language', ['locale' => 'pl'])->assertRedirect('/portal/library');
+        $this->assertSame('pl', $user->fresh()->locale);
 
         config(['app.languages' => 'en']);
         $this->get('/portal/account')->assertSee('<html lang="en"', false)->assertDontSee('Portal language')->assertDontSee('window.strings', false);

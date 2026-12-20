@@ -35,10 +35,9 @@ window.publicSite = {
 <body class="paper" id="home">
 <header></header>
 @if(\App\Language::many() && isset($alternates))
-{{-- shortcut: plain selector under the header; M7.8 moves it into the header and mobile menu. --}}
-<div class="wrap" id="languagePick" role="navigation" aria-label="{{__('Language')}}">
-@foreach(\App\Language::enabled() as $code)<a lang="{{$code}}" hreflang="{{$code}}" data-language="{{$code}}" href="{{$alternates[$code] ?? (\App\Language::prefix($code) ?: '/')}}" @if($code === $locale) aria-current="true" @endif>{{\App\Language::name($code)}}</a>
-@endforeach</div>
+{{-- paper.js places the menu in the header and a copy of its list in the mobile menu. A post without a translation stays open in English. --}}
+@php($versions = collect($alternates))
+<template id="languageMenu">@include('language-menu', ['current' => $locale, 'links' => collect(\App\Language::enabled())->mapWithKeys(fn ($code) => [$code => $versions[$code] ?? $versions['en'] ?? (\App\Language::prefix($code) ?: '/')])->all(), 'english' => array_values(array_diff(\App\Language::enabled(), $versions->keys()->all()))])</template>
 @endif
 <main id="main" tabindex="-1">@yield('body')</main>
 @stack('templates')
