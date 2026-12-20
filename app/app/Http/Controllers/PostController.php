@@ -430,8 +430,12 @@ class PostController extends Controller
         $library = MediaText::library(array_unique([...$attached, ...MediaAccess::ids($reference ?? [])]), $this->schools()->select('id'));
         $mediaSource = MediaText::reference($reference ?? $data, $library);
         $mediaTexts = old('media_texts', $english ? ($data['media_texts'] ?? []) : $mediaSource);
+        foreach ($data['media_fallback'] ?? [] as $id => $fields) {
+            $mediaTexts[$id] ??= [];
+        }
         foreach ($library as $item) {
-            unset($item->original_text);
+            $item->translations = MediaText::translations($item);
+            unset($item->original_text, $item->text_translations);
         }
 
         $tabs = [];
@@ -574,7 +578,7 @@ class PostController extends Controller
                 // The English revision this translation follows; a newer English version marks it for update.
                 $d['basis'] = $english->revision;
             }
-            $d = MediaText::snapshot($d, $post->school_id, $base ?? null, isset($rev) ? json_decode($rev->content, true) : []);
+            $d = MediaText::snapshot($d, $post->school_id, $base ?? null, isset($rev) ? json_decode($rev->content, true) : [], $post->locale);
             $version = $this->append($id, $state, $title, json_encode($d, JSON_THROW_ON_ERROR));
             if ($r->expectsJson()) {
                 return response()->json(compact('version', 'id'));

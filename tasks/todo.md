@@ -15,3 +15,5 @@ Görevler kalıcı numaralarıyla aşağıdaki dosyalarda izlenir. Kutuları ilg
 - [M4 · Ana sayfa, arşivler ve detay sayfaları](../milestones/M4-genel-site.md)
 - [M5 · Pilot, erişilebilirlik ve yayına geçiş](../milestones/M5-pilot-yayin.md)
 - [M6 · Bakım, raporlama ve devir](../milestones/M6-bakim-arsiv.md)
+- [M7 · Çok dilli site ve portal](../milestones/M7-cok-dil.md)
+- [M8 · Polish](../milestones/M8-polish.md)

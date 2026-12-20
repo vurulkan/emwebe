@@ -116,6 +116,37 @@ class MediaTest extends TestCase
         $this->get('/portal/to-translate?lang=pl')->assertSee('Missing media translations');
     }
 
+    public function test_library_translations_are_reusable_and_post_specific_edits_stay_independent(): void
+    {
+        Mail::fake();
+        config(['app.languages' => 'en,tr,pl']);
+        $video = ['url' => 'https://youtu.be/ABCDEFGHIJK'];
+        $tr = ['description' => 'Bahçede oyun', 'transcript' => 'İki adım atın'];
+        $pl = ['description' => 'Zabawa w ogrodzie'];
+        $this->upload($video + ['translations' => ['de' => $tr]])->assertUnprocessable();
+        $this->upload($video + ['translations' => compact('tr', 'pl')])->assertCreated();
+        $this->getJson('/portal/library?school_id=2')->assertJsonPath('data.0.translations.tr.transcript', $tr['transcript']);
+        $blocks = [['type' => 'media', 'text' => '1']];
+        $this->publish($blocks);
+        $this->flushSession()->actingAs($this->teacher);
+        $post = ['intent' => 'draft', 'kind' => 'news', 'school_id' => 2, 'title' => 'Oyun', 'translate' => 1, 'blocks' => $blocks];
+        $saved = $this->postJson('/portal/posts', $post + ['lang' => 'tr'])->assertOk()->json();
+        $this->get('/portal/posts/2/preview')->assertSee('Bahçede oyun')->assertSee('İki adım atın');
+        $this->postJson('/portal/posts', $post + ['lang' => 'pl'])->assertOk();
+        $this->get('/portal/posts/3/preview')->assertSee('Zabawa w ogrodzie')->assertSee('Silent practice');
+        $change = ['description' => 'Garden', 'transcript' => 'Two steps', 'text_version' => 0];
+        $this->patchJson('/portal/library/1', $change + ['translations' => ['tr' => ['description' => str_repeat('x', 501)]]])->assertUnprocessable();
+        config(['app.languages' => 'en,tr']);
+        $this->patchJson('/portal/library/1', $change + ['translations' => ['tr' => ['description' => 'Yeni metin', 'transcript' => '']]])
+            ->assertOk()->assertJsonPath('translations.tr.description', 'Yeni metin')->assertJsonMissingPath('translations.tr.transcript');
+        config(['app.languages' => 'en,tr,pl']);
+        $this->getJson('/portal/library?school_id=2')->assertJsonPath('data.0.translations.pl.description', $pl['description']);
+        $this->get('/portal/posts/2/preview')->assertSee('Bahçede oyun')->assertDontSee('Yeni metin');
+        $this->postJson('/portal/posts/2', ['version' => $saved['version'], 'intent' => 'draft', 'blocks' => $blocks, 'title' => 'Oyun', 'media_texts' => [1 => ['description' => 'Yazıya özel']]])->assertOk();
+        $this->get('/portal/posts/2/preview')->assertSee('Yazıya özel')->assertDontSee('Yeni metin');
+        $this->getJson('/portal/library?school_id=2')->assertJsonPath('data.0.translations.tr.description', 'Yeni metin');
+    }
+
     public function test_gallery_permissions_reuse_and_unpublished_changes()
     {
         Process::fake();

@@ -1,5 +1,6 @@
 @php($permissions=\App\Settings::permissions())
-<script>window.mediaPermissions=@js($permissions);</script>
+@php($mediaLanguages = collect(\App\Language::enabled())->mapWithKeys(fn($code) => [$code => \App\Language::name($code)]))
+<script>window.mediaPermissions=@js($permissions);window.mediaLanguages=@js($mediaLanguages);</script>
 @php($consentHelp=__('The reference of the school’s signed permission to publish this material, for example TUK-2026-014. Do not enter names.'))
 @if($editing)<dialog id="library" class="library-dialog" aria-labelledby="libraryTitle">@else<section id="library" class="stack">@endif
 @if($editing)
@@ -39,7 +40,7 @@
 <p class="hint" id="consentHelp">{{$consentHelp}}</p>
 </fieldset>
 @endif
-<p class="hint">{{__('Enter descriptions and transcripts in English. Translate them in each language tab of the post.')}}</p>
+<p class="hint">{{__('English is required. You can add translations now or later in the media library.')}}</p>
 <div class="stack" id="queue"></div>
 </div>
 <div class="dialog-foot"><span></span><button type="button" class="soft" data-close>{{__('Cancel')}}</button><button class="btn" id="startUpload">{{__('Upload')}}</button></div>

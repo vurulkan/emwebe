@@ -39,10 +39,15 @@ final class MediaText
         return $links;
     }
 
+    public static function translations(object $item): array
+    {
+        return array_intersect_key(json_decode($item->text_translations ?? '{}', true), array_flip(Language::translations()));
+    }
+
     public static function library(array $ids, $schools): Collection
     {
         return DB::table('media')->whereIn('school_id', $schools)->whereIn('id', $ids)->whereNotNull('kind')
-            ->get(['id', 'name', 'kind', 'description', 'transcript', 'original_text'])->keyBy('id');
+            ->get(['id', 'name', 'kind', 'description', 'transcript', 'original_text', 'text_translations'])->keyBy('id');
     }
 
     /** English as saved with the post, including the original wording of older posts. */
@@ -59,7 +64,7 @@ final class MediaText
     }
 
     /** Only attached IDs and recognised video links may contribute text to a revision. */
-    public static function snapshot(array $data, int $school, ?array $english, array $previous): array
+    public static function snapshot(array $data, int $school, ?array $english, array $previous, string $locale): array
     {
         $items = self::library(MediaAccess::ids($data), [$school]);
         $source = self::reference($english ?? $previous, $items);
@@ -67,8 +72,10 @@ final class MediaText
         $submitted = $data['media_texts'] ?? [];
         unset($data['media_texts']);
         foreach ($fields as $id => $defaults) {
+            $library = isset($items[$id]) ? (self::translations($items[$id])[$locale] ?? []) : [];
+            $values = $submitted[$id] ?? $previous['media_texts'][$id] ?? (isset($previous['media_fallback'][$id]) ? [] : $library);
             foreach ($defaults as $field => $default) {
-                $value = ($submitted[$id] ?? $previous['media_texts'][$id] ?? [])[$field] ?? null;
+                $value = $values[$field] ?? null;
                 if (filled($value)) {
                     $data['media_texts'][$id][$field] = $value;
                 } elseif ($english !== null) {

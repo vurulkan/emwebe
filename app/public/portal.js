@@ -437,10 +437,54 @@ function textFields(box, item, values, language, required, id = null) {
         box.append(label);
         fields[key] = input;
     }
-    add('description', item.kind === 'image' ? __('Description for screen readers') : __('Description'), 500, 2);
+    add('description', item.kind === 'image' ? __('Description for screen readers') : __('Short description'), 500, 2);
     if (['video', 'youtube'].includes(item.kind))
         add('transcript', __('Transcript or description of a video without sound'), 10000, 5);
     return fields;
+}
+
+function libraryFields(box, item, upload = false) {
+    const tabs = element('div', '', 'media-languages');
+    tabs.setAttribute('role', 'group');
+    tabs.setAttribute('aria-label', __('Language'));
+    const panels = new Map();
+    const translations = {};
+    box.append(tabs);
+    function select(code) {
+        for (const [language, { button, panel }] of panels) {
+            panel.hidden = language !== code;
+            button.setAttribute('aria-pressed', String(language === code));
+        }
+    }
+    for (const [code, name] of Object.entries(window.mediaLanguages)) {
+        const button = element('button', code.toUpperCase());
+        button.type = 'button';
+        button.lang = code;
+        button.title = name;
+        button.setAttribute('aria-label', name);
+        button.onclick = () => select(code);
+        tabs.append(button);
+        const panel = element('div', '', 'stack');
+        const heading = element('strong', name);
+        heading.lang = code;
+        panel.append(heading);
+        box.append(panel);
+        const english = code === 'en';
+        const fields = textFields(panel, item, english ? item : item.translations?.[code] ?? {}, code, english);
+        for (const input of Object.values(fields)) {
+            if (upload || !english) input.removeAttribute('name');
+            input.addEventListener('invalid', () => select(code));
+        }
+        if (!english) translations[code] = fields;
+        panels.set(code, { button, panel, fields });
+    }
+    tabs.hidden = panels.size === 1;
+    select('en');
+    return {
+        ...panels.get('en').fields,
+        translations,
+        disable: () => panels.forEach(({ fields }) => Object.values(fields).forEach(input => input.disabled = true)),
+    };
 }
 
 function setupMediaTexts(form, blocks, translating, changed) {
@@ -474,14 +518,15 @@ function setupMediaTexts(form, blocks, translating, changed) {
                 box.append(reference);
             }
         }
-        const values = window.mediaTexts[id] || (translating ? {} : item);
+        const defaults = () => translating ? window.postMedia[id]?.translations?.[panel.dataset.language] ?? {} : window.postMedia[id] ?? {};
+        const values = window.mediaTexts[id] || defaults();
         const fields = textFields(box, item, values, panel.dataset.language, !translating && !link, id);
-        if (!link && !translating) {
+        if (!link) {
             const apply = element('button', __('Use library text'), 'soft');
             apply.type = 'button';
-            const update = () => (apply.hidden = Object.keys(fields).every((key) => fields[key].value === (window.postMedia[id][key] ?? '')));
+            const update = () => (apply.hidden = !Object.entries(fields).some(([key, input]) => defaults()[key] && input.value !== defaults()[key]));
             apply.onclick = () => {
-                for (const [key, input] of Object.entries(fields)) input.value = window.postMedia[id][key] ?? '';
+                for (const [key, input] of Object.entries(fields)) if (defaults()[key]) input.value = defaults()[key];
                 fields.description.focus();
                 update();
                 changed();
@@ -706,8 +751,8 @@ function setupLibrary(insert) {
             const edit = element('details', '', 'edit-media');
             const fields = element('form', '', 'stack');
             edit.append(element('summary', __('Edit library text')), fields);
-            fields.append(element('p', __('Enter the English text here. To update a post, use the library text in its editor and submit it for review.'), 'hint'));
-            textFields(fields, m, m, 'en', true);
+            fields.append(element('p', __('To update an existing post, choose “Use library text” in the post editor and submit it for review.'), 'hint'));
+            const editor = libraryFields(fields, m);
             const save = element('button', __('Save text'), 'btn');
             const message = element('p', '', 'hint');
             message.setAttribute('role', 'status');
@@ -715,6 +760,9 @@ function setupLibrary(insert) {
             fields.onsubmit = async (event) => {
                 event.preventDefault();
                 const data = Object.fromEntries(new FormData(fields));
+                data.translations = {};
+                for (const [code, inputs] of Object.entries(editor.translations))
+                    data.translations[code] = Object.fromEntries(Object.entries(inputs).map(([key, field]) => [key, field.value]));
                 save.disabled = true;
                 message.textContent = __('Saving…');
                 try {
@@ -940,27 +988,16 @@ function setupLibrary(insert) {
             const url = typeof file === 'string',
                 video = url || /\.mp4$/i.test(file.name);
             const box = element('div', '', 'stack queue-item'),
-                description = element('input'),
-                transcript = element('textarea'),
                 progress = element('progress'),
                 message = element('span', '', 'hint');
             progress.max = 100;
             progress.value = 0;
             message.setAttribute('role', 'status');
             box.append(element('strong', url ? __('YouTube video') : file.name));
-            function field(input, title, max, hint) {
-                const label = element('label', title);
-                input.lang = 'en';
-                input.maxLength = max;
-                input.required = true;
-                if (hint) input.placeholder = hint;
-                label.append(input);
-                box.append(label);
-            }
-            field(description, __(video ? 'Short description' : 'Description for screen readers'), 500, __('What does it show?'));
+            const editor = libraryFields(box, { kind: video ? 'video' : file.type.startsWith('image/') ? 'image' : 'file' }, true);
+            editor.description.placeholder = __('What does it show?');
             let captions;
             if (video) {
-                field(transcript, __('Transcript or description of a video without sound'), 10000);
                 captions = element('input');
                 captions.type = 'checkbox';
                 captions.required = true;
@@ -970,7 +1007,7 @@ function setupLibrary(insert) {
             }
             box.append(progress, message);
             el('queue').append(box);
-            return { file, url, description, transcript, progress, message, captions };
+            return { file, url, ...editor, progress, message, captions };
         });
         el('startUpload').textContent = jobs.length > 1 ? __('Upload :count items', { count: jobs.length }) : __('Upload');
     }
@@ -981,7 +1018,10 @@ function setupLibrary(insert) {
         body.set(job.url ? 'url' : 'file', job.file);
         if (job.captions?.checked) body.set('captions', 'yes');
         body.set('description', job.description.value);
-        if (job.transcript.value) body.set('transcript', job.transcript.value);
+        if (job.transcript?.value) body.set('transcript', job.transcript.value);
+        for (const [code, inputs] of Object.entries(job.translations))
+            for (const [key, input] of Object.entries(inputs))
+                if (input.value.trim()) body.set(`translations[${code}][${key}]`, input.value);
         return new Promise((resolve) => {
             const xhr = new XMLHttpRequest();
             xhr.open('POST', '/portal/library');
@@ -1001,7 +1041,7 @@ function setupLibrary(insert) {
                     : xhr.response?.message || __('Upload interrupted. Retry this file.');
                 if (job.done) {
                     if (job.captions) job.captions.disabled = true;
-                    job.description.disabled = job.transcript.disabled = true;
+                    job.disable();
                 } else job.progress.value = 0;
                 resolve();
             };

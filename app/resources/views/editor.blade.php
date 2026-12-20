@@ -57,7 +57,7 @@ $types=\App\Http\Controllers\PostController::TYPES;
 <button class="soft" type="button" data-add="heading">+ {{__('Heading')}}</button>
 <button class="soft" type="button" data-add="list">+ {{__('List')}}</button>
 <button class="soft" type="button" data-add="link">+ {{__('Link')}}</button>
-<button class="btn" type="button" id="openLibrary">+ {{__('Photos, videos or files')}}</button></div>
+<button class="btn" type="button" id="openLibrary">+ {{__('Media')}}</button></div>
 <section class="stack" id="mediaTexts" data-language="{{$language}}" hidden>
 <h2>{{__('Media descriptions and transcripts')}} · <span lang="{{$language}}">{{\App\Language::name($language)}}</span></h2>
 @if($reference)<p class="hint">{{__('If you leave a field blank, readers will see the English text when available.')}}</p>@endif
