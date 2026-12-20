@@ -15,11 +15,13 @@
 @if(!empty($data['age']))<p>{{__('Ages :age', ['age' => $data['age']])}}</p>@endif
 @if(isset($data['topic']))<div class="quick">{{__($data['topic'])}} · {{__(':n min', ['n' => $data['duration']])}}</div>@endif
 @if(!empty($data['materials']))<h2>{{__('Materials')}}</h2><p>{{$data['materials']}}</p>@endif
+@if(!empty($data['adapt']))<h2>{{__('Ways to adapt')}}</h2><p>{{$data['adapt']}}</p>@endif
 </aside><div class="reading">
 @if($media->isEmpty())<figure class="text-cover"><div class="photo pic{{$p->illustration}}" aria-hidden="true"></div><figcaption>{{__('AI-generated illustration')}}</figcaption></figure>@endif
 @endif
 @if($private && isset($data['topic']))<p class="notice">{{__($data['topic'])}} · {{__(':n min', ['n' => $data['duration']])}}</p>@endif
 @if($private && !empty($data['materials']))<h2>{{__('Materials')}}</h2><p>{{$data['materials']}}</p>@endif
+@if($private && !empty($data['adapt']))<h2>{{__('Ways to adapt')}}</h2><p>{{$data['adapt']}}</p>@endif
 @if(isset($data['position']))<p>{{__('Part :n', ['n' => $data['position']])}}</p>@endif
 @if(!empty($data['cover'])) @include('attachment',['m'=>$media[$data['cover']],'priority'=>true]) @endif
 @php($shownVideos=collect())
@@ -38,7 +40,6 @@
 @default<p class="story">{{$block['text']}}</p>
 @endswitch
 @endforeach
-@if(!empty($data['adapt']))<h2>{{__('Ways to adapt')}}</h2><p>{{$data['adapt']}}</p>@endif
 @if(isset($data['url']))<a href="{{$data['url']}}" target="_blank" rel="noopener noreferrer">{{__('Open Padlet')}} · {{__('Board :n', ['n' => $data['board']])}} ↗</a>@endif
 @if(!$private && $p->kind==='news')<a class="external end-link" href="{{\App\Language::prefix($p->locale) ?: '/'}}#news">{{__('Browse :section', ['section' => __('News')])}} →</a>@endif
 @if($related->count())<section class="related-activities stack"><h2>{{__('Related activities')}}</h2><div class="cards">@foreach($related as $item) @include('tile') @endforeach</div></section>@endif

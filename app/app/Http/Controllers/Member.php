@@ -18,7 +18,9 @@ class Member
 
             return redirect('/portal/translations');
         }
-        if ($user->isTranslator() && ! $r->is('portal/to-translate', 'portal/new', 'portal/posts', 'portal/posts/*', 'portal/activities', 'portal/account', 'portal/account/*')) {
+        // Translators reach the media library only from the editor, to use a file or video in their language.
+        $library = $r->is('portal/library', 'media/*') && ($r->expectsJson() || ! $r->is('portal/library') || $r->isMethod('POST'));
+        if ($user->isTranslator() && ! $library && ! $r->is('portal/to-translate', 'portal/new', 'portal/posts', 'portal/posts/*', 'portal/activities', 'portal/account', 'portal/account/*')) {
             abort_unless($r->is('portal') && $r->isMethod('GET'), 403);
 
             return redirect('/portal/to-translate');

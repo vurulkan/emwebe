@@ -252,3 +252,7 @@ dialog .btn{margin-top:20px;display:inline-flex}
  dialog[open]{position:static;width:100%;max-height:none;overflow:visible}
  dialog::backdrop{background:white}
 }
+
+/* The heart follows the end of the first title line in every language. */
+.paper .intro .first{position:relative;white-space:nowrap}
+.paper .intro .first .heart{right:-.62em;top:-.22em}

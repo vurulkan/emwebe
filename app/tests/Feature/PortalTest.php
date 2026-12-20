@@ -101,8 +101,8 @@ class PortalTest extends TestCase
         $this->get('/tr')->assertViewHas('posts', fn ($posts) => $posts->map(fn ($post) => [$post['id'], $post['english'], $post['also']])->all() === [[$en->id, true, null]]);
         $this->asUser($this->a)->post("/portal/posts/$tr->id/decision", ['action' => 'published', 'version' => $tr->latest])->assertRedirect();
         $this->get(PostController::url($tr))->assertOk()->assertSee($en->slug);
-        // Slovak has no translation: the menu keeps the reader on the English post and says so.
-        $this->get(PostController::url($en))->assertSee($tr->slug)->assertSee('hreflang="sk" href="'.PostController::url($en).'" data-language="sk"', false)->assertSee('Slovenčina<small lang="en"> · English</small>', false);
+        // Slovak has no translation: the menu keeps the reader on the English post without a note.
+        $this->get(PostController::url($en))->assertSee($tr->slug)->assertSee('hreflang="sk" href="'.PostController::url($en).'" data-language="sk"', false)->assertDontSee('· English');
         $this->get('/')->assertSee('lang-menu')->assertViewHas('posts', fn ($posts) => $posts->pluck('id')->all() === [$en->id]);
         $this->get('/tr')->assertViewHas('posts', fn ($posts) => $posts->pluck('id')->all() === [$tr->id] && ! $posts[0]['english'] && str_contains($posts[0]['also'], 'Welcome Start now Step one'));
         $this->get('/sk')->assertViewHas('posts', fn ($posts) => $posts->pluck('id')->all() === [$en->id]);
@@ -146,6 +146,27 @@ class PortalTest extends TestCase
         $this->asUser($this->teacher)->get("/portal/posts/$en->id")->assertDontSee('postLanguage');
     }
 
+    public function test_translations_use_their_own_files_videos_and_links_in_place(): void
+    {
+        Mail::fake();
+        config(['app.languages' => 'en,tr']);
+        $media = fn (string $name, string $kind, int $school = 2) => DB::table('media')->insertGetId(['school_id' => $school, 'path' => "test/$name", 'name' => $name, 'kind' => $kind, 'description' => $name, 'permission' => 'Signed form', 'expires' => '2099-01-01']);
+        [$guide, $sheet, $photo, $rehber, $video, $foreign] = [$media('guide.pdf', 'file'), $media('sheet.pdf', 'file'), $media('photo.jpg', 'image'), $media('rehber.pdf', 'file'), $media('clip.mp4', 'video'), $media('other.pdf', 'file', 1)];
+        $blocks = fn (array $items, string $text, string $link) => [['type' => 'paragraph', 'text' => $text], ['type' => 'media', 'text' => (string) $items[0]], ['type' => 'media', 'text' => (string) $items[1]], ['type' => 'media', 'text' => (string) $items[2]], ['type' => 'link', 'text' => $link]];
+        $this->asUser($this->teacher)->post('/portal/posts', ['intent' => 'submit', 'blocks' => $blocks([$guide, $sheet, $photo], 'Hello', 'https://example.org/en')] + $this->entry('activities'))->assertRedirect();
+        $en = DB::table('posts')->first();
+
+        // A file replaces a file and a link changes; a video cannot replace a file and the photo stays shared.
+        $translation = ['translate' => $en->id, 'lang' => 'tr', 'intent' => 'draft', 'title' => 'Rehber'] + $this->entry('activities');
+        $this->asUser($this->other)->get("/portal/new?translate=$en->id&lang=tr")->assertSee('Replace for this language')->assertSee('data-replace="file"', false);
+        $this->post('/portal/posts', ['blocks' => $blocks([$foreign, $sheet, $photo], 'Merhaba', 'https://example.org/tr')] + $translation)->assertSessionHasErrors('media');
+        $this->post('/portal/posts', ['blocks' => $blocks([$rehber, $video, $rehber], 'Merhaba', 'https://example.org/tr')] + $translation)->assertRedirect();
+        $tr = DB::table('posts')->where('locale', 'tr')->first();
+        $saved = array_column(json_decode(DB::table('revisions')->find($tr->latest)->content, true)['blocks'], 'text');
+        $this->assertSame(['Merhaba', (string) $rehber, (string) $sheet, (string) $photo, 'https://example.org/tr'], $saved);
+        $this->get("/portal/posts/$tr->id")->assertOk()->assertSee('rehber.pdf')->assertSee('https://example.org/tr');
+    }
+
     public function test_translators_work_from_the_to_translate_list(): void
     {
         Mail::fake();
@@ -168,6 +189,7 @@ class PortalTest extends TestCase
         }
         $this->post('/portal/posts', $this->entry('activities'))->assertForbidden();
         $this->get("/portal/posts/$en->id/preview")->assertOk();
+        $this->getJson('/portal/library?school_id=2')->assertOk();
         $this->get('/portal/to-translate')->assertOk()->assertSee('First title')->assertSee("translate=$en->id&amp;lang=tr", false)->assertSee("translate=$en->id&amp;lang=el", false);
         $this->get('/portal/to-translate?lang=el')->assertDontSee('lang=tr', false);
         $this->get("/portal/new?translate=$en->id&lang=tr")->assertOk()->assertSee('href="/portal/posts/'.$en->id.'/preview"', false);

@@ -70,8 +70,9 @@ function setup(form) {
         search = el('lookup'),
         chosen = el('chosen'),
         saveState = el('saveState'),
-        // A translation follows the English layout: media, links and settings are read-only.
+        // A translation follows the English layout: photos and settings are read-only; files, videos and links can be replaced.
         locked = 'translation' in form.dataset;
+    let replacing = null;
     if (matchMedia('(max-width: 800px)').matches) form.querySelectorAll('details.reference').forEach((d) => (d.open = false));
     document.querySelectorAll('[data-leave]').forEach(
         (link) => (link.onclick = (e) => form.dataset.unsaved && !confirm(__('Leave this page? Unsaved changes will be lost.')) && e.preventDefault()),
@@ -167,6 +168,20 @@ function setup(form) {
     renderCover();
     setupLibrary((items, mode) => {
         items.forEach((item) => (window.postMedia[item.id] = item));
+        if (replacing) {
+            const row = replacing,
+                item = items[0],
+                family = item.kind === 'file' ? 'file' : ['video', 'youtube'].includes(item.kind) ? 'video' : '';
+            replacing = null;
+            if (items.length !== 1 || mode !== 'media' || family !== row.querySelector('[data-replace]').dataset.replace) {
+                alert(__('Choose one item of the same type: a file for a file, a video for a video.'));
+                return;
+            }
+            row.querySelector('textarea').value = item.id;
+            row.querySelector('.media-strip').replaceChildren(mediaPreview(item));
+            changed();
+            return;
+        }
         if (mode === 'cover') {
             form.elements.cover.value = items[0].id;
             renderCover();
@@ -209,6 +224,14 @@ function setup(form) {
             }),
     );
     blocks.onclick = (e) => {
+        const swap = e.target.closest('[data-replace]');
+        if (swap) {
+            replacing = swap.closest('.block');
+            el('openLibrary').click();
+            // Runs after the library's own close handler: back to this button, and a cancelled choice is forgotten.
+            el('library').addEventListener('close', () => ((replacing = null), swap.focus()), { once: true });
+            return;
+        }
         const op = e.target.dataset.move;
         if (!op) return;
         const row = e.target.closest('.block');

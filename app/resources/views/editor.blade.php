@@ -20,7 +20,7 @@ $types=\App\Http\Controllers\PostController::TYPES;
 </nav>
 <p class="hint">{{__('Each language is reviewed separately.')}}</p>
 @endif
-@if($reference)<p class="notice">{{__('Photos, videos, links and post settings are shared with all languages. Change them in the English version.')}}</p>@endif
+@if($reference)<p class="notice">{{__('Photos and post settings are shared with all languages. Files, videos and links can be replaced for this language.')}}</p>@endif
 @if($leftover)<details class="notice" open><summary>{{__('Earlier text that did not fit the English layout. Copy what you need, then save.')}}</summary>@foreach($leftover as $text)<p>{{$text}}</p>@endforeach</details>@endif
 <form id="composer" @if($reference) data-translation @endif action="/portal/posts{{$p?'/'.$p->id:''}}" method="post" class="stack">@csrf
 @if($source)<input type="hidden" name="translate" value="{{$source->id}}">@endif
@@ -44,7 +44,9 @@ $types=\App\Http\Controllers\PostController::TYPES;
 <button type="button" class="icon-btn" data-move="down" aria-label="{{__('Move down')}}" title="{{__('Move down')}}">↓</button>
 <button type="button" class="icon-btn" data-move="remove" aria-label="{{__('Remove block')}}" title="{{__('Remove')}}">×</button></span>
 </div>@if($reference && in_array($block['type'],\App\Http\Controllers\PostController::TEXT_BLOCKS))<details class="reference" lang="en" open><summary>English · {{__(ucfirst($block['type']))}} @include('change', ['change' => $changes[$loop->index] ?? null])</summary>{{$reference['blocks'][$loop->index]['text']}}@include('change-earlier', ['change' => $changes[$loop->index] ?? null])</details>@endif
-<textarea rows="5" aria-label="{{__('Block text')}}" required name="blocks[{{$loop->index}}][text]" @readonly($reference && $block['type']==='link')>{{$block['text']}}</textarea></div>
+<textarea rows="5" aria-label="{{__('Block text')}}" required name="blocks[{{$loop->index}}][text]">{{$block['text']}}</textarea>
+@if($reference && $block['type']==='media' && in_array($library[$block['text']]->kind ?? '', ['file','video','youtube'], true))<button type="button" class="soft" data-replace="{{$library[$block['text']]->kind === 'file' ? 'file' : 'video'}}">{{__('Replace for this language')}}</button>@endif
+</div>
 @endforeach
 </div>
 <div class="add-bar" role="group" @if($reference) hidden @endif aria-label="{{__('Add to the post')}}">

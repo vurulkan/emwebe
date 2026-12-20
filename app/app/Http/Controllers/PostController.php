@@ -270,6 +270,39 @@ class PostController extends Controller
         return [$blocks, $texts];
     }
 
+    /**
+     * A translation may use its own file, video or link where English has one, in the same place.
+     *
+     * @param  list<array{type: string, text: string}>  $blocks  the English layout with translated texts
+     * @param  array<int, array{type?: string, text?: string}>  $own  the translation's blocks
+     * @return list<array{type: string, text: string}>
+     */
+    private function swaps(array $blocks, array $own): array
+    {
+        $own = array_values($own);
+        if (count($own) !== count($blocks)) {
+            return $blocks;
+        }
+        $ids = collect([...$blocks, ...$own])->where('type', 'media')->pluck('text')->filter(fn ($id) => ctype_digit((string) $id));
+        $kinds = DB::table('media')->whereIn('id', $ids)->pluck('kind', 'id');
+        $family = fn ($id) => match ($kinds[$id] ?? null) {
+            'file' => 'file',
+            'video', 'youtube' => 'video',
+            default => null,
+        };
+        foreach ($blocks as $index => $block) {
+            $mine = $own[$index];
+            if (($mine['type'] ?? null) !== $block['type'] || ! is_string($mine['text'] ?? null)) {
+                continue;
+            }
+            if ($block['type'] === 'link' || ($block['type'] === 'media' && $family($block['text']) && $family($block['text']) === $family($mine['text']))) {
+                $blocks[$index]['text'] = $mine['text'];
+            }
+        }
+
+        return $blocks;
+    }
+
     /** @param  array<int, array{type?: string, text?: string}>  $blocks */
     private static function texts(array $blocks): array
     {
@@ -364,7 +397,9 @@ class PostController extends Controller
         $changes = [];
         if ($english) {
             $reference = ['title' => $english->title] + json_decode($english->content, true);
-            [$data['blocks'], $leftover] = self::skeleton($reference['blocks'], self::texts(old('blocks', $data['blocks'] ?? [])));
+            $own = old('blocks', $data['blocks'] ?? []);
+            [$data['blocks'], $leftover] = self::skeleton($reference['blocks'], self::texts($own));
+            $data['blocks'] = $this->swaps($data['blocks'], $own);
             foreach (self::SHARED as $field) {
                 $data[$field] = $reference[$field] ?? null;
             }
@@ -466,7 +501,7 @@ class PostController extends Controller
                 $base = json_decode($english->content, true);
                 $texts = self::texts($r->array('blocks'));
                 abort_if(count($texts) !== count(self::texts($base['blocks'])), 409, __('The English version changed. Reload to see its new layout.'));
-                $r->merge(['blocks' => self::skeleton($base['blocks'], $texts)[0]]);
+                $r->merge(['blocks' => $this->swaps(self::skeleton($base['blocks'], $texts)[0], $r->array('blocks'))]);
                 foreach (self::SHARED as $field) {
                     if (array_key_exists($field, $base)) {
                         $r->merge([$field => $base[$field]]);

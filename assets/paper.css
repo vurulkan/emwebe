@@ -1052,5 +1052,3 @@ dialog .reading p.story {
   width: 18px;
   height: 18px;
 }
-/* M7.7 · a post shown in English because the visitor's language has no translation yet */
-.lang-tag { font-size: .78rem; line-height: 1.4; padding: 1px 8px; border: 1px solid currentColor; border-radius: 99px }

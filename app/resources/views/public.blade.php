@@ -37,7 +37,7 @@ window.publicSite = {
 @if(\App\Language::many() && isset($alternates))
 {{-- paper.js places the menu in the header and a copy of its list in the mobile menu. A post without a translation stays open in English. --}}
 @php($versions = collect($alternates))
-<template id="languageMenu">@include('language-menu', ['current' => $locale, 'links' => collect(\App\Language::enabled())->mapWithKeys(fn ($code) => [$code => $versions[$code] ?? $versions['en'] ?? (\App\Language::prefix($code) ?: '/')])->all(), 'english' => array_values(array_diff(\App\Language::enabled(), $versions->keys()->all()))])</template>
+<template id="languageMenu">@include('language-menu', ['current' => $locale, 'links' => collect(\App\Language::enabled())->mapWithKeys(fn ($code) => [$code => $versions[$code] ?? $versions['en'] ?? (\App\Language::prefix($code) ?: '/')])->all()])</template>
 @endif
 <main id="main" tabindex="-1">@yield('body')</main>
 @stack('templates')

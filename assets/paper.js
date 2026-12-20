@@ -146,7 +146,7 @@ function card(p) {
         : p.pic
           ? photo(p.pic)
           : `<div class="photo fallback">${icon('book')}</div>`;
-  return `<article>${cover}<div class="caption"><div class="meta">${flag(country)}${esc(countries()[country])}<span>${p.topic ? L(topics[p.topic]) : esc(schools[p.school][2])}${p.duration ? ' · ' + L(':n min', { n: p.duration }) : ''}</span>${p.english ? '<b class="lang-tag" lang="en">English</b>' : ''}</div>
+  return `<article>${cover}<div class="caption"><div class="meta">${flag(country)}${esc(countries()[country])}<span>${p.topic ? L(topics[p.topic]) : esc(schools[p.school][2])}${p.duration ? ' · ' + L(':n min', { n: p.duration }) : ''}</span></div>
  <h3${p.english ? ' lang="en"' : ''}><a href="${detailLink(p)}" data-card="${p.id}">${esc(p.title)}${icon('arrow')}</a></h3></div></article>`;
 }
 
@@ -387,7 +387,7 @@ function filters(saved) {
 
 function homepage() {
   main.replaceChildren($('#homepage').content.cloneNode(true));
-  $('.intro').innerHTML = `<h1>${L('Every child')}<br><em>${L('belongs here.')}${scribble}</em>${decoration}</h1>
+  $('.intro').innerHTML = `<h1><span class="first">${L('Every child')}${decoration}</span><br><em>${L('belongs here.')}${scribble}</em></h1>
  <p>${L('Six schools in five countries support children with special educational needs through art, sport, relaxation and outdoor learning.')}</p>
  <div class="cta"><a class="btn" href="#activities">${L('Explore activities')} ${icon('arrow')}</a><a class="more" href="#project">${icon('book')}${L('About the project')}</a></div>
  <a class="facts" href="#partners"><span>${Object.keys(countries()).map(flag).join('')}</span>${L('5 countries · 6 schools')} <b>Erasmus+</b></a>`;
@@ -559,3 +559,15 @@ if (!site?.detail) {
     window.scrollTo({top:history.state.scroll,behavior:'instant'});
   } else revealOnScroll('.reading > p, .reading > h2, .related-activities');
 }
+
+// Longer translations of the title shrink until they fit beside the picture instead of running over it.
+function fitTitle() {
+  const title = $('.intro h1');
+  if (!title) return;
+  title.style.fontSize = '';
+  const room = title.parentElement.clientWidth;
+  for (let size = parseFloat(getComputedStyle(title).fontSize); title.scrollWidth > room && size > 24; size -= 2) title.style.fontSize = size - 2 + 'px';
+}
+document.fonts?.ready.then(fitTitle);
+addEventListener('resize', fitTitle);
+new MutationObserver(fitTitle).observe(main, { childList: true });

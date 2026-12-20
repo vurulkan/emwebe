@@ -16,7 +16,7 @@ class MediaController extends Controller
 {
     private function schools()
     {
-        return DB::table('schools')->when(! auth()->user()->admin, fn ($q) => $q->whereIn('id', DB::table('memberships')->select('school_id')->where('user_id', auth()->id())));
+        return DB::table('schools')->when(! auth()->user()->admin && ! auth()->user()->isTranslator(), fn ($q) => $q->whereIn('id', DB::table('memberships')->select('school_id')->where('user_id', auth()->id())));
     }
 
     private function usage(array $ids)
