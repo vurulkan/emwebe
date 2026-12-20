@@ -2,7 +2,7 @@
 
 [Claude devri](../CLAUDE.md) · [Uygulama kuralları](CLAUDE.md) · [M5 kabul kayıtları](../milestones/M5-pilot-yayin.md)
 
-Geliştirme sunucusu PHP 8.3, Laravel 13.48 ve MySQL 8 kullanır. On bir migration uygulandı. Dev veritabanını sıfırlama. Testler SQLite üzerinde çalışır. M6 dev ortamında uygulandı. Bakım işleri portal ziyaretiyle veya gizli `/cron/{CRON_TOKEN}` adresiyle çalışır. Komut satırı cron'u isteğe bağlıdır. Ayrıntı [hosting rehberinde](../hosting/README.md#zamanlanmış-görevler).
+Geliştirme sunucusu PHP 8.3, Laravel 13.48 ve MySQL 8 kullanır. On iki migration uygulandı. Dev veritabanını sıfırlama. Testler SQLite üzerinde çalışır. M6 dev ortamında uygulandı. Bakım işleri portal ziyaretiyle veya gizli `/cron/{CRON_TOKEN}` adresiyle çalışır. Komut satırı cron'u isteğe bağlıdır. Ayrıntı [hosting rehberinde](../hosting/README.md#zamanlanmış-görevler).
 
 [Kurulum ve çalıştırma](../README.md) · [Durum](../milestones/status.md)
 
