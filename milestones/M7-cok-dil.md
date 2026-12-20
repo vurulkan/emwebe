@@ -12,7 +12,9 @@
 |---|---|
 | Diller | İngilizce (`en`), Türkçe (`tr`), Letonca (`lv`), Lehçe (`pl`), Slovakça (`sk`), Yunanca (`el`). Her biri yapılandırmadan açılıp kapanır. Varsayılan ve kaynak dil İngilizce. |
 | Kapsam | Ziyaretçi sitesi ve öğretmen/yönetici portalı birlikte çevrilir. Portal dili kullanıcının tercihidir. |
-| Eksik çeviri | Ziyaretçinin dilinde çevirisi olmayan yazı İngilizcesiyle listelenir. Kartta "English" etiketi görünür ve yazı İngilizce açılır. |
+| Dil seçimi | Site ve portal ilk girişte tarayıcı diliyle açılır (dil açıksa; değilse İngilizce). Üstte arayüze uygun bir dil seçici her zaman bulunur. Seçim hatırlanır: ziyaretçide çerezle, giriş yapmış kullanıcıda hesabında. Hatırlanan seçim tarayıcı dilinin önüne geçer. |
+| Eksik çeviri | Ziyaretçinin dilinde çevirisi olmayan yazı İngilizcesiyle gösterilir (örneğin Yunanca seçen kişi Yunancası olmayan kaynağın İngilizcesini görür). Kartta "English" etiketi görünür ve yazı İngilizce açılır. |
+| İçerik girişi | Her kaynak türü (etkinlik, haber, kılavuz, kurs, Padlet) baştan birden fazla dilde girilebilecek şekilde tasarlanır. Portal tarafı sade, karmaşık olmayan ve iyi bir arayüzle kodlanır. |
 | Adres | İngilizce kökte kalır. Diğer diller ön ek alır: `/tr/activities/...`, `/lv/news/...`. `?lang=tr` eski bağlantıları yönlendirilir. |
 | Yazı tipi | Başlıklar M PLUS Rounded 1c, gövde Nunito (Yunanca M PLUS'tan). Beş dilin harfleri 21.12.2026'da ölçüldü. |
 
@@ -21,7 +23,7 @@
 ## Altyapı
 
 - [ ] **M7.1** `EMWEBE_TURKISH` yerine yapılandırmadan okunan dil listesi (`EMWEBE_LANGUAGES=en,tr,lv,pl,sk,el`). Dil kodu, kendi dilindeki adı ve yön bilgisi tek yerde tutulur. Kodda İngilizce/Türkçe varsayan yerler (doğrulama, "öteki dil" mantığı, medya sorgusu, bakım raporu, rehber, editör, liste filtresi) listeye bağlanır. Tek dil açıkken seçiciler gizli kalır. Testler altı dile genişler.
-- [ ] **M7.2** Dil ön ekli adresler, doğru `<html lang>`, her sayfada diğer dillerdeki karşılıklara `hreflang` bağlantıları. `?lang=tr` kalıcı yönlendirme alır. Ziyaretçinin seçimi çerezde hatırlanır; ilk girişte tarayıcı dili yalnız öneri olarak kullanılır, zorla yönlendirme yapılmaz.
+- [ ] **M7.2** Dil ön ekli adresler, doğru `<html lang>`, her sayfada diğer dillerdeki karşılıklara `hreflang` bağlantıları. `?lang=tr` kalıcı yönlendirme alır. Hatırlanan seçim yoksa site ve portal tarayıcı diliyle açılır. Kural: dil ön eki olmayan sayfaya ilk girişte yönlendir; ön ekli bir adres (paylaşılan bağlantı) her zaman kendi dilinde açılır, yönlendirilmez. Arama motoru tarayıcıları yönlendirilmez.
 
 **Ara kontrol** — Dil listesi `en,tr` iken bugünkü davranış aynen korunur; `en` tek başına iken hiçbir seçici görünmez.
 
@@ -33,13 +35,18 @@
 
 ## İçerik ve ziyaretçi
 
-- [ ] **M7.6** Editörde "Add translation" dil seçtirir. Yazının çevirileri sekmelerde görünür, eksik çeviri ilk dilin yayınını engellemez. Liste ve onay kuyruğunda dil rozeti ve filtresi. Bakım raporu eksik çevirileri dil bazında verir.
+- [ ] **M7.6** Çok dilli giriş her kaynak türünde birinci sınıf olur. Editörün üstünde dil sekmeleri (İngilizce, Türkçe, ...) ve her sekmede durum rozeti (boş, taslak, incelemede, yayında). Öğretmen istediği dilden başlar, "+ Add language" ile diğer dilleri aynı ekranda ekler. Fotoğraf, video, dosya, konu, yaş, süre gibi dilden bağımsız alanlar bir kez girilir ve tüm dillerde ortaktır; yalnız metinler dile göre değişir. Çeviri yazarken diğer dilin metni yanda referans olarak görülebilir. Eksik çeviri ilk dilin yayınını engellemez, her dil ayrı onaylanır. Liste ve onay kuyruğunda dil rozeti ve filtresi. Bakım raporu eksik çevirileri dil bazında verir. Arayüz sade kalmalı: tek dil açıkken sekmeler görünmez.
 - [ ] **M7.7** Ziyaretçi listelerinde seçili dil önce, çevirisi olmayan yazılar "English" etiketiyle gelir. Ana sayfa seçiminde aynı yazının çevirileri tek kart sayılır. Arama seçili dilde ve İngilizcede çalışır.
 - [ ] **M7.8** Üst kısımda kendi dil adlarıyla dil seçici (masaüstü ve mobil menü).
 
 ## Kabul
 
 - [ ] **M7.9** Altı dilde herkese açık sayfalar ve portal 1440, 1024 ve 390 pikselde taşma ve hizalama denetiminden geçer. Yunanca ve Lehçe gibi uzun metin üreten dillerde düğme, menü ve kartlar ölçülür. Ekran okuyucuyla dil değişimi (`lang`) denenir. Hosting paketi provası tekrarlanır.
+
+## Açık sorular
+
+- **İngilizce zorunlu mu?** Eksik çeviride İngilizceye düşülüyor. Bir kaynak yalnız Türkçe girilirse İngilizce karşılığı olmaz. Öneri: İngilizce zorunlu tutulmaz; sıra ziyaretçinin dili → İngilizce → kaynağın girildiği dil (etiketle) olur. Kullanıcı kararı bekleniyor.
+- **Arayüz çevirmenleri.** Kim çevirecek ve onaylayacak, kurumla netleşmeli.
 
 ## Tamamlanma ölçütü
 

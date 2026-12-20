@@ -121,6 +121,16 @@ Her sorun için okul, tarih, tarayıcı ve cihaz, başarısız adım, beklenen v
 - M6 sonrasında dokuzuncu migration ile paket yeniden üretildi. 7.595 giriş, aynı yasaklı içerik denetimi. Prova aynı sonuçları verdi: 9 migration, 1 yönetici, 0 içerik, kurulum 4,1 sn, gönderen adresi eksikken mesaj, geçerliyken `/verify`.
 - Prova HTTP üzerinden, Apache `.htaccess` olmadan ve bellek içi posta ile yapıldı. Gerçek hosting paneli, HTTPS, SMTP ve dosya izinleri denenmedi. Kurum metinleri, onaylar ve gerçek kaldırma kanalı gelmediği için M5.5 açık.
 
+## Erişilebilirlik ibaresi · not (21.12.2026)
+
+Kullanıcı sitede TalkBack uyumluluğunu gösteren bir ibare veya ikon önerdi. Notlar:
+
+- TalkBack'in resmî bir uyumluluk rozeti yok. Google'ın ürün adı ve ikonu marka olduğundan rozet gibi kullanılmamalı.
+- Fiziksel Android cihazda TalkBack denemesi (M5.2) henüz yapılmadı. Deneme geçmeden "TalkBack uyumlu" denmez.
+- Öneri: altbilgiye genel erişilebilirlik ikonu (marka içermeyen insan figürü) ile "Accessibility" bağlantısı ve ayrı bir erişilebilirlik beyanı sayfası. Sayfada hedef standart (WCAG 2.2 AA), hangi cihaz ve ekran okuyucularla (NVDA + Chrome, TalkBack + Chrome, VoiceOver + Safari) ne zaman denendiği, bilinen eksikler ve geri bildirim yolu yazar. AA uygunluğu ancak denemeler bitince iddia edilir.
+- Beyan metni kurum metni sayılır; M5.5 kurum onayıyla birlikte yayına alınır. M7 kapsamında altı dile çevrilir.
+- Durum: yalnız not. Kodlama başlamadı.
+
 ## Sonraki oturum için kabul sırası
 
 1. **M5.2** Masaüstü NVDA dinlemesi tamamlandı. Yukarıdaki tabloya bakın. Açık kalanlar: fiziksel Android cihazda TalkBack ve Chrome, iPhone'da VoiceOver ve Safari. Aynı giriş, arşiv, detay, fotoğraf, editör ve kuyruk adımlarını izleyin. Dokunarak kaydırma, çift dokunma ve rotor/başlık gezinmesi kontrol edilmeli. Cihaz modelini, işletim sistemi ve tarayıcı sürümünü, beklenen ve duyulan sonucu kaydedin. İsteğe bağlı olarak Windows Ekran Okuyucusu ile Edge'de bir kısa tur yapın.
