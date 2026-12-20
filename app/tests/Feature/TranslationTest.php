@@ -108,7 +108,7 @@ class TranslationTest extends TestCase
         foreach (['/portal/new', '/portal/library', '/portal/guide', '/people', '/portal/translations?lang=pl'] as $page) {
             $this->get($page)->assertForbidden();
         }
-        $this->get('/portal/translations')->assertOk()->assertSee('Slovenčina')->assertDontSee('Polski')->assertDontSee('href="/portal/new"', false)
+        $this->get('/portal/translations')->assertOk()->assertSee('Slovenčina')->assertDontSee('/portal/translations?lang=pl')->assertDontSee('href="/portal/new"', false)
             ->assertSee('Odoslať na schválenie');
 
         $hash = sha1('Sign out');
