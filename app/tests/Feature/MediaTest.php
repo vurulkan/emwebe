@@ -95,7 +95,8 @@ class MediaTest extends TestCase
         $url = '/news/'.DB::table('posts')->find(1)->slug;
         $this->get($url)->assertOk()->assertSee('alt="A green leaf"', false)->assertSee('Walk together')->assertSee('Sing together');
         $translator = User::factory()->create(['translator' => true])->fresh();
-        $this->flushSession()->actingAs($translator)->get('/portal/new?translate=1&lang=tr')->assertOk()->assertSee('Walk together')->assertSee('Sing together');
+        $this->flushSession()->actingAs($translator)->get('/portal/new?translate=1&lang=tr')->assertOk()
+            ->assertSee('name="lang" value="tr"', false)->assertSee('Walk together')->assertSee('Sing together');
         $this->patchJson('/portal/library/2', [])->assertForbidden();
         $tr = [1 => ['description' => 'Yeşil yaprak', 'transcript' => 'Discard'], 2 => ['description' => 'Yürüyüş'], 'yt_abcdefghijk' => ['description' => 'Şarkı', 'transcript' => 'Birlikte söyleyin'], 999 => ['description' => 'Discard']];
         $this->postJson('/portal/posts', ['translate' => 1, 'lang' => 'tr', 'media_texts' => $tr] + $post)->assertOk();

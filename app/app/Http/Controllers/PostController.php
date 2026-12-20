@@ -375,17 +375,18 @@ class PostController extends Controller
             foreach ($codes as $code) {
                 $version = $mine->get($code);
                 $open = $version ? '/portal/posts/'.$version->id.($version->state === 'pending' && ! $admin ? '/preview' : '') : "/portal/new?translate=$post->id&lang=$code";
+                $openMedia = $open.($version?->state === 'pending' && ! $admin ? '' : '#mediaTexts');
                 if (! $version?->live) {
                     $missing[$code] = $open;
                     if ($hasMedia) {
-                        $mediaMissing[$code] = $open;
+                        $mediaMissing[$code] = $openMedia;
                     }
 
                     continue;
                 }
                 $translation = json_decode($version->content, true);
-                if (MediaText::missing($translation)) {
-                    $mediaMissing[$code] = $open;
+                if (MediaText::missing($translation, $source)) {
+                    $mediaMissing[$code] = $openMedia;
                 }
                 $basis = $bases->get($translation['basis'] ?? 0);
                 if (! $basis || $basis->title !== $post->title || $basis->content !== $post->content) {

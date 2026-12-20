@@ -86,7 +86,7 @@ final class MediaText
         return $data;
     }
 
-    public static function missing(array $data): bool
+    public static function missing(array $data, array $source): bool
     {
         if (! empty($data['media_fallback'])) {
             return true;
@@ -94,6 +94,12 @@ final class MediaText
         // Translations saved before the editor supported these fields.
         foreach (MediaAccess::ids($data) as $id) {
             if (! isset($data['media_texts'][$id]['description'])) {
+                return true;
+            }
+        }
+        // A later English revision may introduce a transcript for an existing video link.
+        foreach (self::links($data) as $id => $fields) {
+            if (array_diff_key($source['media_texts'][$id] ?? [], $data['media_texts'][$id] ?? [])) {
                 return true;
             }
         }

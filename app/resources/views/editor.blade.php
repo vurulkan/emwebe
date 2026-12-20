@@ -23,7 +23,10 @@ $types=\App\Http\Controllers\PostController::TYPES;
 @if($reference)<p class="notice">{{__('All language versions share photos and post settings. You can replace files, videos and links in this version.')}}</p>@endif
 @if($leftover)<details class="notice" open><summary>{{__('Earlier text no longer matches the structure of the English post. Copy any parts you want to keep before saving.')}}</summary>@foreach($leftover as $text)<p>{{$text}}</p>@endforeach</details>@endif
 <form id="composer" @if($reference) data-translation @endif action="/portal/posts{{$p?'/'.$p->id:''}}" method="post" class="stack">@csrf
-@if($source)<input type="hidden" name="translate" value="{{$source->id}}">@endif
+@if($source)
+<input type="hidden" name="translate" value="{{$source->id}}">
+<input type="hidden" name="lang" value="{{$language}}">
+@endif
 <input type="hidden" name="version" value="{{$rev?->id}}">
 <div class="columns">
 <div class="panel stack">

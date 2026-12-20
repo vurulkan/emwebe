@@ -346,8 +346,8 @@ function setup(form) {
     };
     kind.onchange();
     const autosave = form.querySelector('[value="draft"]');
-    function changed() {
-        syncMedia();
+    function changed(structure = true) {
+        if (structure) syncMedia();
         form.dataset.unsaved = 1;
         if (!autosave) return;
         dirty++;
@@ -396,7 +396,7 @@ function setup(form) {
         if (seq !== dirty) changed();
     }
     form.addEventListener('input', (e) => {
-        if (e.target !== search) changed();
+        if (e.target !== search) changed(blocks.contains(e.target));
     });
     form.onsubmit = async (e) => {
         clearTimeout(saveTimer);
@@ -528,6 +528,7 @@ function mediaPreview(item) {
         const img = element('img');
         img.src = '/media/' + item.id + '/thumb';
         img.alt = item.description;
+        img.lang = 'en';
         img.loading = 'lazy';
         box.append(img);
     } else
@@ -652,7 +653,9 @@ function setupLibrary(insert) {
             tile.append(box);
         }
         const meta = element('div', '', 'media-meta');
-        meta.append(element('strong', m.name, 'media-name'), element('p', m.description, 'media-desc'));
+        const description = element('p', m.description, 'media-desc');
+        description.lang = 'en';
+        meta.append(element('strong', m.name, 'media-name'), description);
         const state = consent(m);
         const chips = element('div', '', 'chips');
         if (state) chips.append(chip(...state));
@@ -666,9 +669,11 @@ function setupLibrary(insert) {
         tile.append(meta);
         return tile;
     }
-    function fact(list, term, value) {
+    function fact(list, term, value, language) {
         if (value === null || value === undefined || value === '') return;
-        list.append(element('dt', term), element('dd', value));
+        const text = element('dd', value);
+        if (language) text.lang = language;
+        list.append(element('dt', term), text);
     }
     function showDetail(m) {
         el('detailTitle').textContent = m.name;
@@ -681,6 +686,7 @@ function setupLibrary(insert) {
             const img = element('img');
             img.src = '/media/' + m.id;
             img.alt = m.description;
+            img.lang = 'en';
             view.append(img);
         } else if (m.usable && m.kind === 'video') {
             const video = element('video');
@@ -691,9 +697,9 @@ function setupLibrary(insert) {
         } else view.append(mediaPreview(m));
         const facts = element('dl', '', 'facts');
         fact(facts, __('Type'), kindLabel(m) + (m.bytes ? ' · ' + Math.max(1, Math.round(m.bytes / 1024)) + ' KB' : ''));
-        fact(facts, __('Description'), m.description);
+        fact(facts, __('Description'), m.description, 'en');
         fact(facts, __('Uploaded'), (m.created_at ? shortDate(m.created_at.slice(0, 10)) : '') + (m.author ? ' · ' + m.author : ''));
-        if (m.transcript) fact(facts, __('Transcript'), m.transcript);
+        if (m.transcript) fact(facts, __('Transcript'), m.transcript, 'en');
         const info = element('div', '', 'stack');
         info.append(facts);
         if (m.canEdit) {
@@ -944,6 +950,7 @@ function setupLibrary(insert) {
             box.append(element('strong', url ? __('YouTube video') : file.name));
             function field(input, title, max, hint) {
                 const label = element('label', title);
+                input.lang = 'en';
                 input.maxLength = max;
                 input.required = true;
                 if (hint) input.placeholder = hint;
