@@ -294,8 +294,8 @@ input[type='radio'] {
 @media (min-width: 801px) { .sticky-side { position: sticky; top: 24px } }
 
 /* People */
-.people-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px }
-.person { display: grid; gap: 14px }
+.people-list { list-style: none; margin: 0; padding: 0; display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 14px }
+.person { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; width: auto; max-width: none }
 .person.is-off { background: #faf9fc }
 .person.is-off .person-name { opacity: 0.7 }
 .person-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center }
@@ -341,7 +341,7 @@ input[type='radio'] {
 .pager-row { justify-content: center }
 dialog.library-dialog, dialog.upload-dialog, dialog.detail-dialog { border: 0; border-radius: 22px; padding: 0; box-shadow: 0 24px 80px #1d164a40; color: var(--ink) }
 dialog.library-dialog { width: min(96vw, 1120px); height: min(92vh, 900px) }
-dialog.library-dialog[open] { display: flex; flex-direction: column }
+dialog.library-dialog[open] { display: flex; flex-direction: column; gap: 12px }
 dialog.library-dialog > .media-toolbar, dialog.library-dialog > #mediaStatus { padding: 0 24px }
 dialog.library-dialog > #collection { flex: 1; overflow: auto; padding: 4px 24px 16px; align-content: start }
 dialog.upload-dialog { width: min(94vw, 720px); max-height: 92vh }
@@ -362,7 +362,8 @@ dialog::backdrop { background: #1c173a80 }
 .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; margin: 0 }
 .facts dt { font-weight: 800 }
 .facts dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line }
-.use-list { margin: 0; padding-left: 18px; display: grid; gap: 6px }
+.use-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px }
+.use-list li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
 @media (max-width: 700px) { .detail-body { grid-template-columns: minmax(0, 1fr) } }
 
 /* Post editor */
