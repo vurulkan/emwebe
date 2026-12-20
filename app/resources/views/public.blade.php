@@ -36,8 +36,8 @@ window.publicSite = {
 <header></header>
 @if(\App\Language::many() && isset($alternates))
 {{-- shortcut: plain selector under the header; M7.8 moves it into the header and mobile menu. --}}
-<div class="wrap row" id="languagePick" role="navigation" aria-label="{{__('Language')}}">
-@foreach(\App\Language::enabled() as $code)<a class="{{$code === $locale ? 'btn' : 'more'}}" lang="{{$code}}" hreflang="{{$code}}" data-language="{{$code}}" href="{{$alternates[$code] ?? (\App\Language::prefix($code) ?: '/')}}" @if($code === $locale) aria-current="true" @endif>{{\App\Language::name($code)}}</a>
+<div class="wrap" id="languagePick" role="navigation" aria-label="{{__('Language')}}">
+@foreach(\App\Language::enabled() as $code)<a lang="{{$code}}" hreflang="{{$code}}" data-language="{{$code}}" href="{{$alternates[$code] ?? (\App\Language::prefix($code) ?: '/')}}" @if($code === $locale) aria-current="true" @endif>{{\App\Language::name($code)}}</a>
 @endforeach</div>
 @endif
 <main id="main" tabindex="-1">@yield('body')</main>

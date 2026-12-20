@@ -43,6 +43,25 @@ nav a:hover,
 #resourceToggle:hover {
   color: var(--primary);
 }
+/* shortcut: interim language links under the header; M7.8 moves the selector into the header and mobile menu. */
+#languagePick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  padding-block: 10px;
+  font-weight: 700;
+}
+#languagePick a {
+  color: inherit;
+  text-decoration: none;
+  padding-block: 6px;
+}
+#languagePick a[aria-current],
+#languagePick a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
 nav a[aria-current]:after {
   display: block;
   content: '';
