@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PostController extends Controller
 {
-    const TYPES = ['activities' => 'Activity', 'news' => 'News', 'guidebook' => 'Teacher guidebook', 'course' => '36-hour teacher course', 'padlet' => 'Padlet'];
+    const TYPES = ['activities' => 'Activity', 'news' => 'News', 'guidebook' => 'Teacher guidebook', 'course' => '36-hour course for teachers', 'padlet' => 'Padlet'];
 
     const AGES = ['3-5', '6-8', '9-11', '12-14', '15-18'];
 
@@ -559,7 +559,7 @@ class PostController extends Controller
     {
         return DB::transaction(function () use ($request, $id) {
             [$post,$rev] = $this->getPost($id, true);
-            abort_unless(! $post->live && $rev->state === 'draft' && $post->latest === $request->integer('version'), 409, 'Move this post to draft and reload before deleting.');
+            abort_unless(! $post->live && $rev->state === 'draft' && $post->latest === $request->integer('version'), 409, __('Move this post to draft and reload before deleting.'));
             DB::table('revisions')->where('post_id', $id)->delete();
             DB::table('posts')->where('id', $id)->delete();
 
@@ -634,7 +634,7 @@ class PostController extends Controller
 
         return DB::transaction(function () use ($id, $r, $d) {
             [$p,$rev] = $this->getPost($id, true);
-            abort_unless($p->latest === $r->integer('version'), 409, 'Another reviewer updated this post.');
+            abort_unless($p->latest === $r->integer('version'), 409, __('Another reviewer updated this post.'));
             $state = $d['action'];
             abort_unless($state === 'withdrawn' ? $p->live !== null : $rev->state === 'pending', 409);
             if ($state === 'withdrawn') {
@@ -648,7 +648,7 @@ class PostController extends Controller
             }
             if ($state === 'published' && $p->kind === 'news') {
                 $ids = json_decode($rev->content)->related ?? [];
-                abort_if(count($ids) !== $this->related($ids)->count(), 409, 'A related activity is no longer available.');
+                abort_if(count($ids) !== $this->related($ids)->count(), 409, __('A related activity is no longer available.'));
             }
             $this->append($id, $state, $rev->title, $rev->content, $d['feedback'] ?? null);
             DB::afterCommit(function () use ($id, $p, $state): void {

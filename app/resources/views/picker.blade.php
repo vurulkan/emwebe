@@ -31,7 +31,7 @@
 <p class="hint">{{__('Up to :size MB per file · photos up to 16 MP · MP4 (H.264 + AAC) · PDF, Word or PowerPoint', ['size' => config('media.max_kb')/1024])}}</p>
 @if($permissions)
 <fieldset class="consent stack"><legend>{{__('Permission to publish')}}</legend>
-<p class="hint">{{__('Every photo, video or document needs the school’s written permission before it can appear on the website. When this date passes or the permission is revoked, the file disappears from the website automatically.')}}</p>
+<p class="hint">{{__('You need written permission from the school to publish each photo, video or document. If permission expires or is revoked, the site automatically hides the file and all posts that use it.')}}</p>
 <div class="field-grid">
 <label>{{__('Permission record')}}<input required maxlength="200" name="permission" placeholder="{{__('e.g. :example', ['example' => 'TUK-2026-014'])}}" aria-describedby="consentHelp"></label>
 <label>{{__('Permission valid until')}}<input type="date" name="expires" min="{{date('Y-m-d')}}" required></label>

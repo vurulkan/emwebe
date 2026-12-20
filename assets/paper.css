@@ -28,6 +28,9 @@ main:focus {
 header .bar {
   min-height: 94px;
 }
+header .actions {
+  gap: 12px;
+}
 nav {
   gap: clamp(12px, 1.2vw, 18px);
 }
@@ -472,23 +475,31 @@ dialog video {
     gap: 12px;
   }
 }
-/* Phone menu: below 1080px, or wider when the menu does not fit on one line in a longer language (paper.js fitHeader). */
+/* Keep navigation visible on desktop even with long translations or larger text. */
 header nav > a,
 #resourceToggle,
 header .login {
   white-space: nowrap;
 }
-header.compact #menu {
-  display: flex;
-  align-items: center;
+header.stacked .bar {
+  flex-wrap: wrap;
+  row-gap: 0;
+  padding-top: 10px;
+}
+header.stacked nav {
+  order: 1;
+  flex: 0 0 100%;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 clamp(12px, 3vw, 40px);
+}
+header.stacked #links {
+  left: auto;
+  right: 0;
 }
 /* The icon is replaced on every toggle; clicks must land on the button, not the removed icon. */
 #menu svg {
   pointer-events: none;
-}
-header.compact nav:not(.open),
-header.compact .lang-menu {
-  display: none;
 }
 nav.open .nav-languages {
   display: flex;
@@ -522,7 +533,7 @@ nav.open #links {
 nav.open #resourceToggle {
   margin: auto;
 }
-@media (max-width: 1080px) {
+@media (max-width: 1000px) {
   #menu {
     display: flex;
     align-items: center;
@@ -533,6 +544,8 @@ nav.open #resourceToggle {
   header .lang-menu {
     display: none;
   }
+}
+@media (max-width: 1080px) {
   .archive .filters {
     width: 100%;
   }

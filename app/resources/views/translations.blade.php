@@ -17,7 +17,7 @@
 
 <section class="panel stack" aria-labelledby="csv-title">
 <h2 id="csv-title">{{__('Work in a spreadsheet')}}</h2>
-<p>{{__('Download the :language file, translate the Translation column in Excel or another spreadsheet and upload it again. Keep the English column unchanged. Save as CSV UTF-8.', ['language' => $name])}}</p>
+<p>{{__('Download the CSV file for :language. In Excel or another spreadsheet, enter your translations in the Translation column. Leave the English column unchanged. Save as CSV UTF-8, then upload the file.', ['language' => $name])}}</p>
 <div class="row align-end">
 <a class="soft" href="/portal/translations/csv?lang={{$language}}">{{__('Download :language CSV', ['language' => $name])}}</a>
 <form class="row align-end" method="post" action="/portal/translations/csv" enctype="multipart/form-data">@csrf<input type="hidden" name="lang" value="{{$language}}">
@@ -25,7 +25,7 @@
 <button class="btn">{{__('Upload :language CSV', ['language' => $name])}}</button></form>
 </div>
 @if(session('importProblems'))<div class="notice error" role="alert"><p>{{__('These rows were skipped:')}}</p>@foreach(session('importProblems') as $problem)<p>{{$problem}}</p>@endforeach</div>@endif
-@if(session('importUnknown'))<p class="hint">{{__(':count rows did not match any English text and were skipped. The text may have changed; download a new file.', ['count' => session('importUnknown')])}}</p>@endif
+@if(session('importUnknown'))<p class="hint">{{__('Skipped rows with no matching English text: :count. The source text may have changed. Download a new file.', ['count' => session('importUnknown')])}}</p>@endif
 </section>
 
 <form class="panel row align-end" role="search" aria-label="{{__('Filter texts')}}"><input type="hidden" name="lang" value="{{$language}}">
@@ -50,14 +50,14 @@
 <label class="sr" for="t-{{$hash}}">{{__('Translation into :language', ['language' => $name])}}</label>
 <textarea id="t-{{$hash}}" name="texts[{{$hash}}]" lang="{{$language}}" rows="{{min(6, 1 + intdiv(mb_strlen($entry['english']), 70))}}" aria-describedby="en-{{$hash}}">{{old("texts.$hash", $admin ? $entry['text'] : ($entry['suggestion'] ?? $entry['text']))}}</textarea>
 @error("texts.$hash")<p class="notice error">{{$message}}</p>@enderror
-@if($entry['status'] === 'draft')<label class="choice"><input type="checkbox" name="checked[{{$hash}}]" value="1">{{__('Checked: correct as it is')}}</label>@endif
+@if($entry['status'] === 'draft')<label class="choice"><input type="checkbox" name="checked[{{$hash}}]" value="1">{{__('Reviewed and correct as written')}}</label>@endif
 @if($entry['suggestion'] !== null)
 @if($admin)
 <div class="stack"><p class="hint">{{__('Suggested translation:')}}</p><p lang="{{$language}}" style="white-space:pre-line">{{$entry['suggestion']}}</p>
 <div class="row"><button class="soft" formaction="/portal/translations/approve" name="hashes[]" value="{{$hash}}">{{__('Approve')}}</button>
 <button class="soft danger" formaction="/portal/translations/reject" name="hashes[]" value="{{$hash}}">{{__('Reject')}}</button></div></div>
 @else
-<p class="hint">{{__('Waiting for an administrator.')}}</p>
+<p class="hint">{{__('Waiting for administrator approval.')}}</p>
 @endif
 @endif
 </li>

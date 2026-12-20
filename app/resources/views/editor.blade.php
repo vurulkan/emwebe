@@ -18,10 +18,10 @@ $types=\App\Http\Controllers\PostController::TYPES;
 @foreach($missing as $code => $href)<a href="{{$href}}" hreflang="{{$code}}" data-leave>{{\App\Language::name($code)}}</a>@endforeach
 </details>@endif
 </nav>
-<p class="hint">{{__('Each language is reviewed separately.')}}</p>
+<p class="hint">{{__('Each language version is reviewed separately.')}}</p>
 @endif
-@if($reference)<p class="notice">{{__('Photos and post settings are shared with all languages. Files, videos and links can be replaced for this language.')}}</p>@endif
-@if($leftover)<details class="notice" open><summary>{{__('Earlier text that did not fit the English layout. Copy what you need, then save.')}}</summary>@foreach($leftover as $text)<p>{{$text}}</p>@endforeach</details>@endif
+@if($reference)<p class="notice">{{__('All language versions share photos and post settings. You can replace files, videos and links in this version.')}}</p>@endif
+@if($leftover)<details class="notice" open><summary>{{__('This text no longer matches the structure of the English post. Copy any parts you want to keep before saving.')}}</summary>@foreach($leftover as $text)<p>{{$text}}</p>@endforeach</details>@endif
 <form id="composer" @if($reference) data-translation @endif action="/portal/posts{{$p?'/'.$p->id:''}}" method="post" class="stack">@csrf
 @if($source)<input type="hidden" name="translate" value="{{$source->id}}">@endif
 <input type="hidden" name="version" value="{{$rev?->id}}">
@@ -58,7 +58,7 @@ $types=\App\Http\Controllers\PostController::TYPES;
 </div>
 <aside class="panel stack sticky-side"><h2>{{__('Post settings')}}</h2>
 <label>{{__('School')}}<select name="school_id" required @disabled($p)>@foreach($source ? $schools->where('id',$source->school_id) : $schools as $s)<option value="{{$s->id}}" @selected(old('school_id',$p?->school_id)==$s->id)>{{$s->city}} · {{$s->name}}</option>@endforeach</select></label>
-@if(!$p && !$source)<p>{{__('Choose your school and type before saving. Both are fixed after the first save.')}}</p>@endif
+@if(!$p && !$source)<p>{{__('Choose your school and content type before saving. You cannot change them after the first save.')}}</p>@endif
 <label>{{__('Content type')}}<select name="kind" id="kind" required @disabled($p)>@unless($source)<option value="">{{__('Choose a content type')}}</option>@endunless @foreach($source ? [$kind=>$types[$kind]] : $types as $key=>$label)<option value="{{$key}}" @selected($kind===$key)>{{__($label)}}</option>@endforeach</select></label>
 <fieldset data-kind="activities" class="stack">
 <label>{{__('Category')}}<select name="topic" @disabled($reference)>@foreach(\App\Http\Controllers\PostController::TOPICS as $topic)<option value="{{$topic}}" @selected(old('topic',$data['topic']??'')===$topic)>{{__($topic)}}</option>@endforeach</select></label>

@@ -28,7 +28,7 @@ let page,
   lastSelection = [];
 $('header').innerHTML = `<a class="skip" href="#main">${L('Skip to content')}</a>
  <div class="bar wrap">${logo}
- <nav id="nav" aria-label="Main">
+ <nav id="nav" aria-label="${L('Main navigation')}">
  ${Object.entries(navPages)
    .map(([id, name]) => `<a href="#${id}">${name}</a>`)
    .join('')}
@@ -329,7 +329,7 @@ function draw(refresh = false, restore) {
   $('.cards').innerHTML = selection.map(card).join('');
   if (restore?.scroll == null) revealOnScroll('.cards article');
   $('#results').innerHTML = rows.length
-    ? `<span class="sr">${refresh ? L('Shuffled.') + ' ' : ''}${L(selection.length === 1 ? ':count item shown.' : ':count items shown.', { count: selection.length })} ${selection.map((p) => esc(p.title)).join(', ')}</span>`
+    ? `<span class="sr">${refresh ? L('Selection updated.') + ' ' : ''}${L(selection.length === 1 ? ':count item shown.' : ':count items shown.', { count: selection.length })} ${selection.map((p) => esc(p.title)).join(', ')}</span>`
     : !list(page === 'home' ? 'activities' : page).length
       ? `<p>${L('Our partner schools will share their first posts here soon.')}</p>`
       : !$('#clearFilters') ? `<p>${L('No matches. Try another country or topic.')}</p><button class="btn" id="reset">${L('Clear filters')}</button>` : `<p>${L('No matches. Change or clear your filters.')}</p>`;
@@ -347,7 +347,7 @@ function filters(saved) {
   const home = page === 'home',
     activities = home || page === 'activities';
   $('.tools').innerHTML =
-    `${home ? `<div class="shelf"><h2 id="activity-title">${L('Activities from our schools')}</h2><div class="random"><span>${L('Random picks, balanced by country')}</span><button id="shuffle">${icon('shuffle')}${L('Shuffle')}</button></div></div>` : ''}
+    `${home ? `<div class="shelf"><h2 id="activity-title">${L('Activities from our schools')}</h2><div class="random"><span>${L('A random selection from across the partner countries')}</span><button id="shuffle">${icon('shuffle')}${L('Shuffle')}</button></div></div>` : ''}
  <div class="controls">${activities ? `<div class="filters" role="group" aria-label="${L('Filter by topic')}">${topics.map((name, i) => `<button data-topic="${i}">${icon(['all', 'art', 'ball', 'calm', 'leaf'][i])}${L(name)}</button>`).join('')}</div>` : ''}
  ${home ? '' : `<label class="search">${icon('search')}<input type="search" id="search" aria-label="${L('Search')}" placeholder="${L(page === 'activities' ? 'Search activities' : 'Search this section')}"></label>`}
  <select id="country" aria-label="${L('Country')}"><option value="">${L('All countries')}</option>${Object.entries(
@@ -396,11 +396,11 @@ function homepage() {
  <a class="facts" href="#partners"><span>${Object.keys(countries()).map(flag).join('')}</span>${L('5 countries · 6 schools')} <b>Erasmus+</b></a>`;
   $('.note').innerHTML = `<a class="more" href="#activities">${L('View all activities')} ${icon('arrow')}</a>`;
   $('#project').innerHTML =
-    `<h2>${L('About EmWeBe')}</h2><div><p>${L('How can a child join a painting activity without holding a brush? What makes a team game work for children who play seated? Teachers in five countries are exploring these questions together.')}</p>
- <p>${L('EmWeBe aims to improve the wellbeing of students with special educational needs. Teachers will try activities in their classrooms, listen to students and share what works.')}</p><p class="small">${L('Erasmus+ KA220-SCH · Proposed period 2026–2029')}</p></div>`;
+    `<h2>${L('About EmWeBe')}</h2><div><p>${L('How can a child paint without holding a brush? How can we adapt a team game so children can play sitting down? Teachers in five countries are exploring these questions together.')}</p>
+ <p>${L('EmWeBe helps schools support the wellbeing of students with special educational needs. Teachers will try activities in class, listen to students and share what works.')}</p><p class="small">${L('Erasmus+ KA220-SCH · Proposed period 2026–2029')}</p></div>`;
   const resources = [
     ['guidebook', L('Teacher guidebook'), L('Activity instructions, adaptations and ideas for inclusive lessons.')],
-    ['course', L('36-hour teacher course'), L('Training modules on wellbeing, creative expression and movement.')],
+    ['course', L('36-hour course for teachers'), L('Training modules on wellbeing, creative expression and movement.')],
     ['padlet', L('Two Padlet collections'), L('Presentations, activity descriptions, photos and videos from partner schools.')],
     ['activities', L('Activities at home'), L('Simple routines that children and their families can try together.')],
   ];
@@ -487,7 +487,7 @@ function route() {
       if (partner) {
         container.insertAdjacentHTML('beforeend', `<p>${flag(partner.code)} ${esc(partner.city)} · ${esc(L(partner.country))}</p>
           <h2>${L(specialties[partner.code])}</h2>
-          <p>${L('Our focus guides our work. We can contribute to every topic across the project.')}</p>`);
+          <p>${L('This is our school’s main focus, but we can contribute to any topic in the project.')}</p>`);
         const rows = list('activities').filter(p => p.schoolId === partner.id);
         if (rows.length) container.insertAdjacentHTML('beforeend', `<h2>${L('School activities')}</h2><div class="cards">${rows.map(card).join('')}</div>`);
       }
@@ -496,7 +496,7 @@ function route() {
       if (active === 'partners') section.id = 'partners';
       container.append(section);
       if (active === 'project') container.insertAdjacentHTML('beforeend',
-        `<p>${L('Empowering Schools to Promote SEN Students Wellbeing brings six schools together. Teachers and families can explore activities, a teacher guidebook, a 36-hour course and two Padlet collections.')}</p><a class="btn" href="#partners">${L('Meet our schools')}</a>`);
+        `<p>${L('EmWeBe brings together six schools in five countries. They plan to share activities, a teacher guidebook, a 36-hour course and two Padlet collections with teachers and families.')}</p><a class="btn" href="#partners">${L('Meet our schools')}</a>`);
     }
   } else if (id) {
     if (item?.href && item.kind === key) return location.replace(item.href);
@@ -508,7 +508,7 @@ function route() {
   else {
     const description = {
       activities: L('Find ideas to try with your class. Open a card for materials, steps and ways to adapt.'),
-      guidebook: L('Practical chapters from our schools on making activities inclusive.'),
+      guidebook: L('Our schools share practical ways to help every child take part in activities.'),
       course: L('Explore teaching modules and materials for the 36-hour programme.'),
       padlet: L('Explore our two shared boards and contributions from partner schools.'),
       news: L('School visits, workshops and stories from the partnership.'),
@@ -573,13 +573,20 @@ function fitTitle() {
 }
 document.fonts?.ready.then(fitTitle);
 addEventListener('resize', fitTitle);
-// A menu that does not fit on one line in a longer language moves behind the menu button, as on phones.
+// Measure one row first. Only phones and narrow tablets use the collapsible menu.
 function fitHeader() {
   const header = $('header'),
-    bar = $('header .bar');
-  if ($('#nav').classList.contains('open')) return; // measured again when it closes
-  header.classList.remove('compact');
-  header.classList.toggle('compact', bar.scrollWidth > bar.clientWidth);
+    bar = $('header .bar'),
+    nav = $('#nav');
+  header.classList.remove('stacked');
+  if (matchMedia('(max-width: 1000px)').matches) return;
+  if (nav.classList.contains('open')) {
+    nav.classList.remove('open');
+    menu.setAttribute('aria-expanded', 'false');
+    menu.innerHTML = icon('menu');
+    dropdown(false);
+  }
+  header.classList.toggle('stacked', bar.scrollWidth > bar.clientWidth);
 }
 fitHeader();
 document.fonts?.ready.then(fitHeader);

@@ -2,8 +2,8 @@
 
 return [
     'reset' => 'Hasło zostało zapisane.',
-    'sent' => 'Wysłaliśmy link do ustawienia hasła na Twój e-mail.',
+    'sent' => 'Wysłaliśmy Ci e-mail z linkiem do ustawienia hasła.',
     'throttled' => 'Odczekaj chwilę przed ponowną próbą.',
-    'token' => 'Ten link do hasła jest nieprawidłowy lub wygasł.',
+    'token' => 'Link do ustawienia hasła jest nieprawidłowy lub wygasł.',
     'user' => 'Nie znaleziono użytkownika z tym adresem e-mail.',
 ];

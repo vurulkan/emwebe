@@ -7,6 +7,7 @@ use App\Language;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -104,14 +105,32 @@ class LanguageTest extends TestCase
         $this->assertSame($places, json_decode(file_get_contents(lang_path('places.json')), true), 'Run php tests/lang-keys.php --write');
         $keys = array_keys($places);
         $this->assertGreaterThan(600, count($keys));
+        $this->assertStringContainsString('To translate', $places['Needs update']);
         foreach (Language::translations() as $code) {
             $dictionary = json_decode(file_get_contents(lang_path("$code.json")), true);
+            $this->assertEqualsCanonicalizing($keys, array_keys($dictionary), "Unlisted texts in $code.json");
+            $this->assertSame($dictionary['Every child belongs here.'], $dictionary['Every child'].' '.$dictionary['belongs here.']);
             foreach ($keys as $key) {
-                $this->assertArrayHasKey($key, $dictionary, "$code.json misses: $key");
-                preg_match_all('/:[a-zA-Z]+/', $key, $expected);
-                preg_match_all('/:[a-zA-Z]+/', $dictionary[$key], $actual);
+                $this->assertNotSame('', trim($dictionary[$key]), "$code.json empty: $key");
+                preg_match_all('/:[a-zA-Z]+|<\/?(?:strong|em)>/', $key, $expected);
+                preg_match_all('/:[a-zA-Z]+|<\/?(?:strong|em)>/', $dictionary[$key], $actual);
                 $this->assertEqualsCanonicalizing($expected[0], $actual[0], "$code.json placeholder: $key");
-                $this->assertSame(substr_count($key, '<strong>'), substr_count($dictionary[$key], '<strong>'), "$code.json emphasis: $key");
+            }
+        }
+    }
+
+    public function test_validation_and_password_messages_keep_the_same_fields_and_placeholders_in_every_language(): void
+    {
+        foreach (['validation', 'passwords'] as $group) {
+            $reference = Arr::dot(require lang_path("tr/$group.php"));
+            foreach (Language::translations() as $code) {
+                $messages = Arr::dot(require lang_path("$code/$group.php"));
+                $this->assertEqualsCanonicalizing(array_keys($reference), array_keys($messages), "$code/$group");
+                foreach ($reference as $key => $text) {
+                    preg_match_all('/:[a-z]+/', $text, $expected);
+                    preg_match_all('/:[a-z]+/', $messages[$key], $actual);
+                    $this->assertEqualsCanonicalizing($expected[0], $actual[0], "$code/$group: $key");
+                }
             }
         }
     }

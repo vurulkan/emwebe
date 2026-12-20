@@ -33,7 +33,7 @@ class MediaController extends Controller
             $m = DB::table('media')->lockForUpdate()->find($id);
             abort_unless($m, 404);
             abort_unless(auth()->user()->admin || ($m->author_id === auth()->id() && $this->schools()->where('id', $m->school_id)->exists()), 403);
-            abort_if($this->usage([$id])->exists(), 409, 'This file is in use. Remove it from current versions first.');
+            abort_if($this->usage([$id])->exists(), 409, __('This file is in use. Remove it from current versions first.'));
             // Historical snapshots retain their immutable IDs but never authorize downloads.
             DB::table('revision_media')->where('media_id', $id)->delete();
             DB::table('media')->where('id', $id)->delete();

@@ -2,8 +2,8 @@
 
 return [
     'reset' => 'Parolanız kaydedildi.',
-    'sent' => 'Parola bağlantısını e-postayla gönderdik.',
+    'sent' => 'Parolanızı belirlemeniz için e-postayla bir bağlantı gönderdik.',
     'throttled' => 'Lütfen tekrar denemeden önce biraz bekleyin.',
-    'token' => 'Bu parola bağlantısı geçersiz veya süresi dolmuş.',
+    'token' => 'Parola belirleme bağlantısı geçersiz veya süresi dolmuş.',
     'user' => 'Bu e-posta adresiyle bir kullanıcı bulunamadı.',
 ];

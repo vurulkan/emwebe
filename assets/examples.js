@@ -2,7 +2,7 @@ const topics = ['All', 'Arts', 'Sports', 'Relaxation', 'Outdoor'];
 const types = {
   activities: L('Activity'),
   guidebook: L('Teacher guidebook'),
-  course: L('36-hour teacher course'),
+  course: L('36-hour course for teachers'),
   padlet: L('Two Padlet collections'),
   news: L('News post'),
 };

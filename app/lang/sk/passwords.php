@@ -2,8 +2,8 @@
 
 return [
     'reset' => 'Vaše heslo bolo uložené.',
-    'sent' => 'Odkaz na heslo sme poslali na váš e-mail.',
+    'sent' => 'Poslali sme vám e-mail s odkazom na nastavenie hesla.',
     'throttled' => 'Pred ďalším pokusom chvíľu počkajte.',
-    'token' => 'Tento odkaz na heslo je neplatný alebo jeho platnosť uplynula.',
+    'token' => 'Odkaz na nastavenie hesla je neplatný alebo jeho platnosť uplynula.',
     'user' => 'Používateľa s touto e-mailovou adresou sa nepodarilo nájsť.',
 ];

@@ -109,13 +109,13 @@ final class MediaUpload
             }
         } else {
             if ($ext === 'mp4') {
-                $this->ensure($mime === 'video/mp4' && substr($head, 4, 4) === 'ftyp', __('Choose an MP4 video with H.264 and AAC.'));
+                $this->ensure($mime === 'video/mp4' && substr($head, 4, 4) === 'ftyp', __('Choose an MP4 with H.264 video. If it has audio, use AAC.'));
                 $kind = 'video';
                 if (config('media.ffmpeg')) {
-                    $out = $this->run(['ffprobe', '-v', 'error', '-protocol_whitelist', 'file', '-f', 'mov', '-show_entries', 'stream=codec_name,codec_type:format=duration', '-of', 'json', $source], 'Cannot read this MP4.');
+                    $out = $this->run(['ffprobe', '-v', 'error', '-protocol_whitelist', 'file', '-f', 'mov', '-show_entries', 'stream=codec_name,codec_type:format=duration', '-of', 'json', $source], __('Cannot read this MP4.'));
                     $info = json_decode($out, true);
                     $streams = collect($info['streams'] ?? []);
-                    $this->ensure(($info['format']['duration'] ?? 0) > 0 && $streams->where('codec_type', 'video')->pluck('codec_name')->all() === ['h264'] && $streams->where('codec_type', 'audio')->every(fn ($s) => $s['codec_name'] === 'aac'), 'Use H.264 video and AAC audio.');
+                    $this->ensure(($info['format']['duration'] ?? 0) > 0 && $streams->where('codec_type', 'video')->pluck('codec_name')->all() === ['h264'] && $streams->where('codec_type', 'audio')->every(fn ($s) => $s['codec_name'] === 'aac'), __('Choose an MP4 with H.264 video. If it has audio, use AAC.'));
                 }
             } elseif ($ext === 'pdf') {
                 $this->ensure($mime === 'application/pdf' && str_starts_with($head, '%PDF-') && str_contains(file_get_contents($source, false, null, -min(1024, $file->getSize())), '%%EOF'));

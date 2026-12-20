@@ -104,7 +104,7 @@ function setup(form) {
         paragraph: __('Write a paragraph…'),
         heading: __('Section heading'),
         list: __('One item per line'),
-        link: __('https://… (a YouTube link plays here as a video)'),
+        link: __('https://… (YouTube links appear as videos)'),
     };
     function hint(row) {
         row.querySelector('textarea').placeholder = hints[row.querySelector('select').value] || '';
@@ -115,7 +115,7 @@ function setup(form) {
         let note = row.querySelector('.video-note');
         const show = row.querySelector('select').value === 'link' && youtubeLink.test(row.querySelector('textarea').value);
         if (show && !note) {
-            note = element('p', '▶ ' + __('YouTube video · plays at this point on the page'), 'hint video-note');
+            note = element('p', '▶ ' + __('YouTube video · The player will appear here'), 'hint video-note');
             row.querySelector('textarea').after(note);
         }
         if (note) note.hidden = !show;
@@ -174,7 +174,7 @@ function setup(form) {
                 family = item.kind === 'file' ? 'file' : ['video', 'youtube'].includes(item.kind) ? 'video' : '';
             replacing = null;
             if (items.length !== 1 || mode !== 'media' || family !== row.querySelector('[data-replace]').dataset.replace) {
-                alert(__('Choose one item of the same type: a file for a file, a video for a video.'));
+                alert(__('Choose one replacement of the same type as the original.'));
                 return;
             }
             row.querySelector('textarea').value = item.id;
@@ -250,7 +250,7 @@ function setup(form) {
             }
         }
         order();
-        focusBlock(focus, __(op === 'remove' ? 'Removed. Now on the next available block' : 'Moved'));
+        focusBlock(focus, __(op === 'remove' ? 'Block removed' : 'Moved'));
         changed();
     };
     function load(paginating = false) {
@@ -423,7 +423,7 @@ function mediaPreview(item) {
         box.append(img);
     } else
         box.append(
-            element('strong', item.kind === 'file' ? item.name.split('.').pop().toUpperCase() : item.kind),
+            element('strong', item.kind === 'file' ? item.name.split('.').pop().toUpperCase() : kindLabel(item)),
         );
     box.append(element('span', item.name));
     return box;
@@ -549,7 +549,7 @@ function setupLibrary(insert) {
         if (state) chips.append(chip(...state));
         chips.append(chip(m.uses.length ? __(m.uses.length === 1 ? 'Used in :count post' : 'Used in :count posts', { count: m.uses.length }) : __('Not used')));
         meta.append(chips);
-        const more = element('button', 'Details', 'textlink');
+        const more = element('button', __('Details'), 'textlink');
         more.type = 'button';
         more.setAttribute('aria-label', __('Details · :name', { name: m.name }));
         more.onclick = () => showDetail(m);
@@ -605,9 +605,9 @@ function setupLibrary(insert) {
                 ),
             );
         } else if (!m.revoked_at)
-            permit.append(element('p', __('Posts using this file show it on the website. Remove it to hide those posts at once.'), 'hint'));
+            permit.append(element('p', __('Removing this file from the website immediately hides every published post that uses it.'), 'hint'));
         if (m.canRevoke) {
-            const revoke = element('button', asking ? 'Revoke permission' : 'Remove from website', 'soft danger');
+            const revoke = element('button', __(asking ? 'Revoke permission' : 'Remove from website'), 'soft danger');
             revoke.type = 'button';
             revoke.onclick = async () => {
                 if (
@@ -656,14 +656,14 @@ function setupLibrary(insert) {
         info.append(uses);
         body.append(view, info);
         if (m.usable) {
-            const open = element('a', m.kind === 'file' ? 'Download' : 'Open in new tab ↗', 'soft');
+            const open = element('a', m.kind === 'file' ? __('Download') : __('Open in a new tab') + ' ↗', 'soft');
             open.href = m.youtube ? 'https://www.youtube.com/watch?v=' + m.youtube : '/media/' + m.id;
             open.target = '_blank';
             open.rel = 'noopener noreferrer';
             actions.append(open);
         }
         if (m.canDelete && !insert) {
-            const remove = element('button', 'Delete', 'soft danger');
+            const remove = element('button', __('Delete'), 'soft danger');
             remove.type = 'button';
             remove.onclick = async () => {
                 if (!confirm(__('Permanently delete this file from the library?'))) return;
@@ -691,10 +691,10 @@ function setupLibrary(insert) {
             };
             actions.append(remove);
         } else if (!insert && m.uses.length) {
-            actions.append(element('span', 'Remove it from its posts before deleting.', 'hint'));
+            actions.append(element('span', __('Remove this file from all posts before deleting it.'), 'hint'));
         }
         if (insert && m.usable) {
-            const pick = element('button', selected.has(m.id) ? 'Deselect' : 'Select', 'btn');
+            const pick = element('button', __(selected.has(m.id) ? 'Deselect' : 'Select'), 'btn');
             pick.type = 'button';
             pick.onclick = () => {
                 toggle(m);
@@ -795,10 +795,10 @@ function setupLibrary(insert) {
                 label.append(input);
                 box.append(label);
             }
-            field(description, __(video ? 'Short description' : 'Description (read aloud to blind visitors)'), 500, __('What does it show?'));
+            field(description, __(video ? 'Short description' : 'Description for screen readers'), 500, __('What does it show?'));
             let captions;
             if (video) {
-                field(transcript, __('Transcript, or what happens in a silent video'), 10000);
+                field(transcript, __('Transcript or description of a video without sound'), 10000);
                 captions = element('input');
                 captions.type = 'checkbox';
                 captions.required = true;

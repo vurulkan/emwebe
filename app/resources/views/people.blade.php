@@ -25,7 +25,7 @@
 <p class="hint">{{__('Administrators can review and edit posts for every school.')}}</p>
 @elseif($person->isSiteTranslator())
 <form class="stack" method="post" action="/people/{{$person->id}}/languages">@csrf
-<fieldset><legend class="hint">{{__('Site translators edit menus, buttons, messages and emails in these languages. Their changes wait for an administrator.')}}</legend>
+<fieldset><legend class="hint">{{__('Site translators can edit menus, buttons, messages and emails in the selected languages. An administrator must approve their changes.')}}</legend>
 <div class="school-picks">@foreach(\App\Language::translations() as $code)<label class="choice"><input type="checkbox" name="languages[]" value="{{$code}}" @checked(in_array($code, $person->siteLanguages(), true))><span lang="{{$code}}">{{\App\Language::name($code)}}</span></label>@endforeach</div></fieldset>
 <div><button class="soft">{{__('Save languages')}}</button></div></form>
 @else
@@ -57,7 +57,7 @@
 <button class="soft" data-confirm="{{__($person->admin?'Make :name a teacher? They will only see their own schools.':'Make :name an administrator? They will be able to publish posts and manage people.', ['name' => $person->name])}}">{{__($person->admin?'Make teacher':'Make administrator')}}</button></form>
 @endunless
 @if($person->two_factor_confirmed_at)
-<form method="post" action="/people/{{$person->id}}/two-factor-reset">@csrf<button class="soft" data-confirm="{{__('Reset two-factor sign-in for :name? Use this when they lost their phone. They sign in with their password and can set it up again.', ['name' => $person->name])}}">{{__('Reset 2FA')}}</button></form>
+<form method="post" action="/people/{{$person->id}}/two-factor-reset">@csrf<button class="soft" data-confirm="{{__('Reset two-factor sign-in for :name? If they have lost their phone, they can sign in with their password and set up two-factor sign-in again.', ['name' => $person->name])}}">{{__('Reset 2FA')}}</button></form>
 @endif
 <form method="post" action="/people/{{$person->id}}/disable">@csrf<button class="soft" data-confirm="{{__('Disable :name? They are signed out and cannot sign in until you enable the account again.', ['name' => $person->name])}}">{{__('Disable')}}</button></form>
 @endunless
@@ -66,7 +66,7 @@
 @endif
 @unless($person->is(auth()->user()))
 <form method="post" action="/people/{{$person->id}}">@csrf @method('delete')
-<button class="soft danger" data-confirm="{{__('Permanently delete :name’s account? This cannot be undone. Their posts and files stay and show as “Deleted user”.', ['name' => $person->name])}}">{{__('Delete account')}}</button></form>
+<button class="soft danger" data-confirm="{{__('Permanently delete :name’s account? This cannot be undone. Their posts and files will remain, but their name will be removed.', ['name' => $person->name])}}">{{__('Delete account')}}</button></form>
 @endunless
 </div>
 </li>
@@ -75,7 +75,7 @@
 <p class="panel" id="noPerson" hidden>{{__('No one matches your search.')}}</p>
 </section>
 <form class="panel stack sticky-side" id="invite" method="post" action="/people">@csrf
-<div><h2>{{__('Invite someone')}}</h2><p class="hint">{{__('They receive an email link to choose a password. The link is valid for 60 minutes; you can resend it.')}}</p></div>
+<div><h2>{{__('Invite someone')}}</h2><p class="hint">{{__('We’ll email an invitation link to set a password. It works for 60 minutes. You can resend the invitation.')}}</p></div>
 <label>{{__('Name')}}<input required name="name" maxlength="120" value="{{old('name')}}"></label>
 <label>{{__('Email')}}<input type="email" required name="email" maxlength="254" value="{{old('email')}}"></label>
 <fieldset class="segmented"><legend>{{__('Role')}}</legend>
@@ -88,11 +88,11 @@
 </fieldset>
 @if(\App\Language::many())
 <fieldset class="stack" id="inviteLanguages" hidden><legend>{{__('Languages to translate')}}</legend>
-<p class="hint">{{__('Only menus, buttons, messages and emails. Changes wait for an administrator.')}}</p>
+<p class="hint">{{__('Site translators edit only menus, buttons, messages and emails. An administrator must approve their changes.')}}</p>
 <div class="school-picks">@foreach(\App\Language::translations() as $code)<label class="choice"><input type="checkbox" name="languages[]" value="{{$code}}" @checked(in_array($code, old('languages', []), true))><span lang="{{$code}}">{{\App\Language::name($code)}}</span></label>@endforeach</div>
 </fieldset>
 <label>{{__('Invitation and portal language')}}<select name="locale" id="inviteLanguage">@foreach(\App\Language::enabled() as $code)<option value="{{$code}}" lang="{{$code}}" @selected(old('locale', 'en')===$code)>{{\App\Language::name($code)}}</option>@endforeach</select></label>
-<p class="hint">{{__('Follows the first school you tick until you choose. They can change it in Account.')}}</p>
+<p class="hint">{{__('The language defaults to that of the first school you select. You can choose another language here. The recipient can change it later in Account.')}}</p>
 @endif
 <button class="btn">{{__('Send invitation')}}</button></form>
 </div></div>
