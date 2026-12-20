@@ -135,7 +135,7 @@ class PortalTest extends TestCase
         $this->assertNotNull(DB::table('posts')->find($tr->id)->live);
 
         // An earlier free-form translation keeps its words; extra text is shown, not lost.
-        DB::table('revisions')->where('id', $tr->latest)->update(['content' => json_encode(['blocks' => [['type' => 'paragraph', 'text' => 'Bir'], ['type' => 'paragraph', 'text' => 'İki'], ['type' => 'paragraph', 'text' => 'Üç'], ['type' => 'paragraph', 'text' => 'Dört']], 'topic' => 'Arts', 'duration' => 5])]);
+        DB::table('revisions')->where('id', DB::table('posts')->find($tr->id)->latest)->update(['content' => json_encode(['blocks' => [['type' => 'paragraph', 'text' => 'Bir'], ['type' => 'paragraph', 'text' => 'İki'], ['type' => 'paragraph', 'text' => 'Üç'], ['type' => 'paragraph', 'text' => 'Dört']], 'topic' => 'Arts', 'duration' => 5])]);
         $this->asUser($this->other)->get("/portal/posts/$tr->id")->assertOk()->assertSeeInOrder(['Earlier text', 'Dört', 'Bir', 'İki', 'Üç']);
         config(['app.languages' => 'en']);
         $this->get("/portal/posts/$en->id")->assertForbidden();
