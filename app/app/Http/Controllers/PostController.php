@@ -57,11 +57,20 @@ class PostController extends Controller
     public function home()
     {
         $language = app()->getLocale();
-        $posts = $this->published()->where('p.locale', $language)->orderBy('p.id')->get()->map(function ($post) {
+        // The visitor's language, plus English posts not yet published in it; each post appears once.
+        $rows = $this->published()->whereIn('p.locale', array_unique([$language, 'en']))->orderBy('p.id')->get();
+        $translated = $rows->where('locale', $language)->pluck('translation_group')->filter()->flip();
+        $english = $rows->where('locale', 'en')->whereNotNull('translation_group')->keyBy('translation_group');
+        $text = fn ($post) => $post->title.' '.collect(json_decode($post->content)->blocks ?? [])->whereIn('type', self::TEXT_BLOCKS)->pluck('text')->implode(' ');
+        $posts = $rows->reject(fn ($post) => $post->locale !== $language && $translated->has($post->translation_group))->values()->map(function ($post) use ($language, $english, $text) {
             $content = json_decode($post->content);
+            $source = $post->locale !== 'en' ? $english->get($post->translation_group) : null;
 
             return [
                 'id' => $post->id, 'title' => $post->title, 'kind' => $post->kind,
+                'english' => $post->locale !== $language,
+                // A translation is also found by its English words.
+                'also' => $source ? $text($source) : null,
                 'href' => self::url($post), 'city' => $post->city, 'schoolId' => $post->school_id,
                 'age' => $content->age ?? null,
                 'body' => collect($content->blocks ?? [])->whereIn('type', ['paragraph', 'heading', 'list'])->pluck('text')->implode(' '),

@@ -83,7 +83,7 @@ class PortalTest extends TestCase
         $this->get("/portal/new?translate=$en->id&lang=tr")->assertNotFound();
         $this->asUser($this->a)->post("/portal/posts/$en->id/decision", ['action' => 'published', 'version' => $en->latest])->assertRedirect();
 
-        config(['app.languages' => 'en,tr']);
+        config(['app.languages' => 'en,tr,sk']);
         $outsider = User::factory()->create();
         DB::table('memberships')->insert(['user_id' => $outsider->id, 'school_id' => 1]);
         $this->asUser($outsider)->get("/portal/new?translate=$en->id&lang=tr")->assertForbidden();
@@ -97,12 +97,14 @@ class PortalTest extends TestCase
         $tr = DB::table('posts')->where('locale', 'tr')->first();
         $this->get(PostController::url($en))->assertOk()->assertDontSee($tr->slug);
         $this->get(PostController::url($tr))->assertNotFound();
-        $this->get('/tr')->assertViewHas('posts', fn ($posts) => $posts->isEmpty());
+        // Until the translation is published, Turkish visitors see the English post, marked as English.
+        $this->get('/tr')->assertViewHas('posts', fn ($posts) => $posts->map(fn ($post) => [$post['id'], $post['english'], $post['also']])->all() === [[$en->id, true, null]]);
         $this->asUser($this->a)->post("/portal/posts/$tr->id/decision", ['action' => 'published', 'version' => $tr->latest])->assertRedirect();
         $this->get(PostController::url($tr))->assertOk()->assertSee($en->slug);
         $this->get(PostController::url($en))->assertSee($tr->slug);
         $this->get('/')->assertSee('languagePick')->assertViewHas('posts', fn ($posts) => $posts->pluck('id')->all() === [$en->id]);
-        $this->get('/tr')->assertViewHas('posts', fn ($posts) => $posts->pluck('id')->all() === [$tr->id]);
+        $this->get('/tr')->assertViewHas('posts', fn ($posts) => $posts->pluck('id')->all() === [$tr->id] && ! $posts[0]['english'] && str_contains($posts[0]['also'], 'Welcome Start now Step one'));
+        $this->get('/sk')->assertViewHas('posts', fn ($posts) => $posts->pluck('id')->all() === [$en->id]);
         config(['app.languages' => 'en']);
         $this->get(PostController::url($tr))->assertNotFound();
         $this->get(PostController::url($en))->assertOk()->assertDontSee('languagePick');

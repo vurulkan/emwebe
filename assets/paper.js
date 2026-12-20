@@ -132,8 +132,8 @@ function card(p) {
         : p.pic
           ? photo(p.pic)
           : `<div class="photo fallback">${icon('book')}</div>`;
-  return `<article>${cover}<div class="caption"><div class="meta">${flag(country)}${esc(countries()[country])}<span>${p.topic ? L(topics[p.topic]) : esc(schools[p.school][2])}${p.duration ? ' · ' + L(':n min', { n: p.duration }) : ''}</span></div>
- <h3><a href="${detailLink(p)}" data-card="${p.id}">${esc(p.title)}${icon('arrow')}</a></h3></div></article>`;
+  return `<article>${cover}<div class="caption"><div class="meta">${flag(country)}${esc(countries()[country])}<span>${p.topic ? L(topics[p.topic]) : esc(schools[p.school][2])}${p.duration ? ' · ' + L(':n min', { n: p.duration }) : ''}</span>${p.english ? '<b class="lang-tag" lang="en">English</b>' : ''}</div>
+ <h3${p.english ? ' lang="en"' : ''}><a href="${detailLink(p)}" data-card="${p.id}">${esc(p.title)}${icon('arrow')}</a></h3></div></article>`;
 }
 
 const detailLink = (p) => p.href || `#${p.kind}/${p.id}`;
@@ -285,6 +285,7 @@ function draw(refresh = false, restore) {
       [
         p.title,
         p.body,
+        p.also,
         p.materials,
         p.adapt,
         schools[p.school][2],
@@ -299,7 +300,9 @@ function draw(refresh = false, restore) {
   let selection = rows;
   if (page === 'home') {
     const saved = restore?.selection?.map((id) => rows.find((row) => row.id === id));
-    selection = saved?.length && saved.every(Boolean) ? saved : balanced(rows);
+    // Fill the six picks from the visitor's language first, then from English fallbacks.
+    const own = balanced(rows.filter((p) => !p.english));
+    selection = saved?.length && saved.every(Boolean) ? saved : own.concat(balanced(rows.filter((p) => p.english))).slice(0, 6);
     if (refresh && selection.length > 1 && selection.every((p, i) => lastSelection[i] === p.id))
       selection.push(selection.shift());
     lastSelection = selection.map((p) => p.id);
