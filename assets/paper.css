@@ -46,6 +46,7 @@ nav a:hover,
 /* M7.8 · language menu: globe and code in the header, portal bar and sign-in pages */
 .lang-menu {
   position: relative;
+  border: 0;
 }
 .lang-menu summary {
   display: flex;
