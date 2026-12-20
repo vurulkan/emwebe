@@ -82,14 +82,28 @@ function setup(form) {
         paragraph: 'Write a paragraph…',
         heading: 'Section heading',
         list: 'One item per line',
-        link: 'https://… (YouTube links show as videos)',
+        link: 'https://… (a YouTube link plays here as a video)',
     };
     function hint(row) {
         row.querySelector('textarea').placeholder = hints[row.querySelector('select').value] || '';
         row.querySelector('textarea').rows = row.querySelector('select').value === 'heading' || row.querySelector('select').value === 'link' ? 1 : 4;
     }
+    const youtubeLink = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)[\w-]{11}/;
+    function videoNote(row) {
+        let note = row.querySelector('.video-note');
+        const show = row.querySelector('select').value === 'link' && youtubeLink.test(row.querySelector('textarea').value);
+        if (show && !note) {
+            note = element('p', '▶ YouTube video · plays at this point on the page', 'hint video-note');
+            row.querySelector('textarea').after(note);
+        }
+        if (note) note.hidden = !show;
+    }
     blocks.addEventListener('change', (e) => {
         if (e.target.matches('select')) hint(e.target.closest('.block'));
+        if (e.target.closest('.block')) videoNote(e.target.closest('.block'));
+    });
+    blocks.addEventListener('input', (e) => {
+        if (e.target.matches('textarea')) videoNote(e.target.closest('.block'));
     });
     function focusBlock(row, action) {
         row.querySelector('select:not([hidden]),button:not(:disabled)')?.focus();
@@ -113,6 +127,7 @@ function setup(form) {
     for (const block of blocks.children) {
         decorate(block);
         hint(block);
+        videoNote(block);
     }
     function renderCover() {
         const view = el('coverView'),

@@ -22,6 +22,7 @@
 @if($private && !empty($data['materials']))<h2>Materials</h2><p>{{$data['materials']}}</p>@endif
 @if(isset($data['position']))<p>Part {{$data['position']}}</p>@endif
 @if(!empty($data['cover'])) @include('attachment',['m'=>$media[$data['cover']],'priority'=>true]) @endif
+@php($shownVideos=collect())
 @foreach($data['blocks'] as $block)
 @switch($block['type'])
 @case('media')@if($media[$block['text']]->kind==='file') @break @endif @include('attachment',['m'=>$media[$block['text']]]) @break
@@ -29,23 +30,16 @@
 <div class="inline-photos">@foreach(explode(',',$block['text']) as $photo) @include('attachment',['m'=>$media[$photo]]) @endforeach</div>
 @break
 @case('heading')<h2>{{$block['text']}}</h2>@break
-@case('link')@if(\App\MediaUpload::youtubeId($block['text'])) @break @endif<a href="{{$block['text']}}" target="_blank" rel="noopener noreferrer">{{$block['text']}} ↗</a>@break
+@case('link')@php($videoId=\App\MediaUpload::youtubeId($block['text']))
+@if($videoId)@unless($shownVideos->contains($videoId)) @include('youtube',['id'=>$videoId,'title'=>'YouTube video']) @php($shownVideos->push($videoId)) @endunless @break @endif<a href="{{$block['text']}}" target="_blank" rel="noopener noreferrer">{{$block['text']}} ↗</a>@break
 @case('list')<ol>@foreach(explode("\n",$block['text']) as $line)<li>{{$line}}</li>@endforeach</ol>@break
 @default<p class="story">{{$block['text']}}</p>
 @endswitch
 @endforeach
 @if(!empty($data['adapt']))<h2>Ways to adapt</h2><p>{{$data['adapt']}}</p>@endif
 @if(isset($data['url']))<a href="{{$data['url']}}" target="_blank" rel="noopener noreferrer">Open Padlet · Board {{$data['board']}} ↗</a>@endif
-@php($inlineMedia=collect($data['blocks'])->where('type','media')->pluck('text')->map(fn($id)=>(string) $id))
-@php($linkedVideos=collect($data['blocks'])->where('type','link')->map(fn($b)=>\App\MediaUpload::youtubeId($b['text']))->filter()->unique()->values())
-@foreach([['Photo gallery','gallery',['image']],['Video gallery','video-gallery',['video','youtube']],['Files','file-list',['file']]] as [$heading,$class,$kinds])
-@php($group=$media->whereIn('kind',$kinds)->filter(fn($item)=>\App\MediaAccess::available($item))->reject(fn($item)=>$class==='video-gallery' && $inlineMedia->contains((string) $item->id)))
-@php($extra=$class==='video-gallery'?$linkedVideos:collect())
-@if($group->count() || $extra->count())
-<section><h2>{{$heading}}</h2><div class="{{$class}}">@foreach($group as $m) @include('attachment') @endforeach
-@foreach($extra as $video)@include('youtube',['id'=>$video,'title'=>'YouTube video'.($extra->count()>1?' '.$loop->iteration:'')])@endforeach</div></section>
-@endif
-@endforeach
+@php($files=$media->where('kind','file')->filter(fn($item)=>\App\MediaAccess::available($item)))
+@if($files->count())<section><h2>Files</h2><div class="file-list">@foreach($files as $m) @include('attachment') @endforeach</div></section>@endif
 @if(!$private && $p->kind==='news')<a class="external end-link" href="/{{$p->locale==='tr'?'?lang=tr':''}}#news">Browse News →</a>@endif
 @if($related->count())<section class="related-activities stack"><h2>Related activities</h2><div class="cards">@foreach($related as $item) @include('tile') @endforeach</div></section>@endif
 @if($private)

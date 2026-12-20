@@ -333,14 +333,14 @@ class PortalTest extends TestCase
         $this->asUser($this->other)->get('/portal')->assertDontSee('All schools')->assertDontSee('Spring news');
     }
 
-    public function test_youtube_link_blocks_show_in_the_video_gallery(): void
+    public function test_youtube_link_blocks_play_where_they_are_placed(): void
     {
         $entry = $this->entry();
         $entry['blocks'][] = ['type' => 'link', 'text' => 'https://www.youtube.com/watch?v=abcdefghijk'];
         $entry['blocks'][] = ['type' => 'link', 'text' => 'https://youtu.be/abcdefghijk'];
         $this->asUser($this->teacher)->post('/portal/posts', $entry)->assertRedirect();
         $page = $this->get('/portal/posts/'.DB::table('posts')->value('id').'/preview')->assertOk()
-            ->assertSee('Video gallery')->assertSee('data-youtube="abcdefghijk"', false)->assertSee('https://example.org ↗')
+            ->assertDontSee('Video gallery')->assertSeeInOrder(['Start now', 'https://example.org ↗', 'data-youtube="abcdefghijk"'], false)->assertSee('https://example.org ↗')
             ->assertDontSee('https://www.youtube.com/watch?v=abcdefghijk ↗');
         $this->assertSame(1, substr_count($page->getContent(), 'data-youtube='));
     }

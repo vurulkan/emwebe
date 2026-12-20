@@ -74,8 +74,12 @@ function detailMedia(post) {
 }
 
 function openPhoto(button) {
-  const items = button.closest('.reading').querySelectorAll('.gallery .photo-link');
-  let index = Number(button.dataset.photoIndex);
+  // Every photo on the page once, in page order of first appearance.
+  const unique = new Map();
+  for (const link of button.closest('.reading').querySelectorAll('.photo-link[data-photo-index]'))
+    if (!unique.has(link.dataset.photoIndex)) unique.set(link.dataset.photoIndex, link);
+  const items = [...unique.values()];
+  let index = Math.max(0, items.indexOf(unique.get(button.dataset.photoIndex)));
   const viewer = document.createElement('dialog');
   viewer.id = 'photoViewer';
   viewer.setAttribute('aria-label', 'Photo gallery');
