@@ -1,5 +1,7 @@
 # EmWeBe · Proje durumu
 
+**Dev dalı · 21 Aralık 2026** — [Medya metinlerini düzenleme ve çeviri](M7-cok-dil.md#21-aralık-2026--medya-metinleri) dev sunucusuna kuruldu. Son kod `2292682`. On altıncı migration uygulandı. 66 test ve 9.249 doğrulama geçti. Altı dilde 54 görünüm, MP4 düzenleme ve iki dilde taslak kaydı denendi. M7.9 kullanıcı incelemesi bekleniyor. M5.2 fiziksel TalkBack denemesi açık. Kullanıcı onayından önce PR veya birleştirme yapılmaz.
+
 **Dev dalı · 20 Aralık 2026** — M7 dil incelemesi ve masaüstü menüsü `dev` dalında ve dev sunucusunda. [Dil bazında sonuçlar ve yayın önerileri](M7-cok-dil.md#20-aralık-2026--dil-incelemesi-ve-masaüstü-menüsü). Son kod `3b2bf74`, 64 test ve 9.088 doğrulama geçti. Sıradaki iş M7.9 kullanıcı kontrolü, ardından onayla PR ve birleştirme. M7.5 kurum incelemesi ve güncel CSV açık. Dev sunucusunda etkin dal `dev`. Bu inceleme süresince `main` dalına gönderim yapılmaz.
 
 **Son güncelleme** — 21 Aralık 2026

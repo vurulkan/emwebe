@@ -1,5 +1,20 @@
 # M7 · Çok dilli site ve portal
 
+## 21 Aralık 2026 · Medya metinleri
+
+Dosyayı yükleyen kişi ve yönetici, kütüphanede dosya ayrıntılarından **Kütüphanedeki metni düzenle** seçeneğini kullanabilir. Bu işlem İngilizce açıklamayı ve videolarda metin dökümünü günceller. Dosya ve izin kaydı değişmez. İki kişi aynı sürümü düzenlerse ikinci kayıt reddedilir.
+
+Yazı editöründe **Medya açıklamaları ve metin dökümleri** bölümü her dil için ayrıdır. Aynı görsel kapakta ve galerideyse metni bir kez girilir. YouTube bağlantılarının metinleri yazı içinde düzenlenir. Çevirmen İngilizce metni görür. Boş bırakılan alanlarda varsa incelemeye gönderilen İngilizce metin kullanılır. Çeviri listesinde eksik medya metinlerine dil bazında bağlantı verilir. İlk kayıtta hedef dilin formla gönderilmesi de düzeltildi.
+
+Kütüphane metni eski yayınları değiştirmez. Mevcut bir İngilizce yazıya son metni aktarmak için editörde **Kütüphanedeki metni kullan** seçilir. Her dil kendi yayın onayından geçer. On altıncı migration ilk düzenlemede eski kayıtların özgün metnini korur. Yeni metinler yazı sürümünde saklanır. Arayüz sözlüklerinde 739 anahtar var.
+
+### Dev doğrulaması
+
+- Son kod `2292682`. MediaTest 11, LanguageTest 8 ve PortalTest 20 test geçti. Tam paket 66 test ve 9.249 doğrulama ile geçti.
+- Chrome'da altı dilde, 360, 1024 ve 1440 pikselde 54 görünümde taşma veya JavaScript hatası görülmedi. Dil alanı, İngilizce referans, klavye, dokunma benzetimi ve video bloğunu kaldırıp geri alma denendi. Bu ölçümde kütüphane kayıt isteği taklit edildi.
+- Dev üzerinde ayrı bir denemede sessiz MP4 yüklendi. Açıklama ve döküm düzenlendi, yeniden açılarak doğrulandı. Öğretmen hesabında İngilizce ve Türkçe bağlantılı video taslakları otomatik kaydedildi. Önizlemede metinler ve dil etiketleri kontrol edildi. Geçici dosya ve iki taslak kaldırıldı.
+- M7.9 için kullanıcı incelemesi ve M5.2 için fiziksel TalkBack denemesi bekleniyor. Güncel paketle temiz hosting kurulumu bu değişiklikten sonra tekrarlanmadı. Canlı yayın yapılmadı.
+
 ## 20 Aralık 2026 · Dil incelemesi ve masaüstü menüsü
 
 Kullanıcı talebiyle `dev` dalı, dev sunucusundaki `36e021d` sürümünden açıldı. Değişiklikler `46a169a`, `ffc8659` ve `3b2bf74` ile yalnızca dev ortamına kuruldu. Bu bölüm M7.9’daki uzun menü davranışını günceller.
