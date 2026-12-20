@@ -19,7 +19,7 @@
 | [M4 · Ana sayfa, arşivler ve detay sayfaları](M4-genel-site.md) | Tamamlandı | 7 / 7 | Dev kabulü geçti |
 | [M5 · Pilot, erişilebilirlik ve yayına geçiş](M5-pilot-yayin.md) | Engelli | 2 / 6 | M5.2 fiziksel mobil ekran okuyucu, M5.1 görevliler, M5.5 kurum metinleri, M5.6 yayın yetkisi |
 | [M6 · Bakım, raporlama ve devir](M6-bakim-arsiv.md) | Sürüyor | 0 / 5 | Dev kabulü geçti. Canlı yayın, SMTP ve hostingde zamanlanmış çalışma kanıtı bekleniyor |
-| [M7 · Çok dilli site ve portal](M7-cok-dil.md) | Planlandı | 0 / 9 | Kararlar alındı. Kullanıcı kodlamaya başlanmamasını istedi |
+| [M7 · Çok dilli site ve portal](M7-cok-dil.md) | Planlandı | 0 / 10 | Kararlar alındı. Kullanıcı kodlamaya başlanmamasını istedi |
 
 Sayılar dosyalardaki işaretli görevleri gösterir. Görevlerin eforları farklıdır. Üretim geliştirmesi ve canlı yayın için ilerleme yüzdesi çıkarılmadı.
 

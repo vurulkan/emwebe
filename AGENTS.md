@@ -23,7 +23,7 @@ Bu dosya önceki sohbet olmadan devam etmek içindir. Kullanıcıyla Türkçe ko
 | [M4](milestones/M4-genel-site.md) | 7/7 | Dev kabulü geçti. Ayrıntılar M4 dosyasında. |
 | [M5](milestones/M5-pilot-yayin.md) | 2/6 | M5.3 ve M5.4 kapalı. M5.2 masaüstü NVDA dinlemesi ve M5.5 temiz paket provası geçti. Fiziksel mobil ekran okuyucu, kurum pilotu, kurum metinleri ve yayın yetkisi bekleniyor. |
 | [M6](milestones/M6-bakim-arsiv.md) | 0/5 | Dev'de uygulandı ve kabul edildi. Kutular canlı yayın ve ilk gerçek bakım döneminden sonra işaretlenir. |
-| [M7](milestones/M7-cok-dil.md) | 0/9 | Çok dil planı ve kararları (21.12.2026). Kullanıcı istemeden kodlamaya başlama. |
+| [M7](milestones/M7-cok-dil.md) | 0/10 | Çok dil planı ve kararları (21.12.2026). Kullanıcı istemeden kodlamaya başlama. |
 
 ## Ürün ve tasarım kararları
 

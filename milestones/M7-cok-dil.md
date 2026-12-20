@@ -40,13 +40,15 @@
 - [ ] **M7.7** Ziyaretçi listelerinde seçili dil önce, çevirisi olmayan yazılar "English" etiketiyle gelir. Ana sayfa seçiminde aynı yazının çevirileri tek kart sayılır. Arama seçili dilde ve İngilizcede çalışır.
 - [ ] **M7.8** Üst kısımda kendi dil adlarıyla dil seçici (masaüstü ve mobil menü).
 
+- [ ] **M7.10** "To translate" listesi: çevirmenin (ve yöneticinin) portaldaki yapılacaklar ekranı. İki tür satır gösterir: çevirisi olmayan diller (`A garden we grow together · İstanbul · Eksik: TR LV PL SK EL`) ve İngilizcesi çeviriden sonra değiştiği için eski kalan diller (`A circle of calm · Katerini · Güncellenmeli: EL`). Satırdaki dil rozetine tıklamak yazıyı o dilin sekmesi açık olarak editörde açar; İngilizce metin yanda referans olarak görünür. Çeviri yayımlanınca rozet listeden kalkar. Üstte dil filtresi vardır (örneğin yalnız SK). Çevirmenin portal açılış ekranıdır; yöneticide de eksik çevirileri görmek için kullanılır.
+
 ## Kabul
 
 - [ ] **M7.9** Altı dilde herkese açık sayfalar ve portal 1440, 1024 ve 390 pikselde taşma ve hizalama denetiminden geçer. Yunanca ve Lehçe gibi uzun metin üreten dillerde düğme, menü ve kartlar ölçülür. Ekran okuyucuyla dil değişimi (`lang`) denenir. Hosting paketi provası tekrarlanır.
 
 ## Açık sorular
 
-- **Çevirmen rolü (karar 21.12.2026).** Yeni bir "Translator" rolü. Dil ataması yok: çevirmen tüm okulların bütün kaynaklarının İngilizce dışındaki dil sürümlerini ekler ve düzenler. İngilizce metni ve dillerde ortak alanları (medya, konu, yaş, süre) değiştiremez, yeni kaynak açamaz. Portalda "To translate" listesi çevirisi eksik veya İngilizcesi sonradan değişmiş kaynakları gösterir. Arayüz sözlüğünü (M7.5) de portalda çevirebilir. Öğretmenler kendi okullarının kaynaklarını çevirmeye devam eder. Varsayılan: çeviri, öğretmen yazılarındaki gibi yönetici onayına gider (mevcut akış); gerekirse sonra değiştirilir.
+- **Çevirmen rolü (karar 21.12.2026).** Yeni bir "Translator" rolü. Dil ataması yok: çevirmen tüm okulların bütün kaynaklarının İngilizce dışındaki dil sürümlerini ekler ve düzenler. İngilizce metni ve dillerde ortak alanları (medya, konu, yaş, süre) değiştiremez, yeni kaynak açamaz. Portalda "To translate" listesi (M7.10) çevirisi eksik veya İngilizcesi sonradan değişmiş kaynakları gösterir. Arayüz sözlüğünü (M7.5) de portalda çevirebilir. Öğretmenler kendi okullarının kaynaklarını çevirmeye devam eder. Varsayılan: çeviri, öğretmen yazılarındaki gibi yönetici onayına gider (mevcut akış); gerekirse sonra değiştirilir.
 - **Arayüz çevirmenleri.** Kim çevirecek ve onaylayacak, kurumla netleşmeli.
 
 ## Tamamlanma ölçütü
