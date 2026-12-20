@@ -66,7 +66,7 @@ class MediaTest extends TestCase
         $this->get('/portal/posts/1/preview')->assertOk()->assertSeeInOrder(['Start here', '/media/2', 'Next step', 'Watch on YouTube', 'Photo gallery', 'Video gallery', 'Files', 'guide.pdf']);
         $url = $this->publish($blocks, 1, 1);
         $html = $this->get($url)->assertOk()->assertDontSee('school-ref-42')->assertSeeInOrder(['Start here', '/published-media/2', 'Next step', 'Watch on YouTube', 'Photo gallery', 'Video gallery', 'Files', 'guide.pdf'])->getContent();
-        $this->assertSame(2, substr_count($html, 'guide.pdf'), 'A file block is listed once under Files, not inline.');
+        $this->assertSame(1, substr_count($html, 'guide.pdf'), 'A file block is listed once under Files, not inline.');
         $this->assertSame(2, substr_count($html, 'data-photo-index="1"'));
         $this->get('/published-media/1/thumb')->assertOk()->assertHeader('cache-control', 'no-store, private');
         $other = $this->publish([$doc]);
