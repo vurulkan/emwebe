@@ -878,3 +878,84 @@ dialog .reading p.story {
     display: none;
   }
 }
+
+/* Resources band: one item open at a time, animated, with a fixed height */
+#resources .res-list {
+  align-self: start;
+}
+.res {
+  border-bottom: 1px solid #d5c89d;
+}
+.res h3 {
+  margin: 0;
+  font: inherit;
+}
+.res button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0;
+  font-weight: 800;
+  font-size: 1.2rem;
+  text-align: left;
+  color: var(--ink);
+}
+.res button:hover {
+  color: var(--primary);
+}
+.res button .icon {
+  transition: transform 0.35s ease;
+}
+.res.open button .icon {
+  transform: rotate(45deg);
+}
+.res-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.35s ease,
+    visibility 0.35s;
+}
+.res.open .res-panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+.res-panel > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.res-panel p {
+  margin: 0;
+  padding: 0 0 20px;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.35s ease;
+}
+.res.open .res-panel p {
+  opacity: 1;
+  transform: none;
+}
+.res .go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-left: 10px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+}
+.res .go:hover {
+  transform: translateX(3px);
+}
+.res .go .icon {
+  width: 18px;
+  height: 18px;
+}

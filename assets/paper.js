@@ -372,9 +372,49 @@ function homepage() {
   $('#project').innerHTML =
     `<h2>About EmWeBe</h2><div><p>How can a child join a painting activity without holding a brush? What makes a team game work for children who play seated? Teachers in five countries are exploring these questions together.</p>
  <p>EmWeBe aims to improve the wellbeing of students with special educational needs. Teachers will try activities in their classrooms, listen to students and share what works.</p><p class="small">Erasmus+ KA220-SCH · Proposed period 2026–2029</p></div>`;
+  const resources = [
+    ['guidebook', 'Teacher guidebook', 'Activity instructions, adaptations and ideas for inclusive lessons.'],
+    ['course', '36-hour teacher course', 'Training modules on wellbeing, creative expression and movement.'],
+    ['padlet', 'Two Padlet collections', 'Presentations, activity descriptions, photos and videos from partner schools.'],
+    ['activities', 'Activities at home', 'Simple routines that children and their families can try together.'],
+  ];
+  $('#resources').innerHTML = `<div class="wrap split"><div><h2 id="resources-title">Resources</h2><p>Planned materials for teachers and families.</p></div>
+ <div class="res-list">${resources
+   .map(
+     ([key, title, text], i) => `<div class="res${i ? '' : ' open'}"><h3><button type="button" id="res-${key}-title" aria-expanded="${!i}" aria-controls="res-${key}">${title}${icon('plus')}</button></h3>
+ <div class="res-panel" id="res-${key}" role="region" aria-labelledby="res-${key}-title"${i ? ' inert' : ''}><div><p>${text}<a class="go" href="#${key}" aria-label="Open ${title}">${icon('arrow')}</a></p></div></div></div>`,
+   )
+   .join('')}</div></div>`;
+  $('.res-list').addEventListener('click', (event) => {
+    const button = event.target.closest('.res button');
+    if (!button) return;
+    const opening = button.getAttribute('aria-expanded') !== 'true';
+    document.querySelectorAll('.res').forEach((item) => {
+      const open = opening && item.contains(button);
+      item.classList.toggle('open', open);
+      item.querySelector('button').setAttribute('aria-expanded', open);
+      item.querySelector('.res-panel').inert = !open;
+    });
+  });
+  reserveResources();
+  document.fonts?.ready.then(reserveResources);
   $('#partners').innerHTML =
     `<h2>Our partner schools</h2><ul>${schools.map(([id, name, city, schoolId]) => `<li>${flag(id)}<div><strong>${esc(countries()[id])} · ${esc(city)}</strong><br>${site ? `<a class="school-link" href="#partners/${schoolId}">${esc(name)}</a>` : esc(name)}<p>${specialties[id]}</p></div></li>`).join('')}</ul>`;
 }
+/** Keep the resources band the same height whichever item is open, so the background never grows. */
+function reserveResources() {
+  const list = $('.res-list');
+  if (!list) return;
+  let closed = 0,
+    tallest = 0;
+  list.querySelectorAll('.res').forEach((item) => {
+    const panel = item.querySelector('.res-panel');
+    closed += item.offsetHeight - panel.offsetHeight;
+    tallest = Math.max(tallest, panel.firstElementChild.scrollHeight);
+  });
+  list.style.minHeight = closed + tallest + 'px';
+}
+addEventListener('resize', reserveResources);
 function route() {
   $('#photoViewer')?.close();
   if (reveals) reveals.disconnect();

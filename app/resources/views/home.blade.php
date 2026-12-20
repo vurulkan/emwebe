@@ -19,6 +19,7 @@
         </div>
       </section>
       <section id="project" class="wrap"></section>
+      <section id="resources" aria-labelledby="resources-title"></section>
       <section id="partners" class="wrap"></section>
     </template>
 @endpush
