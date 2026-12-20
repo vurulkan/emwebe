@@ -29,7 +29,8 @@ foreach ([
     'activities.webp','play.webp','wellbeing.webp','workshop.webp',
     'common.js','examples.js','gallery.js','paper.js',
     'site.css','gallery.css','motion.css','paper.css','portal.css',
-    'fredoka-latin-ext-wght-normal.woff2','fredoka-latin-wght-normal.woff2','fredoka-LICENSE.txt',
+    'fredoka-latin-wght-normal.woff2','fredoka-LICENSE.txt',
+    'm-plus-rounded-1c-latin-800.woff2','m-plus-rounded-1c-latin-ext-800.woff2','m-plus-rounded-1c-greek-800.woff2','m-plus-rounded-1c-greek-500.woff2','m-plus-rounded-1c-LICENSE.txt',
     'nunito-latin-ext-wght-normal.woff2','nunito-latin-wght-normal.woff2','nunito-LICENSE.txt',
 ] as $file) {
     transfer("$root/assets/$file","$public/assets/$file");

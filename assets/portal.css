@@ -144,7 +144,7 @@
 }
 .welcome-content p {
   font:
-    600 clamp(2rem, 3.45vw, 4rem)/1.2 Fredoka,
+    800 clamp(2rem, 3.45vw, 4rem)/1.2 'M PLUS Rounded 1c',
     sans-serif;
   color: var(--ink);
   letter-spacing: -0.025em;
@@ -360,7 +360,7 @@
 }
 .deskbar > strong {
   font:
-    560 1.42rem Fredoka,
+    800 1.42rem 'M PLUS Rounded 1c',
     sans-serif;
 }
 .miniBrand {
@@ -385,7 +385,7 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font: 600 1.25rem Fredoka;
+  font: 800 1.25rem 'M PLUS Rounded 1c', Nunito, sans-serif;
 }
 #logout {
   color: var(--muted);

@@ -1,7 +1,13 @@
-@font-face{font-family:Nunito;src:url(nunito-latin-ext-wght-normal.woff2) format('woff2');font-weight:200 1000;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF}
-@font-face{font-family:Nunito;src:url(nunito-latin-wght-normal.woff2) format('woff2');font-weight:200 1000;font-display:swap;}
-@font-face{font-family:Fredoka;src:url(fredoka-latin-ext-wght-normal.woff2) format('woff2');font-weight:300 700;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:Nunito;src:url(nunito-latin-ext-wght-normal.woff2) format('woff2');font-weight:200 600;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:Nunito;src:url(nunito-latin-wght-normal.woff2) format('woff2');font-weight:200 600;font-display:swap;}
+@font-face{font-family:Nunito;src:url(m-plus-rounded-1c-greek-500.woff2) format('woff2');font-weight:200 600;font-display:swap;unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
+@font-face{font-family:Nunito;src:url(nunito-latin-ext-wght-normal.woff2) format('woff2');font-weight:700 1000;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:Nunito;src:url(nunito-latin-wght-normal.woff2) format('woff2');font-weight:700 1000;font-display:swap;}
+@font-face{font-family:Nunito;src:url(m-plus-rounded-1c-greek-800.woff2) format('woff2');font-weight:700 1000;font-display:swap;unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
 @font-face{font-family:Fredoka;src:url(fredoka-latin-wght-normal.woff2) format('woff2');font-weight:300 700;font-display:swap;}
+@font-face{font-family:'M PLUS Rounded 1c';src:url(m-plus-rounded-1c-latin-800.woff2) format('woff2');font-weight:800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'M PLUS Rounded 1c';src:url(m-plus-rounded-1c-latin-ext-800.woff2) format('woff2');font-weight:800;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'M PLUS Rounded 1c';src:url(m-plus-rounded-1c-greek-800.woff2) format('woff2');font-weight:800;font-display:swap;unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
 *{box-sizing:border-box}
 :root{--ink:#20254b;--copy:#434764;--primary:#6142c8;--wash:#f3f0ff;--bg:#fffdf7;--rule:#e5e1ee;--sun:#ffcc42;scroll-behavior:smooth;scrollbar-color:#9588c9 var(--wash)}
 body{background:var(--bg);margin:0;font:600 1.0625rem/1.55 Nunito,sans-serif;color:var(--ink);caret-color:var(--primary)}
@@ -20,7 +26,8 @@ button,a,article{transition:background-color .18s,color .18s,box-shadow .2s,tran
 .wrap,.paper .hero{width:min(88%,1240px);margin-inline:auto}
 h1,h2,h3,p,ul{margin:0}
 p{color:var(--copy);text-wrap:pretty}
-h1,h2,h3,.logo{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;font-weight:600;letter-spacing:-.02em}
+h1,h2,h3{font-family:'M PLUS Rounded 1c',Nunito,sans-serif;line-height:1.1;font-weight:800;letter-spacing:-.04em}
+.logo{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;font-weight:600;letter-spacing:-.02em}
 h2{font-size:clamp(2rem,3vw,2.75rem);text-wrap:balance}
 h3{font-size:1.55rem}
 em{font-style:normal;color:var(--primary)}
@@ -52,7 +59,7 @@ nav a:first-child:after{content:'';position:absolute;inset:auto -3px 5px;height:
 .paper .hero{display:grid;grid-template-columns:44% 56%;align-items:center;padding:clamp(38px,3.7vw,60px) 0 clamp(66px,5.7vw,96px)}
 .paper .hero img{width:105%;margin-left:0;height:auto;mix-blend-mode:multiply}
 .paper .intro{position:relative;z-index:1}
-h1{font-size:clamp(3.5rem,5.8vw,5.5rem);line-height:1.01;letter-spacing:-.03em}
+h1{font-size:clamp(3.5rem,5.8vw,5.5rem);line-height:1.01;letter-spacing:-.045em}
 .paper h1{position:relative;width:max-content}
 .paper em{position:relative}
 .line{position:absolute;width:93%;height:.29em;bottom:-.17em;left:2%}
@@ -206,7 +213,7 @@ dialog .btn{margin-top:20px;display:inline-flex}
  .filters button:first-child .icon{display:none}
  #activities,.clay #activities{padding:28px 0 36px}
  .tools{margin-bottom:18px}
- h2{font-size:1.86rem}
+ h2{font-size:1.72rem}
  dialog{padding:28px 20px}
  .clay .intro form{width:91%;font-size:.96rem;gap:6px;padding:6px 6px 6px 14px}
  .clay .intro .btn{padding:12px 16px}
