@@ -377,7 +377,7 @@ function element(tag, text = '', cls = '') {
 }
 function mediaPreview(item) {
     const box = element('div', '', 'media-preview');
-    if (!item) return element('span', 'Unavailable attachment');
+    if (!item) return element('span', __('Unavailable attachment'));
     if (item.kind === 'image' && item.usable !== false) {
         const img = element('img');
         img.src = '/media/' + item.id + '/thumb';

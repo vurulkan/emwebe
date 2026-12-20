@@ -2,7 +2,7 @@
 @section('body')
 @php($active=$people->where('active',true))
 <div class="stack">
-<div class="row between"><div><h1>People</h1>
+<div class="row between"><div><h1>{{__('People')}}</h1>
 <p class="hint">{{__('Administrators: :count', ['count' => $active->where('admin',true)->count()])}} · {{__('Teachers: :count', ['count' => $active->where('admin',false)->count()])}}{{$people->where('active',false)->count() ? ' · '.__('Disabled: :count', ['count' => $people->where('active',false)->count()]) : ''}}</p></div>
 <a class="btn" href="#invite">+ {{__('Invite someone')}}</a></div>
 <div class="columns">
