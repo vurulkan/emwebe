@@ -82,8 +82,11 @@ class LanguageTest extends TestCase
         $this->assertSame('/tr/activities/tr-practice', PostController::url($tr));
 
         $this->get('/activities/en-practice', ['Accept-Language' => 'tr'])->assertRedirect('/tr/activities/tr-practice');
-        $this->get('/activities/en-practice', ['Accept-Language' => 'el'])->assertOk();
-        $this->get('/tr/activities/en-practice')->assertStatus(301)->assertRedirect('/activities/en-practice');
+        // No Greek translation: the English post opens inside the Greek site.
+        $this->get('/activities/en-practice', ['Accept-Language' => 'el'])->assertRedirect('/el/activities/en-practice');
+        $this->get('/el/activities/en-practice')->assertOk()->assertSee('<html lang="el"', false);
+        $this->withUnencryptedCookie(Language::COOKIE, 'en')->get('/activities/en-practice', ['Accept-Language' => 'el'])->assertOk();
+        $this->get('/tr/activities/en-practice')->assertStatus(301)->assertRedirect('/tr/activities/tr-practice');
         $this->get('/activities/tr-practice')->assertRedirect('/tr/activities/tr-practice');
         $this->get('/tr/activities/tr-practice', ['Accept-Language' => 'en'])->assertOk()
             ->assertSee('<html lang="tr" dir="ltr">', false)

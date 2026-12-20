@@ -5,6 +5,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ $title ?? __('Every child belongs') }} · EmWeBe</title>
+@isset($canonical)<link rel="canonical" href="{{url($canonical)}}">
+@endisset
 @if(\App\Language::many())
 @foreach($alternates ?? [] as $code => $href)<link rel="alternate" hreflang="{{$code}}" href="{{url($href)}}">
 @endforeach
@@ -35,9 +37,9 @@ window.publicSite = {
 <body class="paper" id="home">
 <header></header>
 @if(\App\Language::many() && isset($alternates))
-{{-- paper.js places the menu in the header and a copy of its list in the mobile menu. A post without a translation stays open in English. --}}
+{{-- paper.js places the menu in the header and a copy of its list in the mobile menu. A post without a translation opens in English inside the chosen language. --}}
 @php($versions = collect($alternates))
-<template id="languageMenu">@include('language-menu', ['current' => $locale, 'links' => collect(\App\Language::enabled())->mapWithKeys(fn ($code) => [$code => $versions[$code] ?? $versions['en'] ?? (\App\Language::prefix($code) ?: '/')])->all()])</template>
+<template id="languageMenu">@include('language-menu', ['current' => $locale, 'links' => collect(\App\Language::enabled())->mapWithKeys(fn ($code) => [$code => $versions[$code] ?? (isset($fallback) ? \App\Http\Controllers\PostController::url($fallback, $code) : null) ?? $versions['en'] ?? (\App\Language::prefix($code) ?: '/')])->all()])</template>
 @endif
 <main id="main" tabindex="-1">@yield('body')</main>
 @stack('templates')

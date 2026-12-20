@@ -98,11 +98,14 @@ class PortalTest extends TestCase
         $this->get(PostController::url($en))->assertOk()->assertDontSee($tr->slug);
         $this->get(PostController::url($tr))->assertNotFound();
         // Until the translation is published, Turkish visitors see the English post, marked as English.
-        $this->get('/tr')->assertViewHas('posts', fn ($posts) => $posts->map(fn ($post) => [$post['id'], $post['english'], $post['also']])->all() === [[$en->id, true, null]]);
+        $this->get('/tr')->assertViewHas('posts', fn ($posts) => $posts->map(fn ($post) => [$post['id'], $post['english'], $post['also'], $post['href']])->all() === [[$en->id, true, null, PostController::url($en, 'tr')]]);
+        // The English post opens inside the Turkish site: Turkish page, English text, one canonical address.
+        $this->get(PostController::url($en, 'tr'))->assertOk()->assertSee('<html lang="tr"', false)->assertSee('lang=en>Welcome</h2>', false)
+            ->assertSee('<link rel="canonical" href="'.url(PostController::url($en)).'">', false)->assertSee('href="/tr#activities"', false)->assertSee('Yazdır');
         $this->asUser($this->a)->post("/portal/posts/$tr->id/decision", ['action' => 'published', 'version' => $tr->latest])->assertRedirect();
         $this->get(PostController::url($tr))->assertOk()->assertSee($en->slug);
         // Slovak has no translation: the menu keeps the reader on the English post without a note.
-        $this->get(PostController::url($en))->assertSee($tr->slug)->assertSee('hreflang="sk" href="'.PostController::url($en).'" data-language="sk"', false)->assertDontSee('· English');
+        $this->get(PostController::url($en))->assertSee($tr->slug)->assertSee('hreflang="sk" href="'.PostController::url($en, 'sk').'" data-language="sk"', false)->assertDontSee('· English');
         $this->get('/')->assertSee('lang-menu')->assertViewHas('posts', fn ($posts) => $posts->pluck('id')->all() === [$en->id]);
         $this->get('/tr')->assertViewHas('posts', fn ($posts) => $posts->pluck('id')->all() === [$tr->id] && ! $posts[0]['english'] && str_contains($posts[0]['also'], 'Welcome Start now Step one'));
         $this->get('/sk')->assertViewHas('posts', fn ($posts) => $posts->pluck('id')->all() === [$en->id]);

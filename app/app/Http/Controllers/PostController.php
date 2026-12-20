@@ -44,9 +44,10 @@ class PostController extends Controller
         return $choices[($post->id - 1) % count($choices)];
     }
 
-    public static function url($p): string
+    /** An English post can open under another language's prefix: the page stays in that language, the post text in English. */
+    public static function url($p, ?string $language = null): string
     {
-        return Language::prefix($p->locale ?? 'en').(in_array($p->kind, ['news', 'activities']) ? '/' : '/resources/').$p->kind.'/'.$p->slug;
+        return Language::prefix($language ?? $p->locale ?? 'en').(in_array($p->kind, ['news', 'activities']) ? '/' : '/resources/').$p->kind.'/'.$p->slug;
     }
 
     private function published()
@@ -71,7 +72,7 @@ class PostController extends Controller
                 'english' => $post->locale !== $language,
                 // A translation is also found by its English words.
                 'also' => $source ? $text($source) : null,
-                'href' => self::url($post), 'city' => $post->city, 'schoolId' => $post->school_id,
+                'href' => self::url($post, $language), 'city' => $post->city, 'schoolId' => $post->school_id,
                 'age' => $content->age ?? null,
                 'body' => collect($content->blocks ?? [])->whereIn('type', ['paragraph', 'heading', 'list'])->pluck('text')->implode(' '),
                 'materials' => $content->materials ?? null, 'adapt' => $content->adapt ?? null,
@@ -95,14 +96,20 @@ class PostController extends Controller
     {
         $p = $this->published()->where(['kind' => $kind, 'slug' => $slug])->first();
         abort_unless($p, 404);
-        if ($p->locale !== app()->getLocale()) {
+        $language = app()->getLocale();
+        if ($p->locale !== $language && $p->locale !== 'en') {
             return redirect(self::url($p), 301);
         }
         $versions = $p->translation_group ? $this->published()->where('p.translation_group', $p->translation_group)->get() : collect([$p]);
-        // An English address opens the visitor's own language when that translation is published.
-        $wanted = $p->locale === 'en' && ! Language::isCrawler(request()) ? $versions->firstWhere('locale', Language::preferred(request())) : null;
-        if ($wanted && $wanted->id !== $p->id) {
-            return redirect(self::url($wanted))->header('Vary', 'Accept-Language, Cookie');
+        // An English post under another prefix opens that translation once it is published; until then the page stays in that language.
+        if ($p->locale !== $language) {
+            $own = $versions->firstWhere('locale', $language);
+            if ($own) {
+                return redirect(self::url($own), 301);
+            }
+        } elseif ($p->locale === 'en' && ! Language::isCrawler(request()) && ($wanted = Language::preferred(request())) !== 'en') {
+            // An English address opens in the visitor's own language: the translation, or the English post inside that language.
+            return redirect(self::url($versions->firstWhere('locale', $wanted) ?? $p, $wanted))->header('Vary', 'Accept-Language, Cookie');
         }
 
         $p->illustration = $this->illustration($p);
@@ -110,7 +117,7 @@ class PostController extends Controller
         $view = $this->show($p, $p, false);
         ResourceUsage::record($p);
 
-        return $view->with(['language' => $p->locale, 'alternates' => $versions->sortBy(fn ($v) => array_search($v->locale, Language::enabled()))->mapWithKeys(fn ($v) => [$v->locale => self::url($v)])]);
+        return $view->with(['language' => $p->locale, 'fallback' => $p->locale === 'en' ? $p : null, 'canonical' => $p->locale !== $language ? self::url($p) : null, 'alternates' => $versions->sortBy(fn ($v) => array_search($v->locale, Language::enabled()))->mapWithKeys(fn ($v) => [$v->locale => self::url($v)])]);
     }
 
     private function schools()

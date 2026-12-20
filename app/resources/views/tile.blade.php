@@ -1,1 +1,1 @@
-<article><div class="caption"><div class="meta">{{__($item->country)}} · {{$item->city}}</div><h3><a href="{{\App\Http\Controllers\PostController::url($item)}}">{{$item->title}} →</a></h3></div></article>
+<article><div class="caption"><div class="meta">{{__($item->country)}} · {{$item->city}}</div><h3><a href="{{\App\Http\Controllers\PostController::url($item, app()->getLocale())}}">{{$item->title}} →</a></h3></div></article>
