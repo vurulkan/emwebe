@@ -1,5 +1,41 @@
 # M7 · Çok dilli site ve portal
 
+## 20 Aralık 2026 · Dil incelemesi ve masaüstü menüsü
+
+Kullanıcı talebiyle `dev` dalı, dev sunucusundaki `36e021d` sürümünden açıldı. Değişiklikler `46a169a`, `ffc8659` ve `3b2bf74` ile yalnızca dev ortamına kuruldu. Bu bölüm M7.9’daki uzun menü davranışını günceller.
+
+### Dil ve anlam
+
+İngilizce arayüzde 56 kaynak metin değişti. Ana menü, medya işlemleri ve hata yanıtlarında daha önce çevrilmeyen 19 metin sözlüklere alındı. Mevcut “Needs update” artık Translations ekranında da listeleniyor. Her dilde 730 kayıt var. Tablodaki değişiklik sayıları, İngilizce anahtarı değişse de karşılığı aynı kalan satırları ve ayrı PHP doğrulama dosyalarını içermez.
+
+| Dil | Düzeltilen karşılık | Eklenen | Örnek |
+|---|---:|---:|---|
+| Türkçe | 208 | 19 | “Fırça tutamayan” ifadesinin yerine “fırça kullanmadan” geldi. |
+| Letonca | 97 | 19 | Öğe sayılarında tekil ve çoğul kalıplarının yanlış çekime yol açtığı yerlerde sayı ayrı gösteriliyor. |
+| Lehçe | 111 | 19 | Etkinlik seçimi her ülkeden eşit sayıda kart sözü vermiyor. İnceleme ve izin terimleri tutarlı. |
+| Slovakça | 83 | 19 | Ailelere yönelik metinlerde İngilizce “well-being” yerine bağlama uygun “pohoda” ve “cítili v škole dobre” kullanılıyor. |
+| Yunanca | 98 | 19 | Parola ile doğrulama kodu ayrıldı. Sessiz video açıklaması ve yayın izni uyarıları netleştirildi. |
+
+Başvurudaki İngilizce proje adı değişmedi. Türkçe alt bilgide “Özel eğitim gereksinimi olan öğrencilerin sağlıklı ve mutlu gelişimini destekleyen okullar” yazıyor. Editör rehberi dil ekleme menüsünü tarif ediyor. Yayın izni, dosya kaldırma ve silme uyarıları ilgili gönderilere ne olacağını da açıklıyor.
+
+### İngilizce örnek yayınlar
+
+Dev’deki 20 yayının başlık, gövde, malzeme ve uyarlama metinleri örnek dosyayla karşılaştırıldı. Kalıcı yayınlar değiştirilmedi. Editör onayına bırakılan örnek iyileştirmeler aşağıda.
+
+| Yayın | Mevcut ifade | Öneri |
+|---|---|---|
+| Painting our feelings | Children can also point to a colour for a partner to paint. | Children can also point to a colour and ask a partner to paint with it. |
+| A garden we grow together | Fill a pot halfway, settle the seedling in the centre and water it. | Fill the pot halfway with soil. Place the seedling in the centre, cover the roots with soil and water it. |
+| A quiet moment with the wind | A pinwheel and a sheltered spot outside | A pinwheel and an outdoor spot with a gentle breeze |
+| Learning in the school garden | Plan a garden task for three participation styles. Discuss how a child could observe, direct or plant. | Plan a gardening activity that children can join in three ways. They could watch, guide a partner or plant a seedling. |
+
+### Kabul
+
+- Dev sunucusunda LanguageTest 8/8, PortalTest 20/20, tam paket 64 test ve 9.088 doğrulama geçti. Sözlük anahtarları, boş metinler, yer tutucular, açılış ve kapanış etiketleri, sloganın iki parçası, doğrulama ve parola dosyaları denetlendi.
+- Chrome’da altı dilde 320–1920 px arası 20 genişlik denendi. 1000 px ve altında telefon menüsü, daha geniş ekranlarda görünür bağlantılar kullanılıyor. Sığmayan menü ikinci satıra geçiyor. Lehçe 1024 px’de iki satır, 1200, 1440, 1600 ve 1920 px’de tek satır. Dil seçimi, kaynaklar, Escape, odak dönüşü, dokunma benzetimi ve açık telefon menüsüyle pencereyi genişletme denendi.
+- Ziyaretçi bölümleri ve giriş ekranında 240, yönetici oturumunda 11 portal sayfası ve ana sayfada 216 dil ve genişlik birleşiminde yatay sayfa taşması görülmedi. Fiziksel cihaz ve ana dili konuşan kurum temsilcilerinin incelemesi açık.
+- Dev veritabanında inceleme sırasında kurum çevirisi yoktu. M7.5 kapsamında eski CSV yerine yeni dışa aktarımı kullanın. Değişen İngilizce metinle eşleşmeyen satırlar içe aktarmada atlanır. Sıradaki adım kullanıcı kontrolü ve onayından sonra PR değerlendirmesi. Canlı yayın yapılmadı.
+
 > **Dev'de kabul edildi · 20 Aralık 2026** — M7.1–M7.10 dev ortamında kabul edildi. Kapanış için kurumun çeviri onayı, gerçek CSV ve çevirmen hesapları gerekir. Dev sunucusunda altı dil açık (`EMWEBE_LANGUAGES=en,tr,lv,pl,sk,el`).
 >
 > **Planlandı** — Kullanıcı altı dil, site ve portal çevirisi, eksik çeviride etiketli İngilizce ve dil ön ekli adresler kararını verdi. Yalnız dev ortamında uygulanır. Kutular dev kabulünden sonra işaretlenir.

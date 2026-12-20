@@ -1,5 +1,7 @@
 # EmWeBe · Proje durumu
 
+**Dev dalı · 20 Aralık 2026** — M7 dil incelemesi ve masaüstü menüsü `dev` dalında ve dev sunucusunda. [Dil bazında sonuçlar ve yayın önerileri](M7-cok-dil.md#20-aralık-2026--dil-incelemesi-ve-masaüstü-menüsü). Son kod `3b2bf74`, 64 test ve 9.088 doğrulama geçti. Sıradaki iş M7.9 kullanıcı kontrolü, ardından onayla PR ve birleştirme. M7.5 kurum incelemesi ve güncel CSV açık. Dev sunucusunda etkin dal `dev`. Bu inceleme süresince `main` dalına gönderim yapılmaz.
+
 **Son güncelleme** — 21 Aralık 2026
 
 **Kaldığımız yer** — M5.2 masaüstü NVDA dinlemesi ve M5.5 temiz paket provası dev ortamında geçti. Fiziksel mobil ekran okuyucu, kurum pilotu, kurum metinleri ve canlı yayın açık. Kullanıcı 20 Aralık'ta M6'nın da dev ortamında uygulanmasını istedi. Platform toplamları, zamanlanmış rapor, envanter ve hatırlatmalar eklendi. M6 kutuları canlı bakım dönemine kadar açık. M0.4–M0.6 hosting, maliyet ve kurum teyitlerini bekliyor. Canlı yayın yapılmadı.
@@ -19,7 +21,7 @@
 | [M4 · Ana sayfa, arşivler ve detay sayfaları](M4-genel-site.md) | Tamamlandı | 7 / 7 | Dev kabulü geçti |
 | [M5 · Pilot, erişilebilirlik ve yayına geçiş](M5-pilot-yayin.md) | Engelli | 2 / 6 | M5.2 fiziksel mobil ekran okuyucu, M5.1 görevliler, M5.5 kurum metinleri, M5.6 yayın yetkisi |
 | [M6 · Bakım, raporlama ve devir](M6-bakim-arsiv.md) | Sürüyor | 0 / 5 | Dev kabulü geçti. Canlı yayın, SMTP ve hostingde zamanlanmış çalışma kanıtı bekleniyor |
-| [M7 · Çok dilli site ve portal](M7-cok-dil.md) | Dev'de kabul | 10 / 10 | Kurumun çeviri onayı, gerçek CSV ve çevirmen hesapları |
+| [M7 · Çok dilli site ve portal](M7-cok-dil.md) | Dev'de kabul | 10 / 10 | M7.9 dil ve menü düzeltmeleri kullanıcı kontrolünde. M7.5 kurum onayı, yeni CSV ve çevirmen hesapları açık. |
 
 Sayılar dosyalardaki işaretli görevleri gösterir. Görevlerin eforları farklıdır. Üretim geliştirmesi ve canlı yayın için ilerleme yüzdesi çıkarılmadı.
 
