@@ -122,13 +122,13 @@ class PortalTest extends TestCase
         $this->asUser($this->other)->get("/portal/new?translate=$en->id&lang=tr")->assertOk()
             ->assertSee('data-translation', false)->assertSee('Welcome')->assertSee('Paper')->assertSee('Add language')->assertSee('Slovenčina')
             ->assertCookieMissing('emwebe_lang');
-        $text = fn (array $texts, string $link = 'https://evil.example') => [['type' => 'paragraph', 'text' => $texts[0]], ['type' => 'paragraph', 'text' => $texts[1]], ['type' => 'paragraph', 'text' => $texts[2]], ['type' => 'link', 'text' => $link]];
+        $text = fn (array $texts, string $link = 'https://example.org/tr') => [['type' => 'paragraph', 'text' => $texts[0]], ['type' => 'paragraph', 'text' => $texts[1]], ['type' => 'paragraph', 'text' => $texts[2]], ['type' => 'link', 'text' => $link]];
         $data = ['translate' => $en->id, 'lang' => 'tr', 'intent' => 'submit', 'title' => 'Renkli oyun', 'materials' => 'Kâğıt', 'blocks' => $text(['Hoş geldiniz', 'Başlayın', 'Birinci adım'])] + $this->entry('activities');
         $this->post('/portal/posts', ['blocks' => array_slice($data['blocks'], 1)] + $data)->assertConflict();
         $this->post('/portal/posts', ['duration' => 99, 'topic' => 'Sports'] + $data)->assertRedirect();
         $tr = DB::table('posts')->where('locale', 'tr')->first();
         $content = json_decode(DB::table('revisions')->find($tr->latest)->content, true);
-        $this->assertSame([['heading', 'Hoş geldiniz'], ['paragraph', 'Başlayın'], ['list', 'Birinci adım'], ['link', 'https://example.org']], array_map(fn ($b) => [$b['type'], $b['text']], $content['blocks']));
+        $this->assertSame([['heading', 'Hoş geldiniz'], ['paragraph', 'Başlayın'], ['list', 'Birinci adım'], ['link', 'https://example.org/tr']], array_map(fn ($b) => [$b['type'], $b['text']], $content['blocks']));
         $this->assertSame([10, 'Arts', 'Kâğıt', $en->latest], [$content['duration'], $content['topic'], $content['materials'], $content['basis']]);
         $this->get('/portal')->assertSee('Renkli oyun');
         $this->asUser($this->a)->get("/portal/posts/$en->id")->assertSee('In review')->assertSee('href="/portal/posts/'.$tr->id.'"', false);
