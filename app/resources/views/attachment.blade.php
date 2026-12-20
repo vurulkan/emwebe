@@ -7,14 +7,12 @@
 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
 @elseif($m->kind==='file')
 <a download href="{{$src}}{{$private ? '' : '?post='.$p->id}}"><span>{{$m->name}} · {{strtoupper(pathinfo($m->name,PATHINFO_EXTENSION))}} · {{max(1,round($m->bytes/1024))}} KB ↓</span></a>
+@elseif($m->kind==='youtube')
+@include('youtube',['id'=>$m->youtube,'title'=>$m->description ?: 'YouTube video'])
 @else
-<figure>
-@if($m->kind==='youtube')
-<button type="button" class="external" data-youtube="{{$m->youtube}}">Load YouTube player</button>
-<a class="external" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v={{$m->youtube}}">Watch on YouTube ↗</a>
-@else
-<video class="attachment" style="width:100%" src="{{$src}}" controls playsinline preload="metadata" aria-label="{{$m->description}}"></video>
-@endif
-<figcaption>{{$m->description}}</figcaption>
-<details><summary>Transcript</summary><p class="story">{{$m->transcript}}</p></details></figure>
+<figure class="video">
+<video class="attachment" src="{{$src}}" controls playsinline preload="metadata" aria-label="{{$m->description}}"></video>
+@if($m->description)<figcaption><span>{{$m->description}}</span></figcaption>@endif
+@if(trim((string) $m->transcript)!=='')<details class="transcript"><summary>Transcript</summary><p class="story">{{$m->transcript}}</p></details>@endif
+</figure>
 @endif

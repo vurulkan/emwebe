@@ -188,3 +188,81 @@
 .inline-photos {display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
 .reading figure {min-width:0;overflow-wrap:anywhere}
 img.photo {object-fit:cover;display:block;width:100%}
+
+/* Videos: one shape for uploaded and YouTube videos, inline and in the gallery */
+.reading figure.video {
+  margin: 0 0 25px;
+}
+.video-gallery figure.video {
+  margin: 0;
+}
+.reading figure.video video.attachment,
+.yt-play,
+.reading figure.video iframe {
+  display: block;
+  width: 100%;
+  max-height: none;
+  aspect-ratio: 16 / 9;
+  margin: 0;
+  border-radius: 14px;
+  background: var(--ink);
+}
+.yt-play {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: linear-gradient(135deg, #20254b, #3d2f86);
+  cursor: pointer;
+}
+.yt-circle {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: white;
+  color: var(--primary);
+  box-shadow: 0 6px 18px #0004;
+  transition: transform 0.2s;
+}
+.yt-circle .icon {
+  width: 28px;
+  height: 28px;
+  margin-left: 4px;
+  fill: currentColor;
+  stroke: none;
+}
+.yt-play:hover .yt-circle,
+.yt-play:focus-visible .yt-circle {
+  transform: scale(1.08);
+  background: var(--sun);
+  color: var(--ink);
+}
+.yt-label {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+.reading figure.video figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 8px;
+  font-size: 0.93rem;
+  color: var(--copy);
+}
+.reading figure.video figcaption a {
+  color: var(--primary);
+  font-weight: 800;
+}
+.reading figure.video figcaption a:hover {
+  text-decoration: underline;
+}
+.reading figure.video .transcript {
+  margin-top: 6px;
+}

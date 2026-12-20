@@ -36,16 +36,14 @@
 @endforeach
 @if(!empty($data['adapt']))<h2>Ways to adapt</h2><p>{{$data['adapt']}}</p>@endif
 @if(isset($data['url']))<a href="{{$data['url']}}" target="_blank" rel="noopener noreferrer">Open Padlet · Board {{$data['board']}} ↗</a>@endif
+@php($inlineMedia=collect($data['blocks'])->where('type','media')->pluck('text')->map(fn($id)=>(string) $id))
 @php($linkedVideos=collect($data['blocks'])->where('type','link')->map(fn($b)=>\App\MediaUpload::youtubeId($b['text']))->filter()->unique()->values())
 @foreach([['Photo gallery','gallery',['image']],['Video gallery','video-gallery',['video','youtube']],['Files','file-list',['file']]] as [$heading,$class,$kinds])
-@php($group=$media->whereIn('kind',$kinds)->filter(fn($item)=>\App\MediaAccess::available($item)))
+@php($group=$media->whereIn('kind',$kinds)->filter(fn($item)=>\App\MediaAccess::available($item))->reject(fn($item)=>$class==='video-gallery' && $inlineMedia->contains((string) $item->id)))
 @php($extra=$class==='video-gallery'?$linkedVideos:collect())
 @if($group->count() || $extra->count())
 <section><h2>{{$heading}}</h2><div class="{{$class}}">@foreach($group as $m) @include('attachment') @endforeach
-@foreach($extra as $video)<figure>
-<button type="button" class="external" data-youtube="{{$video}}">Load YouTube player</button>
-<a class="external" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v={{$video}}">Watch on YouTube ↗</a>
-<figcaption>YouTube video {{$loop->iteration}}</figcaption></figure>@endforeach</div></section>
+@foreach($extra as $video)@include('youtube',['id'=>$video,'title'=>'YouTube video'.($extra->count()>1?' '.$loop->iteration:'')])@endforeach</div></section>
 @endif
 @endforeach
 @if(!$private && $p->kind==='news')<a class="external end-link" href="/{{$p->locale==='tr'?'?lang=tr':''}}#news">Browse News →</a>@endif

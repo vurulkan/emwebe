@@ -164,7 +164,7 @@ document.addEventListener('click',(event)=>{
  if(!button)return;
  const frame=document.createElement('iframe');
  frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(button.dataset.youtube);
- frame.title=button.closest('figure').querySelector('figcaption').textContent;
+ frame.title=button.dataset.title||'YouTube video';
  frame.allowFullscreen=true;
  frame.referrerPolicy='strict-origin-when-cross-origin';
  frame.style.cssText='width:100%;aspect-ratio:16/9;border:0;border-radius:16px';
