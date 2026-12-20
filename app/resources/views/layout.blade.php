@@ -2,14 +2,14 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ $title ?? 'Partner portal' }} · EmWeBe</title>
 @foreach(['site','paper','portal','motion'] as $css)
-<link rel="stylesheet" href="/assets/{{$css}}.css">
+<link rel="stylesheet" href="{{\App\Asset::url('/assets/'.$css.'.css')}}">
 @endforeach
-<link rel="stylesheet" href="/portal.css">
+<link rel="stylesheet" href="{{\App\Asset::url('/portal.css')}}">
 @if(request()->is('portal/posts/*/preview'))
-<link rel="stylesheet" href="/assets/gallery.css">
-<script src="/assets/common.js" defer></script><script src="/assets/gallery.js" defer></script>
+<link rel="stylesheet" href="{{\App\Asset::url('/assets/gallery.css')}}">
+<script src="{{\App\Asset::url('/assets/common.js')}}" defer></script><script src="{{\App\Asset::url('/assets/gallery.js')}}" defer></script>
 @endif
-<script src="/portal.js" defer></script></head>
+<script src="{{\App\Asset::url('/portal.js')}}" defer></script></head>
 <body class="paper in-portal">
 <main id="main" tabindex="-1">
 @guest
