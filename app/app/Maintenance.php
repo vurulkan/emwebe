@@ -100,7 +100,7 @@ final class Maintenance
         $today = today()->toDateString();
         $media = DB::table('media')->get()->keyBy('id');
         $soon = today()->addDays(30)->toDateString();
-        foreach ($media as $m) {
+        foreach (Settings::permissions() ? $media : [] as $m) {
             if (! $m->revoked_at && ! MediaAccess::available($m)) {
                 yield [$today, '', '', '', '', 'media '.$m->id, 'review permission', ''];
             } elseif (! $m->revoked_at && $m->expires <= $soon) {

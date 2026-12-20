@@ -39,6 +39,18 @@ final class Settings
         Cache::forget('settings');
     }
 
+    /**
+     * Whether uploads need a permission record and end date before they can be published. On unless an administrator turns it off.
+     */
+    public static function permissions(): bool
+    {
+        try {
+            return (self::all()['media_permissions'] ?? '1') === '1';
+        } catch (Throwable) {
+            return true;
+        }
+    }
+
     public static function mailPassword(): ?string
     {
         $stored = self::all()['mail_password'] ?? null;

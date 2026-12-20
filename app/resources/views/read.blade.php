@@ -55,7 +55,7 @@
 @elseif($rev->state==='draft')
 <form method="post" action="/portal/posts/{{$p->id}}/submit">@csrf<input type="hidden" name="version" value="{{$rev->id}}"><button class="btn">Send for review</button></form>
 @endif
-@if($media->count())<details><summary>Permission to publish ({{$media->count()}})</summary>@foreach($media as $m)<p>{{$m->name}} · record {{$m->permission ?: 'missing'}} · {{$m->revoked_at?'Revoked':(\App\MediaAccess::available($m)?'valid until ':'expired ').$m->expires}}</p>@endforeach</details>@endif
+@if($media->count() && \App\Settings::permissions())<details><summary>Permission to publish ({{$media->count()}})</summary>@foreach($media as $m)<p>{{$m->name}} · record {{$m->permission ?: 'missing'}} · {{$m->revoked_at?'Revoked':(\App\MediaAccess::available($m)?'valid until ':'expired ').$m->expires}}</p>@endforeach</details>@endif
 <h2>Revision history</h2>
 @foreach($history as $event)<details><summary>{{$event->created_at}} · {{$event->name}} · {{$event->state}}</summary>
 <strong>{{$event->title}}</strong><p>{{$event->feedback}}</p>@foreach(json_decode($event->content)->blocks as $b)<p>{{$b->text}}</p>@endforeach</details>@endforeach

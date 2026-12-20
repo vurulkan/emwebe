@@ -63,6 +63,7 @@ Route::middleware(['auth', 'auth.session', Member::class])->group(function () {
         Route::delete('/people/{user}', [Access::class, 'destroy']);
         Route::get('/portal/settings', [SettingsController::class, 'index']);
         Route::post('/portal/settings', [SettingsController::class, 'update']);
+        Route::post('/portal/settings/media', [SettingsController::class, 'media']);
         Route::post('/portal/settings/test', [SettingsController::class, 'test'])->middleware('throttle:5,1');
         Route::post('/portal/posts/{id}/decision', [Post::class, 'decide']);
     });

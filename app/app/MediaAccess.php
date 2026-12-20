@@ -9,7 +9,11 @@ final class MediaAccess
 {
     public static function available($row): bool
     {
-        return $row && ! $row->revoked_at && $row->permission && $row->expires >= today()->toDateString();
+        if (! $row || $row->revoked_at) {
+            return false;
+        }
+
+        return ! Settings::permissions() || ($row->permission && $row->expires >= today()->toDateString());
     }
 
     // Use the same eligibility test for the catalogue, direct links and byte-range requests.
@@ -18,7 +22,7 @@ final class MediaAccess
         return $query->whereIn('p.locale', config('app.turkish') ? ['en', 'tr'] : ['en'])->whereNotExists(function ($q) {
             $q->selectRaw('1')->from('revision_media as rm')->join('media as m', 'm.id', '=', 'rm.media_id')
                 ->whereColumn('rm.revision_id', 'p.live')
-                ->where(fn ($bad) => $bad->whereNotNull('m.revoked_at')->orWhereNull('m.permission')->orWhere('m.permission', '')->orWhereNull('m.expires')->orWhere('m.expires', '<', today()->toDateString()));
+                ->where(fn ($bad) => Settings::permissions() ? $bad->whereNotNull('m.revoked_at')->orWhereNull('m.permission')->orWhere('m.permission', '')->orWhereNull('m.expires')->orWhere('m.expires', '<', today()->toDateString()) : $bad->whereNotNull('m.revoked_at'));
         });
     }
 

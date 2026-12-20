@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\MediaAccess;
 use App\MediaUpload;
 use App\ResourceUsage;
+use App\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -82,7 +83,7 @@ class MediaController extends Controller
 
     public function upload(Request $r, MediaUpload $upload)
     {
-        $data = $r->validate(['school_id' => 'required|integer', 'file' => 'required_without:url|prohibits:url|file|max:'.config('media.max_kb'), 'url' => 'required_without:file|url:https|max:2048', 'description' => 'required|string|max:500', 'transcript' => 'nullable|string|max:10000', 'permission' => 'required|string|max:200', 'expires' => 'required|date_format:Y-m-d|after_or_equal:today']);
+        $data = $r->validate(['school_id' => 'required|integer', 'file' => 'required_without:url|prohibits:url|file|max:'.config('media.max_kb'), 'url' => 'required_without:file|url:https|max:2048', 'description' => 'required|string|max:500', 'transcript' => 'nullable|string|max:10000', 'permission' => (Settings::permissions() ? 'required' : 'nullable').'|string|max:200', 'expires' => (Settings::permissions() ? 'required' : 'nullable').'|date_format:Y-m-d|after_or_equal:today']);
         $school = $r->integer('school_id');
         abort_unless($this->schools()->where('id', $school)->exists(), 403);
         $path = 'library/'.Str::uuid();

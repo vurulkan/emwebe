@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\MediaAccess;
 use App\Models\User;
 use App\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -65,5 +66,33 @@ class SettingsTest extends TestCase
 
         config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1, 'mail.mailers.smtp.timeout' => 1]);
         $this->post('/portal/settings/test')->assertRedirect()->assertSessionHasErrors('mail');
+    }
+
+    public function test_permission_to_publish_can_be_turned_off_and_on(): void
+    {
+        $this->seed();
+        $admin = User::factory()->create(['admin' => true]);
+        $this->actingAs(User::factory()->create()->fresh())->post('/portal/settings/media', ['permissions' => 0])->assertForbidden();
+        $this->assertTrue(Settings::permissions());
+        $video = ['school_id' => 1, 'url' => 'https://youtu.be/abcdefghijk', 'description' => 'Class song', 'transcript' => 'Children sing', 'captions' => 'yes'];
+
+        $this->actingAs($admin->fresh())->postJson('/portal/library', $video)->assertUnprocessable()->assertJsonValidationErrors(['permission', 'expires']);
+        $this->get('/portal/library')->assertSee('Permission record');
+        $this->post('/portal/settings/media', ['permissions' => 0])->assertRedirect('/portal/settings#media');
+        $this->assertFalse(Settings::permissions());
+        $this->get('/portal/library')->assertOk()->assertDontSee('Permission record');
+        $this->get('/portal/guide')->assertSee('Remove from website')->assertDontSee('When permission is withdrawn');
+        $id = $this->postJson('/portal/library', $video)->assertCreated()->json('id');
+        $row = DB::table('media')->find($id);
+        $this->assertNull($row->permission);
+        $this->assertTrue(MediaAccess::available($row));
+        $this->get('/portal/settings')->assertSee('1 file has no valid permission record');
+
+        $this->post('/portal/settings/media', ['permissions' => 1])->assertRedirect();
+        $this->assertTrue(Settings::permissions());
+        $this->assertFalse(MediaAccess::available(DB::table('media')->find($id)));
+        DB::table('media')->where('id', $id)->update(['revoked_at' => now()]);
+        $this->post('/portal/settings/media', ['permissions' => 0]);
+        $this->assertFalse(MediaAccess::available(DB::table('media')->find($id)));
     }
 }

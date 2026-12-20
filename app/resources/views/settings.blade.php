@@ -43,5 +43,19 @@
 <button class="soft">Send a test email to me</button></form>
 <p class="hint">The test goes to {{auth()->user()->email}}.</p>
 </aside>
-</div></div>
+</div>
+<form class="panel stack" id="media" method="post" action="/portal/settings/media">@csrf
+<div class="row between"><h2>Permission to publish</h2><span class="chip {{$permissions?'ok':''}}">{{$permissions?'On':'Off'}}</span></div>
+<p class="hint">When on, every uploaded photo, video or document needs the reference of the school’s written permission and the date it ends. Files without valid permission are hidden from the website automatically. Turn it off if your schools handle permission outside the portal.</p>
+@if($permissions)
+<p class="hint">Turning it off makes all library files publishable without a permission record. Files you removed from the website stay hidden.</p>
+<input type="hidden" name="permissions" value="0">
+<div class="row"><button class="soft" data-confirm="Turn off permission to publish? Uploads will no longer ask for a permission record, and files whose permission ended will appear on the website again.">Turn off</button></div>
+@else
+@if($unpermitted)<p class="notice">{{$unpermitted}} {{$unpermitted===1?'file has':'files have'}} no valid permission record. Turning this on hides {{$unpermitted===1?'it':'them'}} and any post using {{$unpermitted===1?'it':'them'}} until you add the permission.</p>@endif
+<input type="hidden" name="permissions" value="1">
+<div class="row"><button class="btn" @if($unpermitted) data-confirm="Turn on permission to publish? {{$unpermitted}} {{$unpermitted===1?'file':'files'}} without a permission record will be hidden from the website." @endif>Turn on</button></div>
+@endif
+</form>
+</div>
 @endsection

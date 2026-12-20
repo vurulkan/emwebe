@@ -7,6 +7,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Throwable;
@@ -23,6 +24,8 @@ class SettingsController extends Controller
             'mailer' => config('mail.default'),
             'host' => config('mail.mailers.smtp.host'),
             'from' => config('mail.from.address'),
+            'permissions' => Settings::permissions(),
+            'unpermitted' => DB::table('media')->whereNotNull('kind')->whereNull('revoked_at')->where(fn ($q) => $q->whereNull('permission')->orWhere('permission', '')->orWhereNull('expires')->orWhere('expires', '<', today()->toDateString()))->count(),
         ]);
     }
 
@@ -54,6 +57,16 @@ class SettingsController extends Controller
         Settings::put($d);
 
         return redirect('/portal/settings')->with('status', 'Mail settings saved. Send a test email to check them.');
+    }
+
+    public function media(Request $r): RedirectResponse
+    {
+        $on = $r->validate(['permissions' => 'required|boolean'])['permissions'];
+        Settings::put(['media_permissions' => $on ? '1' : '0']);
+
+        return redirect('/portal/settings#media')->with('status', $on
+            ? 'Permission to publish is on. Uploads need a permission record and end date.'
+            : 'Permission to publish is off. Uploads no longer need a permission record.');
     }
 
     public function test(Request $r): RedirectResponse

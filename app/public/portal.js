@@ -362,6 +362,7 @@ function shortDate(value) {
     });
 }
 function consent(m) {
+    if (!window.mediaPermissions) return m.revoked_at ? ['Removed from website', 'bad'] : null;
     if (m.revoked_at) return ['Permission revoked', 'bad'];
     if (!m.permission || !m.expires) return ['No permission record', 'bad'];
     const days = (new Date(m.expires + 'T23:59:59') - new Date()) / 864e5;
@@ -468,12 +469,10 @@ function setupLibrary(insert) {
         }
         const meta = element('div', '', 'media-meta');
         meta.append(element('strong', m.name, 'media-name'), element('p', m.description, 'media-desc'));
-        const [text, tone] = consent(m);
+        const state = consent(m);
         const chips = element('div', '', 'chips');
-        chips.append(
-            chip(text, tone),
-            chip(m.uses.length ? 'Used in ' + m.uses.length + (m.uses.length === 1 ? ' post' : ' posts') : 'Not used'),
-        );
+        if (state) chips.append(chip(...state));
+        chips.append(chip(m.uses.length ? 'Used in ' + m.uses.length + (m.uses.length === 1 ? ' post' : ' posts') : 'Not used'));
         meta.append(chips);
         const more = element('button', 'Details', 'textlink');
         more.type = 'button';
@@ -513,27 +512,33 @@ function setupLibrary(insert) {
         if (m.transcript) fact(facts, 'Transcript', m.transcript);
         const info = element('div', '', 'stack');
         info.append(facts);
-        const [text, tone] = consent(m);
+        const state = consent(m);
+        const asking = !!window.mediaPermissions;
         const permit = element('section', '', 'consent stack');
-        permit.append(element('h3', 'Permission to publish'), chip(text, tone));
-        const record = element('dl', '', 'facts');
-        fact(record, 'Record', m.permission || 'None');
-        fact(record, 'Valid until', m.expires ? shortDate(m.expires) : '—');
-        permit.append(
-            record,
-            element(
-                'p',
-                'The school’s written permission for this material. Posts using it are hidden from the website when it ends or is revoked.',
-                'hint',
-            ),
-        );
+        permit.append(element('h3', asking ? 'Permission to publish' : 'On the website'));
+        if (state) permit.append(chip(...state));
+        if (asking) {
+            const record = element('dl', '', 'facts');
+            fact(record, 'Record', m.permission || 'None');
+            fact(record, 'Valid until', m.expires ? shortDate(m.expires) : '—');
+            permit.append(
+                record,
+                element(
+                    'p',
+                    'The school’s written permission for this material. Posts using it are hidden from the website when it ends or is revoked.',
+                    'hint',
+                ),
+            );
+        } else if (!m.revoked_at)
+            permit.append(element('p', 'Posts using this file show it on the website. Remove it to hide those posts at once.', 'hint'));
         if (m.canRevoke) {
-            const revoke = element('button', 'Revoke permission', 'soft danger');
+            const revoke = element('button', asking ? 'Revoke permission' : 'Remove from website', 'soft danger');
             revoke.type = 'button';
             revoke.onclick = async () => {
                 if (
                     !confirm(
-                        'Revoke permission for this file? This cannot be undone. Every published post using it is hidden immediately.',
+                        (asking ? 'Revoke permission for this file?' : 'Remove this file from the website?') +
+                            ' This cannot be undone. Every published post using it is hidden immediately.',
                     )
                 )
                     return;
@@ -546,14 +551,14 @@ function setupLibrary(insert) {
                     selected.delete(m.id);
                     detail.close();
                     await load();
-                    status('Permission revoked. Posts using this file are hidden.');
+                    status((asking ? 'Permission revoked.' : 'File removed from the website.') + ' Posts using it are hidden.');
                 } catch {
-                    status('Could not revoke permission. Please try again.');
+                    status('Could not update the file. Please try again.');
                 }
             };
             permit.append(revoke);
         }
-        info.append(permit);
+        if (asking || m.canRevoke || m.revoked_at) info.append(permit);
         const uses = element('section', '', 'stack');
         uses.append(element('h3', 'Used in'));
         if (!m.uses.length) uses.append(element('p', 'Not used in any post yet.', 'hint'));

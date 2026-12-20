@@ -1,3 +1,5 @@
+@php($permissions=\App\Settings::permissions())
+<script>window.mediaPermissions=@js($permissions);</script>
 @php($consentHelp='The reference of the school’s signed permission to publish this material, for example TUK-2026-014. Do not enter names.')
 @if($editing)<dialog id="library" class="library-dialog" aria-labelledby="libraryTitle">@else<section id="library" class="stack">@endif
 @if($editing)
@@ -25,11 +27,9 @@
 <div class="dialog-head"><h2 id="uploadTitle">Upload media</h2><button type="button" class="icon-btn" data-close aria-label="Close">×</button></div>
 <div class="stack upload-body">
 <p class="hint">Files are private to your school and the reviewers until a post using them is published.</p>
-<div class="field-grid">
 <label>Photos, videos or documents<input type="file" multiple accept=".jpg,.jpeg,.png,.webp,.mp4,.pdf,.doc,.docx,.ppt,.pptx" id="files"></label>
-<label>Or a YouTube link<input id="youtube" type="url" placeholder="https://youtu.be/…"></label>
-</div>
 <p class="hint">Up to {{config('media.max_kb')/1024}} MB per file · photos up to 16 MP · MP4 (H.264 + AAC) · PDF, Word or PowerPoint</p>
+@if($permissions)
 <fieldset class="consent stack"><legend>Permission to publish</legend>
 <p class="hint">Every photo, video or document needs the school’s written permission before it can appear on the website. When this date passes or the permission is revoked, the file disappears from the website automatically.</p>
 <div class="field-grid">
@@ -38,6 +38,10 @@
 </div>
 <p class="hint" id="consentHelp">{{$consentHelp}}</p>
 </fieldset>
+@endif
+<details class="youtube-option"><summary>Add a YouTube video instead</summary>
+<label>YouTube link<input id="youtube" type="url" placeholder="https://youtu.be/…"></label>
+<p class="hint">Shows a YouTube player in the post. You will be asked for a transcript.</p></details>
 <div class="stack" id="queue"></div>
 </div>
 <div class="dialog-foot"><span></span><button type="button" class="soft" data-close>Cancel</button><button class="btn" id="startUpload">Upload</button></div>
