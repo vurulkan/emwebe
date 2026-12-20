@@ -391,3 +391,4 @@ dialog::backdrop { background: #1c173a80 }
 .post-filters .filter-actions { display: flex; gap: 8px; align-items: center }
 .post-filters .filter-actions .btn, .post-filters .filter-actions .soft { min-height: 46px; height: 46px; padding: 0 20px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; margin: 0 }
 @media (max-width: 600px) { .post-filters .grow { grid-column: 1 / -1 } }
+.rail-brand a:hover, .miniBrand:hover, .rail-menu a:hover, .deskbar a:hover { text-decoration: none }
