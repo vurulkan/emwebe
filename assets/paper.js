@@ -36,7 +36,7 @@ $('header').innerHTML = `<a class="skip" href="#main">Skip to content</a>
  <div id="links" hidden>${resourceKeys.map((k) => `<a href="#${k}">${types[k]}</a>`).join('')}</div></div></nav>
  <div class="actions">${
    site?.user
-     ? `<a href="/portal" class="btn login signed"><span class="who" aria-hidden="true"></span><span>Go to portal</span></a>`
+     ? `<a href="/portal" class="btn login signed"><b class="who" aria-hidden="true"></b><span>Go to portal</span></a>`
      : `<a href="${site?.portal || '#portal'}" class="btn login">${icon('user')}<span>Partner portal</span></a>`
  }
  <button id="menu" aria-label="Menu" aria-controls="nav" aria-expanded="false">${icon('menu')}</button></div></div>`;
