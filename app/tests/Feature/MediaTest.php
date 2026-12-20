@@ -55,9 +55,9 @@ class MediaTest extends TestCase
         // Simulate a live revision saved before per-language descriptions were introduced.
         DB::table('revisions')->where('id', DB::table('posts')->value('live'))->update(['content' => json_encode(compact('blocks'))]);
         $change = ['description' => 'New exercise', 'transcript' => 'Walk slowly', 'text_version' => 0, 'permission' => 'changed', 'school_id' => 1];
-        $other = User::factory()->create();
+        $other = User::factory()->create()->fresh();
         DB::table('memberships')->insert(['user_id' => $other->id, 'school_id' => 2]);
-        $this->flushSession()->actingAs($other)->getJson('/portal/library?school_id=2')->assertJsonPath('data.0.canEdit', false);
+        $this->flushSession()->actingAs($other)->getJson('/portal/library?school_id=2')->assertOk()->assertJsonPath('data.0.canEdit', false);
         $this->patchJson('/portal/library/1', $change)->assertForbidden();
         $this->flushSession()->actingAs($this->teacher)->getJson('/portal/library?school_id=2')->assertJsonPath('data.0.canEdit', true);
         $this->patchJson('/portal/library/1', ['transcript' => ''] + $change)->assertJsonValidationErrors('transcript');
