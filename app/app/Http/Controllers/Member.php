@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Maintenance;
+use App\TwoFactor;
 use Closure;
 use Illuminate\Http\Request;
 
@@ -12,6 +13,9 @@ class Member
     {
         $user = $r->user();
         abort_unless($user->active && $user->email_verified_at && ($role !== 'admin' || $user->admin), 403);
+        if (TwoFactor::requiredFor($user) && ! $user->two_factor_confirmed_at && ! $r->is('portal/account', 'portal/account/*')) {
+            return redirect('/portal/account')->with('status', 'Set up two-factor sign-in to continue.');
+        }
         if ($r->isMethod('GET')) {
             Maintenance::runOnVisit();
         }

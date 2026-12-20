@@ -74,6 +74,24 @@ https://ALAN-ADI/cron/CRON_TOKEN
 
 Adres hemen `Accepted` yanıtı verir. İş ardından sitenin kendi PHP sürümü ve dosya izinleriyle çalışır. Hatırlatmalar için SMTP ve geçerli MAIL_FROM_ADDRESS gerekir. Posta ayarı yokken hatırlatma günlüğe hata yazar ve sonraki tetiklemede yeniden denenir. Rapor ve envanter bundan etkilenmez. Komut satırı kullanmak istersen `php artisan schedule:run` veya doğrudan `php artisan emwebe:due` da aynı işi yapar. Komutu web sitesinin PHP kullanıcısı ve sürümüyle çalıştır. İlk kurulumdan sonra **Maintenance register** ekranında görevlerin tarihlerini ve sorumlularını onayla.
 
+## Giriş güvenliği ve acil durum
+
+Yönetici e-posta kodu ve doğrulayıcı uygulama (2FA) portalda **Settings → Sign-in security** bölümünden açılıp kapatılır. 2FA kullanıcı başına **Account** sayfasından kurulur. Kurulumda sekiz tek kullanımlık kurtarma kodu verilir. Telefonunu kaybeden kişinin 2FA'sı **People → Reset 2FA** ile sıfırlanır.
+
+Bütün yöneticiler kilitlenirse ayarı veritabanından kapat. Hosting panelinde phpMyAdmin'i aç, EmWeBe veritabanını seç ve SQL sekmesinde çalıştır:
+
+```sql
+REPLACE INTO settings (`key`, `value`, updated_at) VALUES ('two_factor', 'off', NOW()), ('admin_email_code', '0', NOW());
+```
+
+Ayar en geç bir dakika içinde geçerli olur. Yalnız bir kişinin 2FA'sını kaldırmak için:
+
+```sql
+UPDATE users SET two_factor_secret = NULL, two_factor_recovery = NULL, two_factor_confirmed_at = NULL WHERE email = 'kisi@example.org';
+```
+
+Komut satırı varsa aynı iş `php artisan emwebe:security --two-factor=off --email-code=off` ve `--reset=kisi@example.org` ile yapılır. Giriş yaptıktan sonra ayarları portaldan yeniden aç.
+
 ## M3 medya koşulları
 
 - Dosya yüklemesi için GD (JPEG, PNG, WebP), EXIF, ZIP ve fileinfo uzantılarını aç. PHP kullanıcısının proc_open ile clamdscan çalıştırabildiğini ve ClamAV hizmetine eriştiğini sağlayıcıyla doğrula. MEDIA_SCANNER gerekirse çalıştırılabilir dosyanın tam yoludur. Tarama yapılamazsa uygulama dosya yüklemesini reddeder. YouTube bağlantıları kullanılabilir.

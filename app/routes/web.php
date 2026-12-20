@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccessController as Access;
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\MediaController as Media;
 use App\Http\Controllers\Member;
@@ -31,6 +32,12 @@ Route::post('/logout', [Access::class, 'logout'])->middleware('auth');
 Route::middleware(['auth', 'auth.session', Member::class])->group(function () {
     Route::get('/portal', [Post::class, 'dashboard'])->name('dashboard');
     Route::get('/media/{id}/{variant?}', [Media::class, 'file'])->whereNumber('id')->where('variant', 'thumb');
+    Route::get('/portal/account', [AccountController::class, 'index'])->middleware('cache.headers:private;no_store');
+    Route::post('/portal/account/two-factor', [AccountController::class, 'start']);
+    Route::post('/portal/account/two-factor/confirm', [AccountController::class, 'confirm'])->middleware('throttle:10,1');
+    Route::post('/portal/account/two-factor/cancel', [AccountController::class, 'cancel']);
+    Route::post('/portal/account/two-factor/recovery', [AccountController::class, 'recovery'])->middleware('throttle:5,1');
+    Route::delete('/portal/account/two-factor', [AccountController::class, 'disable'])->middleware('throttle:5,1');
     Route::view('/portal/guide', 'guide')->middleware('cache.headers:private;no_store');
     Route::get('/portal/library', [Media::class, 'index']);
     Route::post('/portal/library', [Media::class, 'upload'])->middleware('throttle:30,1');
@@ -59,10 +66,12 @@ Route::middleware(['auth', 'auth.session', Member::class])->group(function () {
         Route::post('/people/{user}/role', [Access::class, 'role']);
         Route::post('/people/{user}/disable', [Access::class, 'disable']);
         Route::post('/people/{user}/enable', [Access::class, 'enable']);
+        Route::post('/people/{user}/two-factor-reset', [Access::class, 'resetTwoFactor']);
         Route::post('/people/{user}/resend', [Access::class, 'resend'])->middleware('throttle:10,1');
         Route::delete('/people/{user}', [Access::class, 'destroy']);
         Route::get('/portal/settings', [SettingsController::class, 'index']);
         Route::post('/portal/settings', [SettingsController::class, 'update']);
+        Route::post('/portal/settings/security', [SettingsController::class, 'security']);
         Route::post('/portal/settings/media', [SettingsController::class, 'media']);
         Route::post('/portal/settings/test', [SettingsController::class, 'test'])->middleware('throttle:5,1');
         Route::post('/portal/posts/{id}/decision', [Post::class, 'decide']);

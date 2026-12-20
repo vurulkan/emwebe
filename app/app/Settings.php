@@ -19,7 +19,8 @@ final class Settings
      */
     public static function all(): array
     {
-        return Cache::rememberForever('settings', fn () => DB::table('settings')->pluck('value', 'key')->all());
+        // A short lifetime lets an administrator change a setting directly in the database in an emergency.
+        return Cache::remember('settings', 60, fn () => DB::table('settings')->pluck('value', 'key')->all());
     }
 
     /**
@@ -49,6 +50,34 @@ final class Settings
         } catch (Throwable) {
             return true;
         }
+    }
+
+    /**
+     * Whether administrators confirm each sign-in with a code sent by email. The .env value applies until an administrator saves a choice.
+     */
+    public static function emailCode(): bool
+    {
+        try {
+            $saved = self::all()['admin_email_code'] ?? null;
+        } catch (Throwable) {
+            $saved = null;
+        }
+
+        return $saved === null ? (bool) config('auth.admin_sign_in_code') : $saved === '1';
+    }
+
+    /**
+     * Authenticator app sign-in: off, optional for everyone, or required for administrators.
+     */
+    public static function twoFactor(): string
+    {
+        try {
+            $saved = self::all()['two_factor'] ?? 'optional';
+        } catch (Throwable) {
+            $saved = 'optional';
+        }
+
+        return in_array($saved, ['off', 'optional', 'required'], true) ? $saved : 'optional';
     }
 
     public static function mailPassword(): ?string

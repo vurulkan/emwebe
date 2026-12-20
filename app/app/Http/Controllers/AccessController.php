@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Settings;
+use App\TwoFactor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -25,10 +27,17 @@ class AccessController extends Controller
         if (! $user->email_verified_at) {
             return back()->withErrors(['email' => 'Complete your invitation first.']);
         }
-        if ($user->admin && config('auth.admin_sign_in_code')) {
+        $fingerprint = hash('sha256', $user->password);
+        if (TwoFactor::enabled($user)) {
+            $r->session()->regenerate();
+            $r->session()->put('challenge', ['type' => 'app', 'user' => $user->id, 'expires' => now()->getTimestamp() + 600, 'password' => $fingerprint, 'attempts' => 0]);
+
+            return redirect('/verify');
+        }
+        if ($user->admin && Settings::emailCode()) {
             $code = (string) random_int(100000, 999999);
             $r->session()->regenerate();
-            $r->session()->put('challenge', [$user->id, Hash::make($code), time() + 300, hash('sha256', $user->password)]);
+            $r->session()->put('challenge', ['type' => 'email', 'user' => $user->id, 'code' => Hash::make($code), 'expires' => now()->getTimestamp() + 300, 'password' => $fingerprint]);
             try {
                 Mail::raw("Your EmWeBe sign-in code is $code. It expires in five minutes.", fn ($m) => $m->to($user->email)->subject('EmWeBe sign-in'));
             } catch (Throwable $e) {
@@ -55,10 +64,26 @@ class AccessController extends Controller
     public function verify(Request $r)
     {
         $challenge = $r->session()->pull('challenge');
-        if ($challenge && $challenge[2] >= time() && Hash::check((string) $r->string('code'), $challenge[1])) {
-            $user = User::find($challenge[0]);
-            if ($user?->active && $user->admin && hash_equals($challenge[3], hash('sha256', $user->password))) {
+        $user = is_array($challenge) && $challenge['expires'] >= now()->getTimestamp() ? User::find($challenge['user']) : null;
+        if ($user?->active && hash_equals($challenge['password'], hash('sha256', $user->password))) {
+            $code = (string) $r->string('code');
+            if ($challenge['type'] === 'email' && $user->admin && Hash::check($code, $challenge['code'])) {
                 return $this->enter($user);
+            }
+            if ($challenge['type'] === 'app' && TwoFactor::enabled($user)) {
+                if (TwoFactor::verify($user->two_factor_secret, $code, $user->id)) {
+                    return $this->enter($user);
+                }
+                if (TwoFactor::useRecoveryCode($user, $code)) {
+                    $left = count($user->two_factor_recovery ?? []);
+
+                    return $this->enter($user)->with('status', "You used a recovery code. $left left. Create new codes in Account if you are running low.");
+                }
+                if (++$challenge['attempts'] < 5) {
+                    $r->session()->put('challenge', $challenge);
+
+                    return redirect('/verify')->withErrors(['code' => 'That code did not work. Check the time on your phone and try the newest code.']);
+                }
             }
         }
 
@@ -219,6 +244,15 @@ class AccessController extends Controller
         });
 
         return redirect('/people')->with('status', "$name's account was deleted.");
+    }
+
+    public function resetTwoFactor(User $user)
+    {
+        abort_if($user->deleted_at, 404);
+        $user->forceFill(['two_factor_secret' => null, 'two_factor_recovery' => null, 'two_factor_confirmed_at' => null])->save();
+        DB::table('sessions')->where('user_id', $user->id)->delete();
+
+        return back()->with('status', "Two-factor sign-in was reset for $user->name. They can set it up again in Account.");
     }
 
     private function keepAdministrator(User $user): void

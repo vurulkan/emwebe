@@ -17,7 +17,7 @@
 <div class="person-head">
 <span class="initial" aria-hidden="true">{{mb_strtoupper(mb_substr($person->name,0,1))}}</span>
 <div class="person-name"><h2>{{$person->name}}@if($person->is(auth()->user())) <small>(you)</small>@endif</h2><p>{{$person->email}}</p></div>
-<div class="chips"><span class="chip">{{$person->admin?'Administrator':'Teacher'}}</span><span class="chip {{!$person->active?'bad':($person->email_verified_at?'ok':'warn')}}">{{$status}}</span></div>
+<div class="chips"><span class="chip">{{$person->admin?'Administrator':'Teacher'}}</span>@if($person->two_factor_confirmed_at)<span class="chip ok">2FA</span>@endif<span class="chip {{!$person->active?'bad':($person->email_verified_at?'ok':'warn')}}">{{$status}}</span></div>
 </div>
 @if($person->active)
 <div class="person-schools">
@@ -49,6 +49,9 @@
 @unless($person->is(auth()->user()))
 <form method="post" action="/people/{{$person->id}}/role">@csrf<input type="hidden" name="role" value="{{$person->admin?'teacher':'admin'}}">
 <button class="soft" data-confirm="{{$person->admin?'Make '.$person->name.' a teacher? They will only see their own schools.':'Make '.$person->name.' an administrator? They will be able to publish posts and manage people.'}}">{{$person->admin?'Make teacher':'Make administrator'}}</button></form>
+@if($person->two_factor_confirmed_at)
+<form method="post" action="/people/{{$person->id}}/two-factor-reset">@csrf<button class="soft" data-confirm="Reset two-factor sign-in for {{$person->name}}? Use this when they lost their phone. They sign in with their password and can set it up again.">Reset 2FA</button></form>
+@endif
 <form method="post" action="/people/{{$person->id}}/disable">@csrf<button class="soft" data-confirm="Disable {{$person->name}}? They are signed out and cannot sign in until you enable the account again.">Disable</button></form>
 @endunless
 @else

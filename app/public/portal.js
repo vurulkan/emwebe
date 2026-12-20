@@ -13,6 +13,17 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && window.Intersecti
     document.querySelectorAll('.tiles a,.reader > p,.reader > h2').forEach((el) => watch.observe(el));
 }
 document.querySelectorAll('.post-filters select').forEach((select) => (select.onchange = () => select.form.requestSubmit()));
+document.querySelectorAll('[data-copy]').forEach(
+    (button) =>
+        (button.onclick = async () => {
+            try {
+                await navigator.clipboard.writeText(button.dataset.copy);
+                button.textContent = 'Copied';
+            } catch {
+                button.textContent = 'Select and copy manually';
+            }
+        }),
+);
 const people = document.getElementById('peopleList');
 if (people) {
     const find = document.getElementById('findPerson');

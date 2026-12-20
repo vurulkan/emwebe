@@ -25,6 +25,10 @@ class SettingsController extends Controller
             'host' => config('mail.mailers.smtp.host'),
             'from' => config('mail.from.address'),
             'permissions' => Settings::permissions(),
+            'emailCode' => Settings::emailCode(),
+            'twoFactor' => Settings::twoFactor(),
+            'admins' => DB::table('users')->where('admin', true)->where('active', true)->whereNull('deleted_at')->count(),
+            'protected' => DB::table('users')->where('admin', true)->where('active', true)->whereNull('deleted_at')->whereNotNull('two_factor_confirmed_at')->count(),
             'unpermitted' => DB::table('media')->whereNotNull('kind')->whereNull('revoked_at')->where(fn ($q) => $q->whereNull('permission')->orWhere('permission', '')->orWhereNull('expires')->orWhere('expires', '<', today()->toDateString()))->count(),
         ]);
     }
@@ -57,6 +61,14 @@ class SettingsController extends Controller
         Settings::put($d);
 
         return redirect('/portal/settings')->with('status', 'Mail settings saved. Send a test email to check them.');
+    }
+
+    public function security(Request $r): RedirectResponse
+    {
+        $d = $r->validate(['email_code' => 'required|boolean', 'two_factor' => 'required|in:off,optional,required']);
+        Settings::put(['admin_email_code' => $d['email_code'] ? '1' : '0', 'two_factor' => $d['two_factor']]);
+
+        return redirect('/portal/settings#security')->with('status', 'Sign-in security saved.');
     }
 
     public function media(Request $r): RedirectResponse

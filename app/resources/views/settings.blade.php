@@ -44,6 +44,22 @@
 <p class="hint">The test goes to {{auth()->user()->email}}.</p>
 </aside>
 </div>
+<form class="panel stack" id="security" method="post" action="/portal/settings/security">@csrf
+<h2>Sign-in security</h2>
+<fieldset class="stack"><legend>Email code for administrators</legend>
+<p class="hint">After the password, administrators enter a six-digit code sent to their email. Needs working email sending. Skipped for people who use an authenticator app.</p>
+<div class="segmented">
+<label class="choice"><input type="radio" name="email_code" value="1" @checked($emailCode)>On</label>
+<label class="choice"><input type="radio" name="email_code" value="0" @checked(!$emailCode)>Off</label></div></fieldset>
+<fieldset class="stack"><legend>Authenticator app (two-factor)</legend>
+<p class="hint">People add the site to an authenticator app in <a href="/portal/account">Account</a> and enter its code after the password. {{$protected}} of {{$admins}} active administrators use it.</p>
+<div class="segmented">
+<label class="choice"><input type="radio" name="two_factor" value="off" @checked($twoFactor==='off')>Off</label>
+<label class="choice"><input type="radio" name="two_factor" value="optional" @checked($twoFactor==='optional')>Optional</label>
+<label class="choice"><input type="radio" name="two_factor" value="required" @checked($twoFactor==='required')>Required for administrators</label></div>
+<p class="hint">When required, administrators without it must set it up before they can use the portal. If someone loses their phone, reset it for them in People.</p></fieldset>
+<div class="row"><button class="btn">Save sign-in security</button></div>
+</form>
 <form class="panel stack" id="media" method="post" action="/portal/settings/media">@csrf
 <div class="row between"><h2>Permission to publish</h2><span class="chip {{$permissions?'ok':''}}">{{$permissions?'On':'Off'}}</span></div>
 <p class="hint">When on, every uploaded photo, video or document needs the reference of the school’s written permission and the date it ends. Files without valid permission are hidden from the website automatically. Turn it off if your schools handle permission outside the portal.</p>

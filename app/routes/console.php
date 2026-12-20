@@ -2,6 +2,7 @@
 
 use App\Maintenance;
 use App\Models\User;
+use App\Settings;
 use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
@@ -126,3 +127,28 @@ Artisan::command('emwebe:due', function (): int {
 
 // Optional on hosts with a command-line cron. Portal visits and /cron/{token} run the same work without one.
 Schedule::command('emwebe:due')->everyMinute();
+
+Artisan::command('emwebe:security {--email-code= : on or off} {--two-factor= : off, optional or required} {--reset= : Email of a person whose two-factor sign-in to remove}', function (): int {
+    $email = $this->option('email-code');
+    $mode = $this->option('two-factor');
+    if (($email !== null && ! in_array($email, ['on', 'off'], true)) || ($mode !== null && ! in_array($mode, ['off', 'optional', 'required'], true))) {
+        $this->error('Use --email-code=on|off and --two-factor=off|optional|required.');
+
+        return 1;
+    }
+    Settings::put(array_filter(['admin_email_code' => $email === null ? null : ($email === 'on' ? '1' : '0'), 'two_factor' => $mode], fn ($value) => $value !== null));
+    if ($reset = $this->option('reset')) {
+        $user = User::whereEmail(strtolower($reset))->first();
+        if (! $user) {
+            $this->error("No account uses $reset.");
+
+            return 1;
+        }
+        $user->forceFill(['two_factor_secret' => null, 'two_factor_recovery' => null, 'two_factor_confirmed_at' => null])->save();
+        $this->info("Two-factor sign-in removed for $user->email.");
+    }
+    $this->line('Email code for administrators: '.(Settings::emailCode() ? 'on' : 'off'));
+    $this->line('Authenticator app: '.Settings::twoFactor());
+
+    return 0;
+})->purpose('Show or change sign-in security, for example when administrators are locked out.');

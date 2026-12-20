@@ -29,6 +29,7 @@
 <a href="/portal/library" @if(request()->is('portal/library'))aria-current="page"@endif>Media library</a>
 @if($user->admin)<a href="/people" @if(request()->is('people'))aria-current="page"@endif>People</a>
 <a href="/portal/settings" @if(request()->is('portal/settings'))aria-current="page"@endif>Settings</a>@endif
+<a href="/portal/account" @if(request()->is('portal/account'))aria-current="page"@endif>Account</a>
 <a href="/portal/guide" @if(request()->is('portal/guide'))aria-current="page"@endif>Quick guide</a>
 <a class="siteLink" href="/" target="_blank" rel="noopener">View website ↗</a>
 </div>
