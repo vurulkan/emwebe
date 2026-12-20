@@ -11,20 +11,6 @@
 <div class="filter-actions"><button class="btn">Search</button>@if($filtered)<a class="soft" href="/portal{{$admin && !$queue ? '?all=1' : ''}}">Clear</a>@endif</div>
 </form>
 <p class="hint" role="status">{{$posts->total()}} {{$posts->total()===1?'post':'posts'}}{{$filtered?' match your filters':''}}</p>
-@if($admin && !$queue)
-<details class="panel" @if($errors->hasAny(['month','external','duplicates'])) open @endif>
-<summary>Reports and maintenance</summary>
-<p><a class="soft" href="/portal/maintenance">Maintenance register</a></p>
-<form class="stack" action="/portal/reports/usage">
-<p>Guest requests include repeat visits. Other platforms use the latest totals recorded in the <a href="/portal/maintenance#platforms">maintenance register</a> up to the selected month.</p>
-<div class="row">
-<label>Month<input type="month" required name="month" value="{{old('month',today()->format('Y-m'))}}"></label>
-</div>
-<div class="row"><button class="btn">Download usage CSV</button>
-<a class="soft" href="/portal/reports/inventory">Download inventory CSV</a></div>
-<p>Inventory lists posts, permissions and local files. Check external links separately.</p>
-</form></details>
-@endif
 @forelse($posts as $post)
 <section class="panel row between"><div><h2><a href="/portal/posts/{{$post->id}}/preview">{{$post->title}}</a></h2>
 <p>@if(config('app.turkish') || $post->locale==='tr'){{strtoupper($post->locale)}} / @endif{{\App\Http\Controllers\PostController::TYPES[$post->kind]}} · {{$post->city}} · {{$post->name}} · {{\App\Http\Controllers\PostController::STATES[$post->state] ?? ucfirst($post->state)}}{{ $post->live && $post->live!==$post->latest ? ' · Earlier version still live' : '' }} · {{$post->updated_at}}</p></div>

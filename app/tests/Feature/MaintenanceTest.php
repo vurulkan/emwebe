@@ -22,7 +22,8 @@ class MaintenanceTest extends TestCase
         $this->actingAs(User::factory()->create()->fresh())->get('/portal/maintenance')->assertForbidden();
         $this->post('/portal/maintenance/scan')->assertForbidden();
         $this->post('/portal/maintenance/1')->assertForbidden();
-        $this->flushSession()->actingAs(User::factory()->create(['admin' => true])->fresh())->get('/portal/maintenance')->assertOk()->assertSee('2027-11-01')->assertSee('2029-02-28')->assertHeader('Cache-Control', 'no-store, private');
+        $this->flushSession()->actingAs(User::factory()->create(['admin' => true])->fresh())->get('/portal/maintenance')->assertOk()->assertSee('2027-11-01')->assertSee('2029-02-28')->assertHeader('Cache-Control', 'no-store, private')->assertSee('Download usage CSV')->assertSee('href="/portal/maintenance" aria-current="page"', false);
+        $this->get('/portal?all=1')->assertOk()->assertDontSee('Download usage CSV');
         $action = '/portal/maintenance/'.DB::table('maintenance_tasks')->where('source', 'backup')->value('id');
         $payload = ['action' => 'complete', 'owner' => 'Operations team', 'version' => 1];
         $this->post($action, $payload)->assertSessionHasErrors(['due', 'notes']);

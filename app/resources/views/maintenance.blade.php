@@ -1,12 +1,24 @@
-@extends('layout',['title'=>'Maintenance register'])
+@extends('layout',['title'=>'Reports and maintenance'])
 @section('body')
 <div class="stack">
-<a href="/portal?all=1">Back to all posts</a>
-<h1>Maintenance register</h1>
+<h1>Reports and maintenance</h1>
+<section class="panel stack" id="reports" aria-labelledby="reports-title">
+<h2 id="reports-title">Reports</h2>
+<form class="stack" action="/portal/reports/usage">
+<p>The usage report counts website visits for a month. Guest requests include repeat visits. Other platforms use the latest totals recorded under <a href="#platforms">Other platforms</a> up to that month.</p>
+<div class="row align-end">
+<label>Month<input type="month" required name="month" value="{{old('month',today()->format('Y-m'))}}"></label>
+<button class="btn">Download usage CSV</button>
+</div>
+</form>
+<p>The inventory lists every post with its permissions and local files.</p>
+<div class="row"><a class="soft" href="/portal/reports/inventory">Download inventory CSV</a></div>
+</section>
+<h2>Maintenance register</h2>
 <form class="panel stack" method="post" action="/portal/maintenance/scan">@csrf
 <p>Confirm the suggested roles and dates with your team. Record each completed check and set the next date for recurring work. Keep personal details and passwords out of notes.</p>
 <p>Import local file, permission, sequence and translation issues. The monthly scheduled scan also checks Padlet, YouTube and link blocks online. Repeated scans reopen unresolved automatic checks.</p>
-<div class="row"><button class="btn">Scan inventory</button><a class="soft" href="/portal/reports/inventory">Download inventory CSV</a></div>
+<div class="row"><button class="btn">Scan inventory</button></div>
 </form>
 <section class="panel stack" id="platforms" aria-labelledby="platforms-title">
 <h2 id="platforms-title">Other platforms</h2>
