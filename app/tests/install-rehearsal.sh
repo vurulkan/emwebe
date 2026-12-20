@@ -30,6 +30,8 @@ sed -i -e "s#^APP_URL=.*#APP_URL=http://127.0.0.1:$port#" -e 's#^DB_DATABASE=.*#
     -e 's#^DB_USERNAME=.*#DB_USERNAME=root#' -e 's#^DB_PASSWORD=.*#DB_PASSWORD=#' \
     -e 's#^MAIL_MAILER=.*#MAIL_MAILER=array#' -e 's#^SESSION_SECURE_COOKIE=.*#SESSION_SECURE_COOKIE=false#' "$env"
 echo "DB_SOCKET=$sock" >> "$env"
+# The package ships English only; turn on every language to check that the dictionaries are packaged.
+sed -i 's#^EMWEBE_LANGUAGES=.*#EMWEBE_LANGUAGES=en,tr,lv,pl,sk,el#' "$env"
 token=$(sed -n 's/^SETUP_TOKEN=//p' "$env")
 cron=$(sed -n 's/^CRON_TOKEN=//p' "$env")
 cat > "$work/router.php" <<'PHP'
@@ -53,6 +55,11 @@ echo "GET /install again      $(code $url/install)"
 for path in / /login /up /site-information /assets/paper.js /portal.css /emwebe_logo.png /.env /../emwebe/.env /storage/x; do
     printf 'GET %-20s %s\n' "$path" "$(code $url$path)"
 done
+for lang in tr lv pl sk el; do
+    printf 'GET /%s  %s  html lang=%s  portal sign-in=%s\n' "$lang" "$(code $url/$lang)" "$(curl -s $url/$lang | grep -o '<html lang="[a-z]*"' | head -1)" "$(curl -s "$url/login?lang=$lang" | grep -o '<html lang="[a-z]*"' | head -1)"
+done
+echo "Greek sign-in button      $(curl -s "$url/login?lang=el" | grep -c 'Σύνδεση' || true)"
+echo "Greek visitor dictionary  $(curl -s $url/el | grep -c 'Αρχική' || true)"
 q() { mysql "${sql[@]}" fresh -Nse "$1"; }
 echo "migrations=$(q 'SELECT COUNT(*) FROM migrations') countries=$(q 'SELECT COUNT(*) FROM countries') schools=$(q 'SELECT COUNT(*) FROM schools')"
 echo "users=$(q 'SELECT COUNT(*) FROM users') admins=$(q 'SELECT COUNT(*) FROM users WHERE admin=1') memberships=$(q 'SELECT COUNT(*) FROM memberships')"
