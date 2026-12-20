@@ -1,7 +1,7 @@
 @extends($private?'layout':'public',['title'=>$rev->title])
 @section('body')
 @if($private)
-<div class="reader stack reading"><a href="/portal">← Workspace</a><p>{{ucfirst($rev->state)}} · {{$p->locale==='tr'?'Turkish':'English'}}</p><h1>{{$rev->title}}</h1>
+<div class="reader stack reading"><a href="/portal">← Workspace</a><p>{{ucfirst($rev->state)}} · {{\App\Language::name($p->locale)}}</p><h1>{{$rev->title}}</h1>
 @else
 <div class="wrap detail" lang="{{$p->locale}}">
 @if(auth()->user()?->admin && auth()->user()->active)
@@ -9,18 +9,18 @@
 <div class="admin-actions"><a href="/portal/posts/{{$p->id}}/preview">Open in portal</a>
 <form method="post" action="/portal/posts/{{$p->id}}/withdraw">@csrf<input type="hidden" name="version" value="{{$p->live}}"><button onclick="return confirm('Remove this post from the website? It moves back to drafts.')">Unpublish</button></form></div></div>
 @endif
-<div class="trail"><a class="more" href="/{{$p->locale==='tr'?'?lang=tr':''}}#{{$p->kind}}">← Back to {{$p->kind==='activities'?'Activities':\App\Http\Controllers\PostController::TYPES[$p->kind]}}</a><button id="print" class="textbtn">Print</button></div>
+<div class="trail"><a class="more" href="{{\App\Language::prefix($p->locale) ?: '/'}}#{{$p->kind}}">← {{__('Back to :section', ['section' => __($p->kind==='activities'?'Activities':\App\Http\Controllers\PostController::TYPES[$p->kind])])}}</a><button id="print" class="textbtn">{{__('Print')}}</button></div>
 <h1>{{$rev->title}}</h1>
-<div class="spread"><aside class="sheet"><strong>{{$p->country}} · {{$p->city}}</strong><p>{{$p->school}}</p>
-@if(!empty($data['age']))<p>Ages {{$data['age']}}</p>@endif
-@if(isset($data['topic']))<div class="quick">{{$data['topic']}} · {{$data['duration']}} min</div>@endif
-@if(!empty($data['materials']))<h2>Materials</h2><p>{{$data['materials']}}</p>@endif
+<div class="spread"><aside class="sheet"><strong>{{__($p->country)}} · {{$p->city}}</strong><p>{{$p->school}}</p>
+@if(!empty($data['age']))<p>{{__('Ages :age', ['age' => $data['age']])}}</p>@endif
+@if(isset($data['topic']))<div class="quick">{{__($data['topic'])}} · {{__(':n min', ['n' => $data['duration']])}}</div>@endif
+@if(!empty($data['materials']))<h2>{{__('Materials')}}</h2><p>{{$data['materials']}}</p>@endif
 </aside><div class="reading">
-@if($media->isEmpty())<figure class="text-cover"><div class="photo pic{{$p->illustration}}" aria-hidden="true"></div><figcaption>AI-generated illustration</figcaption></figure>@endif
+@if($media->isEmpty())<figure class="text-cover"><div class="photo pic{{$p->illustration}}" aria-hidden="true"></div><figcaption>{{__('AI-generated illustration')}}</figcaption></figure>@endif
 @endif
 @if($private && isset($data['topic']))<p class="notice">{{$data['topic']}} · {{$data['duration']}} min</p>@endif
 @if($private && !empty($data['materials']))<h2>Materials</h2><p>{{$data['materials']}}</p>@endif
-@if(isset($data['position']))<p>Part {{$data['position']}}</p>@endif
+@if(isset($data['position']))<p>{{__('Part :n', ['n' => $data['position']])}}</p>@endif
 @if(!empty($data['cover'])) @include('attachment',['m'=>$media[$data['cover']],'priority'=>true]) @endif
 @php($shownVideos=collect())
 @php($shownFiles=collect())
@@ -33,15 +33,15 @@
 @break
 @case('heading')<h2>{{$block['text']}}</h2>@break
 @case('link')@php($videoId=\App\MediaUpload::youtubeId($block['text']))
-@if($videoId)@unless($shownVideos->contains($videoId)) @include('youtube',['id'=>$videoId,'title'=>'YouTube video']) @php($shownVideos->push($videoId)) @endunless @break @endif<a href="{{$block['text']}}" target="_blank" rel="noopener noreferrer">{{$block['text']}} ↗</a>@break
+@if($videoId)@unless($shownVideos->contains($videoId)) @include('youtube',['id'=>$videoId,'title'=>__('YouTube video')]) @php($shownVideos->push($videoId)) @endunless @break @endif<a href="{{$block['text']}}" target="_blank" rel="noopener noreferrer">{{$block['text']}} ↗</a>@break
 @case('list')<ol>@foreach(explode("\n",$block['text']) as $line)<li>{{$line}}</li>@endforeach</ol>@break
 @default<p class="story">{{$block['text']}}</p>
 @endswitch
 @endforeach
-@if(!empty($data['adapt']))<h2>Ways to adapt</h2><p>{{$data['adapt']}}</p>@endif
-@if(isset($data['url']))<a href="{{$data['url']}}" target="_blank" rel="noopener noreferrer">Open Padlet · Board {{$data['board']}} ↗</a>@endif
-@if(!$private && $p->kind==='news')<a class="external end-link" href="/{{$p->locale==='tr'?'?lang=tr':''}}#news">Browse News →</a>@endif
-@if($related->count())<section class="related-activities stack"><h2>Related activities</h2><div class="cards">@foreach($related as $item) @include('tile') @endforeach</div></section>@endif
+@if(!empty($data['adapt']))<h2>{{__('Ways to adapt')}}</h2><p>{{$data['adapt']}}</p>@endif
+@if(isset($data['url']))<a href="{{$data['url']}}" target="_blank" rel="noopener noreferrer">{{__('Open Padlet')}} · {{__('Board :n', ['n' => $data['board']])}} ↗</a>@endif
+@if(!$private && $p->kind==='news')<a class="external end-link" href="{{\App\Language::prefix($p->locale) ?: '/'}}#news">{{__('Browse :section', ['section' => __('News')])}} →</a>@endif
+@if($related->count())<section class="related-activities stack"><h2>{{__('Related activities')}}</h2><div class="cards">@foreach($related as $item) @include('tile') @endforeach</div></section>@endif
 @if($private)
 <div class="panel stack">
 @if($p->live)<a href="{{\App\Http\Controllers\PostController::url($p)}}" target="_blank" rel="noopener">View live page ↗</a>@endif

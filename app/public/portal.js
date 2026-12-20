@@ -329,7 +329,7 @@ function setup(form) {
                     document.querySelector('h1').textContent = 'Edit post';
                     const language = el('postLanguage');
                     if (language?.hidden) {
-                        language.querySelector('a').href = '/portal/new?translate=' + saved.id;
+                        for (const link of language.querySelectorAll('a')) link.href = `/portal/new?translate=${saved.id}&lang=${link.hreflang}`;
                         language.hidden = false;
                     }
                 }

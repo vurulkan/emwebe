@@ -112,13 +112,13 @@ final class Maintenance
         foreach ($posts as $post) {
             $group = $post->translation_group ?: 'post-'.$post->id;
             $prefix = [$today, $post->id, $post->kind, $post->locale, PostController::url($post)];
-            if (config('app.turkish')) {
-                $other = $post->locale === 'en' ? 'tr' : 'en';
+            // English posts list each missing translation; a translation checks only its English source.
+            foreach (Language::many() ? ($post->locale === 'en' ? Language::translations() : ['en']) : [] as $other) {
                 if (! $groups->get($group, collect())->where('locale', $other)->whereNotNull('live')->count()) {
                     yield [...$prefix, 'translation '.$other, 'missing publication', $group];
                 }
             }
-            if (! $post->live || ($post->locale !== 'en' && ! config('app.turkish'))) {
+            if (! $post->live || ! in_array($post->locale, Language::enabled(), true)) {
                 yield [...$prefix, 'publication', $post->live ? 'language disabled' : 'unpublished', $group];
 
                 continue;

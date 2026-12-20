@@ -7,18 +7,13 @@ use App\Http\Controllers\MediaController as Media;
 use App\Http\Controllers\Member;
 use App\Http\Controllers\PostController as Post;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\SiteLanguage;
+use App\Language;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/storage/{path}', fn () => abort(403))->where('path', '.*');
 Route::get('/published-media/{id}/{variant?}', [Media::class, 'file'])->whereNumber('id')->where('variant', 'thumb')->name('published-media');
-Route::get('/', [Post::class, 'home'])->middleware('cache.headers:private;no_store');
-Route::get('/site-information', function (): View {
-    $sections = config('institution.sections');
-    abort_if(empty($sections), 404);
-
-    return view('information', compact('sections'));
-})->middleware('cache.headers:private;no_store');
 Route::middleware('guest')->group(function () {
     Route::view('/login', 'access', ['mode' => 'login'])->name('login');
     Route::view('/verify', 'access', ['mode' => 'verify']);
@@ -77,5 +72,18 @@ Route::middleware(['auth', 'auth.session', Member::class])->group(function () {
         Route::post('/portal/posts/{id}/decision', [Post::class, 'decide']);
     });
 });
-Route::get('/{kind}/{slug}', [Post::class, 'read'])->middleware('cache.headers:private;no_store')->where('kind', 'activities|news');
-Route::get('/resources/{kind}/{slug}', [Post::class, 'read'])->middleware('cache.headers:private;no_store')->where('kind', 'guidebook|course|padlet');
+// Visitor pages: English at the root, every other language under its own prefix (/tr/...). SiteLanguage refuses disabled languages.
+$visitorPages = function (): void {
+    Route::get('/', [Post::class, 'home']);
+    Route::get('/site-information', function (): View {
+        $sections = config('institution.sections');
+        abort_if(empty($sections), 404);
+
+        return view('information', ['sections' => $sections, 'alternates' => collect(Language::enabled())->mapWithKeys(fn ($code) => [$code => Language::prefix($code).'/site-information'])]);
+    });
+    Route::get('/{kind}/{slug}', [Post::class, 'read'])->where('kind', 'activities|news');
+    Route::get('/resources/{kind}/{slug}', [Post::class, 'read'])->where('kind', 'guidebook|course|padlet');
+};
+Route::middleware([SiteLanguage::class, 'cache.headers:private;no_store'])->group($visitorPages);
+Route::prefix('{lang}')->where(['lang' => implode('|', array_diff(array_keys(config('app.locales')), ['en']))])
+    ->middleware([SiteLanguage::class, 'cache.headers:private;no_store'])->group($visitorPages);

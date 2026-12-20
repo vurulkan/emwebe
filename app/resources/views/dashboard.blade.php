@@ -7,13 +7,13 @@
 <label>Type<select name="kind"><option value="">All types</option>@foreach(\App\Http\Controllers\PostController::TYPES as $key=>$label)<option value="{{$key}}" @selected(request('kind')===$key)>{{$label}}</option>@endforeach</select></label>
 @unless($queue)<label>Status<select name="state"><option value="">All statuses</option>@foreach(\App\Http\Controllers\PostController::STATES as $key=>$label)<option value="{{$key}}" @selected(request('state')===$key)>{{$label}}</option>@endforeach</select></label>@endunless
 @if($schools->count()>1)<label>School<select name="school"><option value="">All schools</option>@foreach($schools as $s)<option value="{{$s->id}}" @selected((int)request('school')===$s->id)>{{$s->city}}</option>@endforeach</select></label>@endif
-@if(config('app.turkish'))<label>Language<select name="locale"><option value="">All languages</option><option value="en" @selected(request('locale')==='en')>English</option><option value="tr" @selected(request('locale')==='tr')>Turkish</option></select></label>@endif
+@if(\App\Language::many())<label>Language<select name="locale"><option value="">All languages</option>@foreach(\App\Language::enabled() as $code)<option value="{{$code}}" @selected(request('locale')===$code)>{{\App\Language::name($code)}}</option>@endforeach</select></label>@endif
 <div class="filter-actions"><button class="btn">Search</button>@if($filtered)<a class="soft" href="/portal{{$admin && !$queue ? '?all=1' : ''}}">Clear</a>@endif</div>
 </form>
 <p class="hint" role="status">{{$posts->total()}} {{$posts->total()===1?'post':'posts'}}{{$filtered?' match your filters':''}}</p>
 @forelse($posts as $post)
 <section class="panel row between"><div><h2><a href="/portal/posts/{{$post->id}}/preview">{{$post->title}}</a></h2>
-<p>@if(config('app.turkish') || $post->locale==='tr'){{strtoupper($post->locale)}} / @endif{{\App\Http\Controllers\PostController::TYPES[$post->kind]}} · {{$post->city}} · {{$post->name}} · {{\App\Http\Controllers\PostController::STATES[$post->state] ?? ucfirst($post->state)}}{{ $post->live && $post->live!==$post->latest ? ' · Earlier version still live' : '' }} · {{$post->updated_at}}</p></div>
+<p>@if(\App\Language::many() || $post->locale!=='en'){{strtoupper($post->locale)}} / @endif{{\App\Http\Controllers\PostController::TYPES[$post->kind]}} · {{$post->city}} · {{$post->name}} · {{\App\Http\Controllers\PostController::STATES[$post->state] ?? ucfirst($post->state)}}{{ $post->live && $post->live!==$post->latest ? ' · Earlier version still live' : '' }} · {{$post->updated_at}}</p></div>
 <div class="row">@if($admin||$post->state!=='pending')<a href="/portal/posts/{{$post->id}}">Edit</a>@endif
 <a class="soft" href="/portal/posts/{{$post->id}}/preview">{{$queue?'Review':'Preview'}}</a>
 @if($post->live)<a class="soft" href="{{\App\Http\Controllers\PostController::url($post)}}" target="_blank" rel="noopener">View live ↗</a>@endif

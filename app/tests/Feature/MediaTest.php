@@ -241,8 +241,10 @@ class MediaTest extends TestCase
         $report = Storage::disk('local')->get("reports/usage-$month.csv");
         $this->assertStringContainsString("$month,month-total,,,,1,1,2", $report);
         $this->assertStringContainsString("$month,remaining-to-500,,,,,,494", $report);
-        config(['app.turkish' => true]);
+        config(['app.languages' => 'en,tr']);
         DB::table('posts')->where('id', 1)->update(['locale' => 'tr']);
+        $this->get($url)->assertRedirect('/tr'.$url);
+        $url = '/tr'.$url;
         $this->get($url)->assertOk();
         $this->assertDatabaseHas('resource_events', ['post_id' => 1, 'locale' => 'tr', 'media_id' => 0, 'requests' => 1]);
         $this->travel(2)->days();

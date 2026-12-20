@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Language;
 use App\Maintenance;
 use App\MediaAccess;
 use App\ResourceUsage;
@@ -40,7 +41,7 @@ class PostController extends Controller
 
     public static function url($p): string
     {
-        return (in_array($p->kind, ['news', 'activities']) ? '/' : '/resources/').$p->kind.'/'.$p->slug;
+        return Language::prefix($p->locale ?? 'en').(in_array($p->kind, ['news', 'activities']) ? '/' : '/resources/').$p->kind.'/'.$p->slug;
     }
 
     private function published()
@@ -50,7 +51,7 @@ class PostController extends Controller
 
     public function home()
     {
-        $language = config('app.turkish') && request('lang') === 'tr' ? 'tr' : 'en';
+        $language = app()->getLocale();
         $posts = $this->published()->where('p.locale', $language)->orderBy('p.id')->get()->map(function ($post) {
             $content = json_decode($post->content);
 
@@ -71,7 +72,7 @@ class PostController extends Controller
             'posts' => $posts,
             'samples' => false,
             'language' => $language,
-            'alternate' => $language === 'tr' ? '/' : '/?lang=tr',
+            'alternates' => collect(Language::enabled())->mapWithKeys(fn ($code) => [$code => Language::prefix($code) ?: '/']),
             'partners' => DB::table('schools as s')->join('countries as c', 'c.id', '=', 's.country_id')->orderBy('s.id')->get(['s.id', 's.name', 's.city', 'c.code', 'c.name as country']),
         ]);
     }
@@ -80,19 +81,22 @@ class PostController extends Controller
     {
         $p = $this->published()->where(['kind' => $kind, 'slug' => $slug])->first();
         abort_unless($p, 404);
+        if ($p->locale !== app()->getLocale()) {
+            return redirect(self::url($p), 301);
+        }
+        $versions = $p->translation_group ? $this->published()->where('p.translation_group', $p->translation_group)->get() : collect([$p]);
+        // An English address opens the visitor's own language when that translation is published.
+        $wanted = $p->locale === 'en' && ! Language::isCrawler(request()) ? $versions->firstWhere('locale', Language::preferred(request())) : null;
+        if ($wanted && $wanted->id !== $p->id) {
+            return redirect(self::url($wanted))->header('Vary', 'Accept-Language, Cookie');
+        }
 
         $p->illustration = $this->illustration($p);
 
         $view = $this->show($p, $p, false);
         ResourceUsage::record($p);
 
-        $alternate = null;
-        if (config('app.turkish') && $p->translation_group) {
-            $other = $this->published()->where('p.translation_group', $p->translation_group)->where('p.id', '!=', $p->id)->first();
-            $alternate = $other ? self::url($other) : null;
-        }
-
-        return $view->with(['language' => $p->locale, 'alternate' => $alternate]);
+        return $view->with(['language' => $p->locale, 'alternates' => $versions->sortBy(fn ($v) => array_search($v->locale, Language::enabled()))->mapWithKeys(fn ($v) => [$v->locale => self::url($v)])]);
     }
 
     private function schools()
@@ -135,7 +139,7 @@ class PostController extends Controller
             'kind' => 'nullable|in:'.implode(',', array_keys(self::TYPES)),
             'state' => 'nullable|in:'.implode(',', array_keys(self::STATES)),
             'school' => 'nullable|integer|in:'.$schools->pluck('id')->join(','),
-            'locale' => 'nullable|in:en,tr',
+            'locale' => ['nullable', Rule::in(Language::enabled())],
         ]);
         $posts = DB::table('posts as p')->join('revisions as r', 'r.id', '=', 'p.latest')->join('users as u', 'u.id', '=', 'p.user_id')->join('schools as s', 's.id', '=', 'p.school_id')->select('p.*', 'r.title', 'r.state', 'u.name', 's.city')
             ->when(! $admin, fn ($q) => $q->where('p.user_id', auth()->id())->whereIn('p.school_id', $this->schools()->select('id')))
@@ -198,24 +202,25 @@ class PostController extends Controller
         return $this->form($p, $rev);
     }
 
-    private function counterpart(object $post): ?object
+    /** Other language versions of a post, keyed by language code. */
+    private function counterparts(object $post)
     {
         if (! $post->translation_group) {
-            return null;
+            return collect();
         }
 
         return DB::table('posts as p')->join('revisions as r', 'r.id', '=', 'p.latest')
             ->where('p.translation_group', $post->translation_group)->where('p.id', '!=', $post->id)
-            ->first(['p.id', 'r.state']);
+            ->get(['p.id', 'p.locale', 'r.state'])->keyBy('locale');
     }
 
     private function translationSource(Request $request, bool $lock = false): object
     {
-        abort_unless(config('app.turkish'), 404);
-        $request->validate(['translate' => 'required|integer|min:1']);
+        abort_unless(Language::many(), 404);
+        $request->validate(['translate' => 'required|integer|min:1', 'lang' => ['required', Rule::in(Language::translations())]]);
         [$source] = $this->getPost($request->integer('translate'), $lock);
         abort_unless($source->user_id === auth()->id(), 403);
-        abort_if($this->counterpart($source), 409, 'This translation already exists. Open it from the workspace.');
+        abort_if($source->locale === $request->input('lang') || $this->counterparts($source)->has($request->input('lang')), 409, 'This translation already exists. Open it from the workspace.');
 
         return $source;
     }
@@ -226,14 +231,22 @@ class PostController extends Controller
 
         $library = DB::table('media')->whereIn('school_id', $this->schools()->select('id'))->whereIn('id', MediaAccess::ids(['cover' => old('cover', $data['cover'] ?? null), 'blocks' => old('blocks', $data['blocks'] ?? [])]))->get(['id', 'name', 'description', 'kind'])->keyBy('id');
 
-        $language = $source ? ($source->locale === 'en' ? 'tr' : 'en') : ($p->locale ?? 'en');
-        $alternate = null;
-        if (config('app.turkish') && $p && $p->user_id === auth()->id()) {
-            $other = $this->counterpart($p);
-            $alternate = $other ? '/portal/posts/'.$other->id.($other->state === 'pending' && ! auth()->user()->admin ? '/preview' : '') : '/portal/new?translate='.$p->id;
+        $language = $source ? request('lang') : ($p->locale ?? 'en');
+        $alternates = [];
+        if (Language::many() && (! $p || $p->user_id === auth()->id())) {
+            $versions = $source ? $this->counterparts($source)->put($source->locale, $source) : ($p ? $this->counterparts($p) : collect());
+            foreach (array_diff(Language::enabled(), [$language]) as $code) {
+                $other = $versions->get($code);
+                if ($other) {
+                    $alternates[$code] = '/portal/posts/'.$other->id.($source || ($other->state === 'pending' && ! auth()->user()->admin) ? '/preview' : '');
+                } elseif ($code !== 'en' && ! $source) {
+                    // A new post gets its translation links after the first save (portal.js).
+                    $alternates[$code] = $p ? "/portal/new?translate=$p->id&lang=$code" : '#';
+                }
+            }
         }
 
-        return view('editor', compact('source', 'language', 'alternate') + ['library' => $library, 'p' => $p, 'rev' => $rev, 'data' => $data, 'schools' => $this->schools()->get(), 'selected' => $this->related(old('related', $data['related'] ?? []))->map(fn ($item) => ['id' => $item->id, 'title' => $item->title])]);
+        return view('editor', compact('source', 'language', 'alternates') + ['library' => $library, 'p' => $p, 'rev' => $rev, 'data' => $data, 'schools' => $this->schools()->get(), 'selected' => $this->related(old('related', $data['related'] ?? []))->map(fn ($item) => ['id' => $item->id, 'title' => $item->title])]);
     }
 
     public function preview(int $id)
@@ -288,7 +301,7 @@ class PostController extends Controller
                 if ($r->has('translate')) {
                     $source = $this->translationSource($r, true);
                     abort_unless($source->kind === $fields['kind'] && $source->school_id === (int) $fields['school_id'], 403);
-                    $fields['locale'] = $source->locale === 'en' ? 'tr' : 'en';
+                    $fields['locale'] = $r->input('lang');
                     $fields['translation_group'] = $source->translation_group ?? (string) Str::uuid();
                     if (! $source->translation_group) {
                         DB::table('posts')->where('id', $source->id)->update(['translation_group' => $fields['translation_group']]);

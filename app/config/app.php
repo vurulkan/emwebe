@@ -2,7 +2,17 @@
 
 return [
 
-    'turkish' => env('EMWEBE_TURKISH', false),
+    // Every supported language: code => name in that language and writing direction. English is the source language.
+    'locales' => [
+        'en' => ['name' => 'English', 'dir' => 'ltr'],
+        'tr' => ['name' => 'Türkçe', 'dir' => 'ltr'],
+        'lv' => ['name' => 'Latviešu', 'dir' => 'ltr'],
+        'pl' => ['name' => 'Polski', 'dir' => 'ltr'],
+        'sk' => ['name' => 'Slovenčina', 'dir' => 'ltr'],
+        'el' => ['name' => 'Ελληνικά', 'dir' => 'ltr'],
+    ],
+    // Enabled languages, for example en,tr,lv,pl,sk,el. The older EMWEBE_TURKISH=true still means en,tr.
+    'languages' => env('EMWEBE_LANGUAGES', env('EMWEBE_TURKISH', false) ? 'en,tr' : 'en'),
     'maintenance_on_visit' => env('EMWEBE_MAINTENANCE_ON_VISIT', true),
 
     /*

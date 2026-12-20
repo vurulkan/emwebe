@@ -21,8 +21,8 @@ Expand <strong>Permission to publish</strong> to check each file's permission re
 <p>Use <strong>+ Photos, videos or files</strong> for approved materials. Each upload needs a short description{{\App\Settings::permissions() ? ", the reference of the school's permission record (no names) and the date the permission ends" : ''}}. Keep consent forms, names and personal details out of posts and uploads.</p>
 <p>Choose <strong>Save &amp; preview</strong>. Check the reading order, links and media. Choose <strong>Send for review</strong>.</p>
 <p>If the reviewer requests changes, open <strong>My posts</strong> and choose <strong>Edit</strong>. Read the private note, revise the post, preview and submit again. The previous published version stays online during review.</p>
-@if(config('app.turkish'))
-<p>To add a Turkish translation, open your saved English post and choose <strong>TR</strong>. Submit each language separately.</p>
+@if(\App\Language::many())
+<p>Write every post in English first. To add a translation, open your saved English post and choose a language code such as <strong>{{strtoupper(\App\Language::translations()[0])}}</strong>. Submit each language separately.</p>
 @endif
 <div class="row"><a class="btn" href="/portal/new">New post</a><a class="soft" href="/portal">My posts</a></div>
 </section>

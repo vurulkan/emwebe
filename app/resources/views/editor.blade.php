@@ -7,10 +7,10 @@ $types=\App\Http\Controllers\PostController::TYPES;
 <a href="/portal">← Workspace</a>
 <h1>{{$p?'Edit post':'New post'}}</h1>
 @if($rev?->feedback)<p class="notice">{{$rev->feedback}}</p>@endif
-@if($alternate || $source || (config('app.turkish') && !$p))
-<div class="row" id="postLanguage" role="group" aria-label="Post language" @if(!$alternate && !$source) hidden @endif>
+@if($alternates)
+<div class="row" id="postLanguage" role="group" aria-label="Post language" @if(!$p && !$source) hidden @endif>
 <strong>{{strtoupper($language)}}</strong>
-<a class="soft" target="_blank" rel="noopener" href="{{$alternate ?? ($source ? '/portal/posts/'.$source->id.'/preview' : '#')}}">{{$language==='en'?'TR':'EN'}}</a>
+@foreach($alternates as $code => $href)<a class="soft" target="_blank" rel="noopener" href="{{$href}}" hreflang="{{$code}}" title="{{\App\Language::name($code)}}">{{strtoupper($code)}}</a>@endforeach
 <span>Opens in a new tab. Each language is reviewed separately.</span>
 </div>
 @endif
@@ -64,7 +64,7 @@ $types=\App\Http\Controllers\PostController::TYPES;
 <label>Title, country or category<input type="search" id="lookup"></label>
 <div id="resultsList"></div><div class="row"><button class="soft" type="button" id="prev" aria-label="Previous results">←</button><span role="status" id="count"></span><button class="soft" type="button" id="next" aria-label="Next results">→</button></div>
 </fieldset></aside></div>
-<div class="row panel sticky"><span id="saveState" role="status">{{$language==='en'?'English':'Turkish'}}</span>
+<div class="row panel sticky"><span id="saveState" role="status">{{\App\Language::name($language)}}</span>
 @unless(auth()->user()->admin)<button class="soft" name="intent" value="draft">Save draft</button>@endunless
 <button class="btn" name="intent" value="preview">{{auth()->user()->admin?'Save for review':'Save & preview'}}</button>
 </div></form>

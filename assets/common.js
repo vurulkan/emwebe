@@ -4,6 +4,9 @@ const $ = (selector) => document.querySelector(selector);
 const tr = false;
 
 const t = (en, turkish) => (tr ? turkish : en);
+// Visitor text in the page language. Laravel sends the lang/{code}.json dictionary; the prototype stays English.
+const L = (text, values = {}) =>
+  Object.entries(values).reduce((s, [key, value]) => s.replaceAll(':' + key, value), window.publicSite?.strings?.[text] ?? text);
 const paths = {
   arrow: 'M4 12h16m-7-7 7 7-7 7',
   globe: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20',
@@ -42,7 +45,7 @@ const schools = window.publicSite?.partners?.map(s => [s.code, s.name, s.city, s
   ['sk', 'Spojená škola Piešťany', 'Piešťany'],
 ];
 function countries() {
-  if (window.publicSite?.partners) return Object.fromEntries(window.publicSite.partners.map(s => [s.code, s.country]));
+  if (window.publicSite?.partners) return Object.fromEntries(window.publicSite.partners.map(s => [s.code, L(s.country)]));
   return {
     lv: t('Latvia', 'Letonya'),
     tr: 'Türkiye',

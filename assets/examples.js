@@ -1,10 +1,10 @@
 const topics = ['All', 'Arts', 'Sports', 'Relaxation', 'Outdoor'];
 const types = {
-  activities: 'Activity',
-  guidebook: 'Teacher guidebook',
-  course: '36-hour teacher course',
-  padlet: 'Two Padlet collections',
-  news: 'News post',
+  activities: L('Activity'),
+  guidebook: L('Teacher guidebook'),
+  course: L('36-hour teacher course'),
+  padlet: L('Two Padlet collections'),
+  news: L('News post'),
 };
 const specialties = {
   lv: 'Project coordination',

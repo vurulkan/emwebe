@@ -32,7 +32,7 @@ function detailMedia(post) {
   }
   function youtube(id) {
     if (!id) return '';
-    const link = `<a class="external" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=${esc(id)}">${icon('video')} Watch on YouTube ${icon('out')}</a>`;
+    const link = `<a class="external" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=${esc(id)}">${icon('video')} ${L('Watch on YouTube')} ${icon('out')}</a>`;
     videos.set(id, { link });
     return link;
   }
@@ -56,15 +56,15 @@ function detailMedia(post) {
     return `<section><h2>${title}</h2><div class="${className}">${Array.from(items.values(), render).join('')}</div></section>`;
   }
   const sections =
-    group('Photo gallery', 'gallery', images, ({ m }) => picture(m)) +
+    group(L('Photo gallery'), 'gallery', images, ({ m }) => picture(m)) +
     group(
-      'Video gallery',
+      L('Video gallery'),
       'video-gallery',
       videos,
       (m) => m.link || `<figure>${mediaView(m, 'none')}<figcaption>${esc(m.name)}</figcaption></figure>`,
     ) +
     group(
-      'Files',
+      L('Files'),
       'file-list',
       files,
       (m) =>
@@ -82,15 +82,15 @@ function openPhoto(button) {
   let index = Math.max(0, items.indexOf(unique.get(button.dataset.photoIndex)));
   const viewer = document.createElement('dialog');
   viewer.id = 'photoViewer';
-  viewer.setAttribute('aria-label', 'Photo gallery');
+  viewer.setAttribute('aria-label', L('Photo gallery'));
   viewer.innerHTML = `<div class="viewer-bar">
     <span aria-live="polite" aria-atomic="true"></span>
-    <button type="button" aria-label="Close photo" autofocus>${icon('close')}</button>
+    <button type="button" aria-label="${L('Close photo')}" autofocus>${icon('close')}</button>
     </div>
     <div class="viewer-image"></div>
     <div class="viewer-nav" ${items.length === 1 ? 'hidden' : ''}>
-    <button type="button" aria-label="Previous photo">${icon('back')}</button>
-    <button type="button" aria-label="Next photo">${icon('arrow')}</button></div>`;
+    <button type="button" aria-label="${L('Previous photo')}">${icon('back')}</button>
+    <button type="button" aria-label="${L('Next photo')}">${icon('arrow')}</button></div>`;
   const frame = viewer.querySelector('.viewer-image');
   const [close, prev, next] = viewer.querySelectorAll('button');
   function show(delta) {
@@ -168,7 +168,7 @@ document.addEventListener('click',(event)=>{
  if(!button)return;
  const frame=document.createElement('iframe');
  frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(button.dataset.youtube);
- frame.title=button.dataset.title||'YouTube video';
+ frame.title=button.dataset.title||L('YouTube video');
  frame.allowFullscreen=true;
  frame.referrerPolicy='strict-origin-when-cross-origin';
  frame.style.cssText='width:100%;aspect-ratio:16/9;border:0;border-radius:16px';

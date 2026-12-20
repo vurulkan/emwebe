@@ -1,14 +1,14 @@
 @extends('public')
 @section('body')
-<noscript><h1>Every child belongs here.</h1>
+<noscript><h1>{{__('Every child belongs here.')}}</h1>
 @foreach($posts as $post)<p><a href="{{$post['href']}}">{{$post['title']}}</a></p>@endforeach
-<a href="/login">Partner portal</a></noscript>
+<a href="/login">{{__('Partner portal')}}</a></noscript>
 @endsection
 @push('templates')
 <template id="homepage">
       <section class="hero">
         <div class="intro"></div>
-        <img src="assets/play.webp" width="1536" height="1024" alt="" fetchpriority="high" />
+        <img src="/assets/play.webp" width="1536" height="1024" alt="" fetchpriority="high" />
       </section>
       <section id="activities" aria-labelledby="activity-title">
         <div class="wrap">
