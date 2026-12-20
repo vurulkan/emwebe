@@ -4,14 +4,14 @@ Kullanıcıyla Türkçe konuş. Genel site ve Partner Portal İngilizce. 20 Aral
 
 ## Başlangıç
 
-1. [Proje rehberini](AGENTS.md), [güncel durumu](milestones/status.md), [M5 kaydını](milestones/M5-pilot-yayin.md) ve [M6 kaydını](milestones/M6-bakim-arsiv.md) oku. Laravel değişikliklerinde [uygulama kurallarını](app/CLAUDE.md) izle. Ürün ve tasarım için [PRODUCT.md](PRODUCT.md) ve [DESIGN.md](DESIGN.md) geçerli.
-2. `git status -sb`, `git log -5 --oneline` ve `git remote` çalıştır. Son uygulama sürümü `808f487`, ardından belge kaydı geliyor. Yeni kayıt varsa güncel durumu esas al. Kullanıcının yerelde sildiği `emwebe_logo2.png` dosyasını geri getirme veya commit etme. Etkin logo `emwebe_logo.png`.
+1. [Proje rehberini](AGENTS.md), [güncel durumu](milestones/status.md), [M5 kaydını](milestones/M5-pilot-yayin.md), [M6 kaydını](milestones/M6-bakim-arsiv.md) ve [M7 kaydını](milestones/M7-cok-dil.md) oku. Laravel değişikliklerinde [uygulama kurallarını](app/CLAUDE.md) izle. Ürün ve tasarım için [PRODUCT.md](PRODUCT.md) ve [DESIGN.md](DESIGN.md) geçerli.
+2. `git status -sb`, `git log -5 --oneline` ve `git remote` çalıştır. Son uygulama sürümü `1b8a97b`, ardından belge kaydı geliyor. Yeni kayıt varsa güncel durumu esas al. Kullanıcının yerelde sildiği `emwebe_logo2.png` dosyasını geri getirme veya commit etme. Etkin logo `emwebe_logo.png`.
 3. Windows PowerShell'de kök dizinden çalış. `app/` Laravel, `assets/` ortak arayüz, `index.html` statik prototiptir. Dev sitesini incele. Bağlantı bilgileri yalnız bu bilgisayardaki `SERVER.local.md` ve `TEST-ACCOUNTS.md` içinde. Adres, hesap, parola, anahtar, OTP ve .env içeriğini yanıta, Git'e veya görüntülere taşıma.
 4. [Çalıştırma akışını](README.md#geliştirme-ve-test) ve [dağıtım kurallarını](AGENTS.md#geliştirme-ortamı-ve-testler) izle. Kalıcı MySQL üzerinde sıfırlama, toplu temizleme veya demo ekimi yapma. PHPUnit bellekte SQLite kullanır. Yerel PHP 8.4'te GD yok. Görsel testleri dev sunucusunda çalıştır. Yalnız kendi dosyalarını seçerek ekle. Dev ağacı kirliyse önce farkı incele.
 
 ## Nereden devam edilmeli?
 
-M1–M4 tamamlandı. M5.3 ve M5.4 kabul edildi. Kalan M5 ve M6 maddeleri dış girdilere bağlı.
+M1–M4 tamamlandı. M5.3 ve M5.4 kabul edildi. Kalan M5 ve M6 maddeleri dış girdilere bağlı. M7 (çok dilli site ve portal) planlandı ve kararları alındı; dış girdi beklemez.
 
 | İş | Doğrulanan | Kapanış için gereken |
 |---|---|---|
@@ -20,7 +20,10 @@ M1–M4 tamamlandı. M5.3 ve M5.4 kabul edildi. Kalan M5 ve M6 maddeleri dış g
 | M5.5 | Dokuz migration ile temiz paket, ayrı MySQL'de kurulum, `app/tests/install-rehearsal.sh` | Beş kurum metni ve onayları, gerçek kaldırma kanalı |
 | M5.6 | Rol bazlı `/portal/guide` ve dev yayın akışı | Alan adı, açık yayın yetkisi, sorumlu, yayın tarihi ve canlı kontroller |
 | M6.1–M6.5 | Platform bazında dış toplamlar, zamanlanmış rapor, çevrim içi envanter ve görev aktarımı, izin, bağlantı ve konum denetimi, haftalık hatırlatma | Canlı yayın, SMTP, hostingde URL görevi veya ziyaretle çalışma kanıtı, gerçek platform verisi, kaynak dönemi ve devir kayıtları |
+| M7.1–M7.10 | Plan ve kararlar ([M7](milestones/M7-cok-dil.md)). Fontlar beş dilin harflerini kapsıyor | Kullanıcının "M7'ye başla" talimatı; arayüz çevirmenleri kurumdan |
 
-Kurum veya cihaz girdisi gelmeden yeni iş açma. Sırada fiziksel mobil ekran okuyucu denemesi var. Kullanıcıdan cihaz veya sonuç beklenir.
+Kurum veya cihaz girdisi gelmeden M5 ve M6'da yeni iş açma. Sırada fiziksel mobil ekran okuyucu denemesi var; kullanıcıdan cihaz veya sonuç beklenir.
+
+**M7'ye başlama.** Kullanıcı "M7'ye başla" derse bu açık bir başlama talimatıdır; M7'nin "kullanıcı istemeden kodlamaya başlama" notu bununla kalkar. [M7 kaydındaki](milestones/M7-cok-dil.md) kararları yeniden sorma: en, tr, lv, pl, sk, el; İngilizce zorunlu ve önce girilir; site ve portal tarayıcı diliyle açılır, üstte dil seçici, seçim hatırlanır; eksik çeviride etiketli İngilizce; `/tr/...` ön ekli adresler; dil ataması olmayan Translator rolü ve "To translate" listesi; çeviriler yönetici onayına gider. Sırayla M7.1'den başla, her maddeyi dev'de testle ve ekranda doğrula, sonra durum kaydını güncelle. Portal arayüzü sade kalmalı; tek dil açıkken dil sekmeleri ve seçiciler görünmez. Bu oturumdaki medya kuralını koru: fotoğraf, video, YouTube ve dosya editörde konduğu yerde görünür, ayrı galeri veya Files bölümü yoktur ([DESIGN.md](DESIGN.md)). Açık soru: arayüz çevirilerini kurumda kim yapacak; kodlamayı engellemez.
 
 Son tam dev testi **47 test, 921 doğrulama**. On iki migration uygulandı. Giriş güvenliği Settings → Sign-in security ekranında: yönetici e-posta kodu açık/kapalı, doğrulama uygulaması (TOTP) kapalı / isteğe bağlı / yöneticilere zorunlu. Kurulum ekranı `bacon/bacon-qr-code` ile SVG QR kodu gösterir (kullanıcı onaylı bağımlılık, GD gerekmez, iconv gerekir). Acil kapatma `settings` tablosundan veya `emwebe:security` komutuyla yapılır, ayrıntı hosting rehberinde. Portal kullanılabilirlik turu (kişiler, posta ayarları, medya pencereleri, editör) dev'de; kayıtlı SMTP ayarı dev'de girilmedi. PHP 8.3 uyumluluğunu koru. Normal dev ortamında Türkçe içerik ve yönetici giriş kodu kapalı. Bakım işleri `emwebe:due` ile portal ziyaretinde, gizli `/cron/{token}` adresinde veya `schedule:run` ile dönem başına bir kez çalışır. Dev'de ziyaret tetikleyicisi açık; panel URL görevi kurulmadı. Gerçek SMTP ve canlı hosting denenmedi. Doğrulama kaydını ilgili aşama dosyasında ve [durum](milestones/status.md) dosyasında güncelle. Açık görevi kanıt oluşunca kapat.
