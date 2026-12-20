@@ -377,3 +377,6 @@ dialog::backdrop { background: #1c173a80 }
 
 /* Quick guide */
 .guide .panel { margin: 0 }
+.stack > .chip, .consent > .chip { justify-self: start }
+.person-actions:not(:has(form)) { display: none }
+.panel h2 + .hint, .dialog-head + .hint { margin-top: 6px }
