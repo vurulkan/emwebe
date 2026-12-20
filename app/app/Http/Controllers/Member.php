@@ -18,7 +18,7 @@ class Member
 
             return redirect('/portal/translations');
         }
-        if ($user->isTranslator() && ! $r->is('portal/to-translate', 'portal/new', 'portal/posts/*', 'portal/activities', 'portal/account', 'portal/account/*')) {
+        if ($user->isTranslator() && ! $r->is('portal/to-translate', 'portal/new', 'portal/posts', 'portal/posts/*', 'portal/activities', 'portal/account', 'portal/account/*')) {
             abort_unless($r->is('portal') && $r->isMethod('GET'), 403);
 
             return redirect('/portal/to-translate');
