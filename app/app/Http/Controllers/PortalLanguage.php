@@ -15,7 +15,8 @@ class PortalLanguage
 {
     public function handle(Request $request, Closure $next)
     {
-        $chosen = $request->query('lang');
+        // Signed-in pages use ?lang= for a post's language (/portal/new?translate=..&lang=..), not the interface.
+        $chosen = $request->user() ? null : $request->query('lang');
         if (is_string($chosen) && in_array($chosen, Language::enabled(), true)) {
             Cookie::queue(Language::COOKIE, $chosen, 525600, httpOnly: false);
             $request->cookies->set(Language::COOKIE, $chosen);

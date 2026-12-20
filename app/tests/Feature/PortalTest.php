@@ -117,7 +117,8 @@ class PortalTest extends TestCase
 
         // A colleague from the same school translates before English is published.
         $this->asUser($this->other)->get("/portal/new?translate=$en->id&lang=tr")->assertOk()
-            ->assertSee('data-translation', false)->assertSee('Welcome')->assertSee('Paper')->assertSee('Add language')->assertSee('Slovenčina');
+            ->assertSee('data-translation', false)->assertSee('Welcome')->assertSee('Paper')->assertSee('Add language')->assertSee('Slovenčina')
+            ->assertCookieMissing('emwebe_lang');
         $text = fn (array $texts, string $link = 'https://evil.example') => [['type' => 'paragraph', 'text' => $texts[0]], ['type' => 'paragraph', 'text' => $texts[1]], ['type' => 'paragraph', 'text' => $texts[2]], ['type' => 'link', 'text' => $link]];
         $data = ['translate' => $en->id, 'lang' => 'tr', 'intent' => 'submit', 'title' => 'Renkli oyun', 'materials' => 'Kâğıt', 'blocks' => $text(['Hoş geldiniz', 'Başlayın', 'Birinci adım'])] + $this->entry('activities');
         $this->post('/portal/posts', ['blocks' => array_slice($data['blocks'], 1)] + $data)->assertConflict();
