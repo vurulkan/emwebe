@@ -24,7 +24,7 @@
 @if(!empty($data['cover'])) @include('attachment',['m'=>$media[$data['cover']],'priority'=>true]) @endif
 @foreach($data['blocks'] as $block)
 @switch($block['type'])
-@case('media') @include('attachment',['m'=>$media[$block['text']]]) @break
+@case('media')@if($media[$block['text']]->kind==='file') @break @endif @include('attachment',['m'=>$media[$block['text']]]) @break
 @case('gallery')
 <div class="inline-photos">@foreach(explode(',',$block['text']) as $photo) @include('attachment',['m'=>$media[$photo]]) @endforeach</div>
 @break

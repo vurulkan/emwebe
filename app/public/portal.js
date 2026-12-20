@@ -106,6 +106,9 @@ function setup(form) {
         preview.className = 'media-strip';
         for (const id of field.value.split(',')) preview.append(mediaPreview(window.postMedia[id]));
         block.append(preview);
+        if (field.value.split(',').every((id) => window.postMedia[id]?.kind === 'file')) {
+            block.append(element('p', 'Files appear in the Files list at the end of the page.', 'hint'));
+        }
     }
     for (const block of blocks.children) {
         decorate(block);
