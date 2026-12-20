@@ -3,7 +3,7 @@
 @php($active=$people->where('active',true))
 <div class="stack">
 <div class="row between"><div><h1>{{__('People')}}</h1>
-<p class="hint">{{__('Administrators: :count', ['count' => $active->where('admin',true)->count()])}} · {{__('Teachers: :count', ['count' => $active->where('admin',false)->count()])}}{{$people->where('active',false)->count() ? ' · '.__('Disabled: :count', ['count' => $people->where('active',false)->count()]) : ''}}</p></div>
+<p class="hint">{{__('Administrators: :count', ['count' => $active->where('admin',true)->count()])}} · {{__('Teachers: :count', ['count' => $active->filter(fn ($p) => $p->roleName() === 'Teacher')->count()])}}@if($active->contains(fn ($p) => $p->isSiteTranslator())) · {{__('Site translators: :count', ['count' => $active->filter(fn ($p) => $p->isSiteTranslator())->count()])}}@endif{{$people->where('active',false)->count() ? ' · '.__('Disabled: :count', ['count' => $people->where('active',false)->count()]) : ''}}</p></div>
 <a class="btn" href="#invite">+ {{__('Invite someone')}}</a></div>
 <div class="columns">
 <section class="stack" aria-label="{{__('Accounts')}}">
@@ -17,12 +17,17 @@
 <div class="person-head">
 <span class="initial" aria-hidden="true">{{mb_strtoupper(mb_substr($person->name,0,1))}}</span>
 <div class="person-name"><h2>{{$person->name}}@if($person->is(auth()->user())) <small>({{__('you')}})</small>@endif</h2><p>{{$person->email}}</p></div>
-<div class="chips"><span class="chip">{{__($person->admin?'Administrator':'Teacher')}}</span>@if(\App\Language::many() && $person->preferredLocale())<span class="chip" title="{{\App\Language::name($person->locale)}}">{{strtoupper($person->locale)}}</span>@endif @if($person->two_factor_confirmed_at)<span class="chip ok">2FA</span>@endif<span class="chip {{!$person->active?'bad':($person->email_verified_at?'ok':'warn')}}">{{$status}}</span></div>
+<div class="chips"><span class="chip">{{__($person->roleName())}}</span>@if(\App\Language::many() && $person->preferredLocale())<span class="chip" title="{{\App\Language::name($person->locale)}}">{{strtoupper($person->locale)}}</span>@endif @if($person->two_factor_confirmed_at)<span class="chip ok">2FA</span>@endif<span class="chip {{!$person->active?'bad':($person->email_verified_at?'ok':'warn')}}">{{$status}}</span></div>
 </div>
 @if($person->active)
 <div class="person-schools">
 @if($person->admin)
 <p class="hint">{{__('Administrators can review and edit posts for every school.')}}</p>
+@elseif($person->isSiteTranslator())
+<form class="stack" method="post" action="/people/{{$person->id}}/languages">@csrf
+<fieldset><legend class="hint">{{__('Site translators edit menus, buttons, messages and emails in these languages. Their changes wait for an administrator.')}}</legend>
+<div class="school-picks">@foreach(\App\Language::translations() as $code)<label class="choice"><input type="checkbox" name="languages[]" value="{{$code}}" @checked(in_array($code, $person->siteLanguages(), true))><span lang="{{$code}}">{{\App\Language::name($code)}}</span></label>@endforeach</div></fieldset>
+<div><button class="soft">{{__('Save languages')}}</button></div></form>
 @else
 <div class="chips" aria-label="{{__('Schools')}}">
 @forelse($schools->whereIn('id',$mine) as $s)
@@ -47,8 +52,10 @@
 <form method="post" action="/people/{{$person->id}}/resend">@csrf<button class="soft">{{__('Resend invitation')}}</button></form>
 @endunless
 @unless($person->is(auth()->user()))
+@unless($person->isSiteTranslator())
 <form method="post" action="/people/{{$person->id}}/role">@csrf<input type="hidden" name="role" value="{{$person->admin?'teacher':'admin'}}">
 <button class="soft" data-confirm="{{__($person->admin?'Make :name a teacher? They will only see their own schools.':'Make :name an administrator? They will be able to publish posts and manage people.', ['name' => $person->name])}}">{{__($person->admin?'Make teacher':'Make administrator')}}</button></form>
+@endunless
 @if($person->two_factor_confirmed_at)
 <form method="post" action="/people/{{$person->id}}/two-factor-reset">@csrf<button class="soft" data-confirm="{{__('Reset two-factor sign-in for :name? Use this when they lost their phone. They sign in with their password and can set it up again.', ['name' => $person->name])}}">{{__('Reset 2FA')}}</button></form>
 @endif
@@ -73,11 +80,16 @@
 <label>{{__('Email')}}<input type="email" required name="email" maxlength="254" value="{{old('email')}}"></label>
 <fieldset class="segmented"><legend>{{__('Role')}}</legend>
 <label class="choice"><input type="radio" name="role" value="teacher" @checked(old('role','teacher')==='teacher')>{{__('Teacher')}}</label>
-<label class="choice"><input type="radio" name="role" value="admin" @checked(old('role')==='admin')>{{__('Administrator')}}</label></fieldset>
+<label class="choice"><input type="radio" name="role" value="admin" @checked(old('role')==='admin')>{{__('Administrator')}}</label>
+@if(\App\Language::many())<label class="choice"><input type="radio" name="role" value="translator" @checked(old('role')==='translator')>{{__('Site translator')}}</label>@endif</fieldset>
 <fieldset class="stack" id="inviteSchools"><legend>{{__('Schools')}}</legend>
 <div class="school-picks">@foreach($schools as $s)<label class="choice"><input type="checkbox" name="schools[]" value="{{$s->id}}" data-language="{{\App\Language::forCountry($s->code)}}" @checked(in_array($s->id,old('schools',[])))>{{$s->city}}</label>@endforeach</div>
 </fieldset>
 @if(\App\Language::many())
+<fieldset class="stack" id="inviteLanguages" hidden><legend>{{__('Languages to translate')}}</legend>
+<p class="hint">{{__('Only menus, buttons, messages and emails. Changes wait for an administrator.')}}</p>
+<div class="school-picks">@foreach(\App\Language::translations() as $code)<label class="choice"><input type="checkbox" name="languages[]" value="{{$code}}" @checked(in_array($code, old('languages', []), true))><span lang="{{$code}}">{{\App\Language::name($code)}}</span></label>@endforeach</div>
+</fieldset>
 <label>{{__('Invitation and portal language')}}<select name="locale" id="inviteLanguage">@foreach(\App\Language::enabled() as $code)<option value="{{$code}}" lang="{{$code}}" @selected(old('locale', 'en')===$code)>{{\App\Language::name($code)}}</option>@endforeach</select></label>
 <p class="hint">{{__('Follows the first school you tick until you choose. They can change it in Account.')}}</p>
 @endif

@@ -9,6 +9,7 @@ use App\Http\Controllers\PortalLanguage;
 use App\Http\Controllers\PostController as Post;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SiteLanguage;
+use App\Http\Controllers\TranslationController;
 use App\Language;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Route;
@@ -36,6 +37,12 @@ Route::middleware(['auth', 'auth.session', PortalLanguage::class, Member::class]
     Route::post('/portal/account/two-factor/cancel', [AccountController::class, 'cancel']);
     Route::post('/portal/account/two-factor/recovery', [AccountController::class, 'recovery'])->middleware('throttle:5,1');
     Route::delete('/portal/account/two-factor', [AccountController::class, 'disable'])->middleware('throttle:5,1');
+    Route::get('/portal/translations', [TranslationController::class, 'index'])->middleware('cache.headers:private;no_store');
+    Route::post('/portal/translations', [TranslationController::class, 'save']);
+    Route::post('/portal/translations/approve', [TranslationController::class, 'approve']);
+    Route::post('/portal/translations/reject', [TranslationController::class, 'reject']);
+    Route::get('/portal/translations/csv', [TranslationController::class, 'export']);
+    Route::post('/portal/translations/csv', [TranslationController::class, 'import'])->middleware('throttle:10,1');
     Route::view('/portal/guide', 'guide')->middleware('cache.headers:private;no_store');
     Route::get('/portal/library', [Media::class, 'index']);
     Route::post('/portal/library', [Media::class, 'upload'])->middleware('throttle:30,1');
@@ -62,6 +69,7 @@ Route::middleware(['auth', 'auth.session', PortalLanguage::class, Member::class]
         Route::post('/people/{user}/schools', [Access::class, 'addSchool']);
         Route::delete('/people/{user}/schools/{school}', [Access::class, 'removeSchool'])->whereNumber('school');
         Route::post('/people/{user}/role', [Access::class, 'role']);
+        Route::post('/people/{user}/languages', [Access::class, 'languages']);
         Route::post('/people/{user}/disable', [Access::class, 'disable']);
         Route::post('/people/{user}/enable', [Access::class, 'enable']);
         Route::post('/people/{user}/two-factor-reset', [Access::class, 'resetTwoFactor']);

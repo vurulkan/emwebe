@@ -26,6 +26,27 @@ class User extends Authenticatable implements HasLocalePreference
     }
 
     /**
+     * Languages a site translator may edit in Translations; empty for everyone else.
+     *
+     * @return list<string>
+     */
+    public function siteLanguages(): array
+    {
+        return $this->admin || $this->translates === null ? [] : array_values(array_intersect(explode(',', $this->translates), Language::translations()));
+    }
+
+    /** Site translators only edit interface texts: no posts, media or people. */
+    public function isSiteTranslator(): bool
+    {
+        return ! $this->admin && $this->translates !== null;
+    }
+
+    public function roleName(): string
+    {
+        return $this->admin ? 'Administrator' : ($this->isSiteTranslator() ? 'Site translator' : 'Teacher');
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

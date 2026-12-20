@@ -97,7 +97,9 @@ class LanguageTest extends TestCase
 
     public function test_every_text_has_a_translation_in_each_dictionary(): void
     {
-        $keys = require base_path('tests/lang-keys.php');
+        $places = require base_path('tests/lang-keys.php');
+        $this->assertSame($places, json_decode(file_get_contents(lang_path('places.json')), true), 'Run php tests/lang-keys.php --write');
+        $keys = array_keys($places);
         $this->assertGreaterThan(600, count($keys));
         foreach (Language::translations() as $code) {
             $dictionary = json_decode(file_get_contents(lang_path("$code.json")), true);

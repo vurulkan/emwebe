@@ -43,9 +43,11 @@ if (people) {
     };
     const invite = document.getElementById('invite');
     const role = () => {
-        const teacher = invite.elements.role.value === 'teacher';
+        const chosenRole = invite.elements.role.value;
         const schools = document.getElementById('inviteSchools');
-        schools.hidden = schools.disabled = !teacher;
+        const languages = document.getElementById('inviteLanguages');
+        schools.hidden = schools.disabled = chosenRole !== 'teacher';
+        if (languages) languages.hidden = languages.disabled = chosenRole !== 'translator';
     };
     const language = document.getElementById('inviteLanguage');
     let chosen = false;
@@ -53,6 +55,8 @@ if (people) {
     invite.addEventListener('change', (e) => {
         const first = invite.querySelector('[name="schools[]"]:checked');
         if (language && !chosen && e.target.name === 'schools[]' && first) language.value = first.dataset.language;
+        const firstLanguage = invite.querySelector('[name="languages[]"]:checked');
+        if (language && !chosen && e.target.name === 'languages[]' && firstLanguage) language.value = firstLanguage.value;
     });
     invite.addEventListener('change', role);
     role();

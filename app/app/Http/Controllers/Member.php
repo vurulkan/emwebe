@@ -13,6 +13,11 @@ class Member
     {
         $user = $r->user();
         abort_unless($user->active && $user->email_verified_at && ($role !== 'admin' || $user->admin), 403);
+        if ($user->isSiteTranslator() && ! $r->is('portal/translations', 'portal/translations/*', 'portal/account', 'portal/account/*')) {
+            abort_unless($r->is('portal') && $r->isMethod('GET'), 403);
+
+            return redirect('/portal/translations');
+        }
         if (TwoFactor::requiredFor($user) && ! $user->two_factor_confirmed_at && ! $r->is('portal/account', 'portal/account/*')) {
             return redirect('/portal/account')->with('status', __('Set up two-factor sign-in to continue.'));
         }
