@@ -23,8 +23,8 @@
     "Email me a link": "Sign in",
     "Forgot password?": "Sign in",
     "Back to sign in": "Sign in",
-    "Language": "Sign in, Account, Posts, Website, Translations",
     "Account": "Account, Portal menu, Settings, Translations",
+    "Language": "Account, Posts, Language menu, Translations, Website",
     "The portal and the emails you receive use this language.": "Account",
     "Portal language": "Account",
     "Save language": "Account",
@@ -699,5 +699,6 @@
     "Posts": "Translations",
     "Editor": "Translations",
     "Emails": "Translations",
+    "Language menu": "Translations",
     "Messages": "Translations"
 }
