@@ -73,7 +73,7 @@ class MediaTest extends TestCase
         $this->get('/published-media/1/thumb')->assertOk()->assertHeader('cache-control', 'no-store, private');
         $other = $this->publish([$doc]);
         $only = $this->publish([$video]);
-        $this->get($only)->assertSee('Video gallery')->assertDontSee('Photo gallery')->assertDontSee('Files');
+        $this->get($only)->assertSee('Watch on YouTube')->assertDontSee('Video gallery')->assertDontSee('Photo gallery')->assertDontSee('Files');
         $this->publish([$video], null, 2);
         $this->get($other)->assertDontSee('guide.pdf');
         $this->get('/published-media/3')->assertDownload('guide.pdf');
