@@ -699,6 +699,13 @@
     "Posts": "Príspevky",
     "Editor": "Editor",
     "Emails": "E-maily",
+    "To translate": "Na preklad",
+    "Needs update": "Treba aktualizovať",
+    "Translator": "Prekladateľ",
+    "Translators: :count": "Prekladatelia: :count",
+    "Changed": "Zmenené",
+    "Earlier English": "Predchádzajúci anglický text",
+    "Nothing to translate. Every published post is up to date in these languages.": "Nie je čo prekladať. Každý zverejnený príspevok je v týchto jazykoch aktuálny.",
     "Language menu": "Ponuka jazykov",
     "Messages": "Správy"
 }

@@ -699,6 +699,13 @@
     "Posts": "Wpisy",
     "Editor": "Edytor",
     "Emails": "E-maile",
+    "To translate": "Do przetłumaczenia",
+    "Needs update": "Do aktualizacji",
+    "Translator": "Tłumacz",
+    "Translators: :count": "Tłumacze: :count",
+    "Changed": "Zmieniono",
+    "Earlier English": "Wcześniejszy tekst angielski",
+    "Nothing to translate. Every published post is up to date in these languages.": "Nie ma nic do przetłumaczenia. Każdy opublikowany wpis jest aktualny w tych językach.",
     "Language menu": "Menu języka",
     "Messages": "Komunikaty"
 }

@@ -138,11 +138,12 @@ class AccessController extends Controller
 
     public function invite(Request $r)
     {
-        $d = $r->validate(['name' => 'required|string|max:120', 'email' => 'required|email|max:254|unique:users', 'role' => ['required', Rule::in(Language::many() ? ['admin', 'teacher', 'translator'] : ['admin', 'teacher'])], 'schools' => 'required_if:role,teacher|array', 'schools.*' => 'integer|distinct|exists:schools,id', 'languages' => 'required_if:role,translator|array', 'languages.*' => ['distinct', Rule::in(Language::translations())], 'locale' => ['nullable', Rule::in(Language::enabled())]], ['schools.required_if' => __('Choose at least one school for a teacher.'), 'languages.required_if' => __('Choose at least one language for a site translator.')]);
+        $d = $r->validate(['name' => 'required|string|max:120', 'email' => 'required|email|max:254|unique:users', 'role' => ['required', Rule::in(Language::many() ? ['admin', 'teacher', 'translator', 'post_translator'] : ['admin', 'teacher'])], 'schools' => 'required_if:role,teacher|array', 'schools.*' => 'integer|distinct|exists:schools,id', 'languages' => 'required_if:role,translator|array', 'languages.*' => ['distinct', Rule::in(Language::translations())], 'locale' => ['nullable', Rule::in(Language::enabled())]], ['schools.required_if' => __('Choose at least one school for a teacher.'), 'languages.required_if' => __('Choose at least one language for a site translator.')]);
         $user = DB::transaction(function () use ($d) {
             $user = new User(['name' => $d['name'], 'email' => strtolower($d['email']), 'password' => Str::random(60)]);
             $user->admin = $d['role'] === 'admin';
             $user->translates = $d['role'] === 'translator' ? implode(',', $d['languages']) : null;
+            $user->translator = $d['role'] === 'post_translator';
             $user->locale = $d['locale'] ?? ($d['role'] === 'translator' ? $d['languages'][0] : null) ?? Language::forCountry(DB::table('schools')->join('countries', 'countries.id', '=', 'schools.country_id')->where('schools.id', $d['schools'][0] ?? 0)->value('countries.code'));
             $user->save();
             foreach ($d['role'] === 'teacher' ? $d['schools'] : [] as $school) {
@@ -193,7 +194,7 @@ class AccessController extends Controller
 
     public function role(Request $r, User $user)
     {
-        abort_if($user->deleted_at || $user->isSiteTranslator(), 404);
+        abort_if($user->deleted_at || $user->isSiteTranslator() || $user->isTranslator(), 404);
         $admin = $r->validate(['role' => 'required|in:admin,teacher'])['role'] === 'admin';
         DB::transaction(function () use ($user, $admin) {
             if (! $admin) {

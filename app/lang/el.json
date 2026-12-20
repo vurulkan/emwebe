@@ -699,6 +699,13 @@
     "Posts": "Αναρτήσεις",
     "Editor": "Επεξεργαστής",
     "Emails": "Email",
+    "To translate": "Για μετάφραση",
+    "Needs update": "Χρειάζεται ενημέρωση",
+    "Translator": "Μεταφραστής",
+    "Translators: :count": "Μεταφραστές: :count",
+    "Changed": "Άλλαξε",
+    "Earlier English": "Προηγούμενο αγγλικό κείμενο",
+    "Nothing to translate. Every published post is up to date in these languages.": "Δεν υπάρχει κάτι για μετάφραση. Κάθε δημοσιευμένη ανάρτηση είναι ενημερωμένη σε αυτές τις γλώσσες.",
     "Language menu": "Μενού γλώσσας",
     "Messages": "Μηνύματα"
 }

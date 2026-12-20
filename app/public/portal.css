@@ -444,3 +444,8 @@ details > summary { cursor: pointer; font-weight: 800; color: var(--primary) }
 .gateway-top { display: flex; justify-content: space-between; align-items: center; gap: 12px }
 .gateway-top .back-link { margin: 0 }
 @media (max-width: 800px) { .deskbar .lang-menu ul { right: auto; left: 0 } }
+.change-tag { margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: #fff1c2; color: #6b4a00; font-size: .8rem }
+.reference .earlier { margin-top: 6px }
+.reference .earlier summary { font-size: .85rem; color: var(--muted) }
+.chip-link { display: inline-block; padding: 4px 10px; border: 1px solid var(--edge); border-radius: 99px; font-weight: 800 }
+.translate-row h2 { margin: 0 }

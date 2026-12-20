@@ -699,6 +699,13 @@
     "Posts": "Ieraksti",
     "Editor": "Redaktors",
     "Emails": "E-pasti",
+    "To translate": "Jātulko",
+    "Needs update": "Jāatjaunina",
+    "Translator": "Tulkotājs",
+    "Translators: :count": "Tulkotāji: :count",
+    "Changed": "Mainīts",
+    "Earlier English": "Iepriekšējais angļu teksts",
+    "Nothing to translate. Every published post is up to date in these languages.": "Nav ko tulkot. Katrs publicētais ieraksts šajās valodās ir aktuāls.",
     "Language menu": "Valodu izvēlne",
     "Messages": "Ziņojumi"
 }

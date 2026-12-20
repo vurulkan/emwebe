@@ -18,7 +18,7 @@ $files = [...glob("$root/resources/views/*.blade.php"), ...glob("$root/app/{,*/,
 $screens = ['public' => 'Website', 'home' => 'Website', 'read' => 'Website', 'information' => 'Website', 'attachment' => 'Website', 'youtube' => 'Website', 'tile' => 'Website',
     'access' => 'Sign in', 'layout' => 'Portal menu', 'brand' => 'Portal menu', 'pager' => 'Portal menu', 'dashboard' => 'Posts', 'editor' => 'Editor', 'picker' => 'Editor',
     'library' => 'Media library', 'people' => 'People', 'settings' => 'Settings', 'maintenance' => 'Maintenance', 'guide' => 'Quick guide', 'account' => 'Account',
-    'translations' => 'Translations', 'portal' => 'Editor', 'paper' => 'Website', 'examples' => 'Website', 'gallery' => 'Website', 'common' => 'Website', 'console' => 'Emails', 'language-menu' => 'Language menu'];
+    'translations' => 'Translations', 'portal' => 'Editor', 'paper' => 'Website', 'examples' => 'Website', 'gallery' => 'Website', 'common' => 'Website', 'console' => 'Emails', 'language-menu' => 'Language menu', 'to-translate' => 'To translate', 'change' => 'Editor', 'change-earlier' => 'Editor'];
 $places = [];
 foreach ($files as $file) {
     $code = file_get_contents($file);

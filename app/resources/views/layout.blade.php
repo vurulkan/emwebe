@@ -22,14 +22,18 @@
 <div class="workspace">
 <aside class="rail"><div class="rail-brand">@include('brand')</div>
 <div class="rail-menu" role="navigation" aria-label="{{__('Portal')}}">
+@php($toTranslate = \App\Language::many() ? '<a href="/portal/to-translate" '.(request()->is('portal/to-translate') ? 'aria-current="page"' : '').'>'.e(__('To translate')).'</a>' : '')
 @if($user->isSiteTranslator())
 <a href="/portal/translations" @if(request()->is('portal/translations'))aria-current="page"@endif>{{__('Translations')}}</a>
+@elseif($user->isTranslator())
+{!! $toTranslate !!}
 @else
 @if($user->admin)
 <a href="/portal" @if($queuePage)aria-current="page"@endif>{{__('Review queue')}}</a>
 @endif
 <a href="/portal{{$user->admin?'?all=1':''}}" @if(!$queuePage && request()->is('portal'))aria-current="page"@endif>{{__($user->admin?'All posts':'My posts')}}</a>
 <a href="/portal/new" @if(request()->is('portal/new'))aria-current="page"@endif>{{__('New post')}}</a>
+{!! $toTranslate !!}
 <a href="/portal/library" @if(request()->is('portal/library'))aria-current="page"@endif>{{__('Media library')}}</a>
 @if($user->admin)<a href="/people" @if(request()->is('people'))aria-current="page"@endif>{{__('People')}}</a>
 <a href="/portal/maintenance" @if(request()->is('portal/maintenance'))aria-current="page"@endif>{{__('Maintenance')}}</a>
@@ -38,7 +42,7 @@
 @endif
 @endif
 <a href="/portal/account" @if(request()->is('portal/account'))aria-current="page"@endif>{{__('Account')}}</a>
-@unless($user->isSiteTranslator())<a href="/portal/guide" @if(request()->is('portal/guide'))aria-current="page"@endif>{{__('Quick guide')}}</a>@endunless
+@unless($user->isSiteTranslator() || $user->isTranslator())<a href="/portal/guide" @if(request()->is('portal/guide'))aria-current="page"@endif>{{__('Quick guide')}}</a>@endunless
 <a class="siteLink" href="/" target="_blank" rel="noopener">{{__('View website')}} ↗</a>
 </div>
 <div class="rail-foot"><img src="/assets/play.webp" alt=""><p>{{__('Every child belongs here.')}}</p></div>

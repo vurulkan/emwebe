@@ -27,7 +27,7 @@ $types=\App\Http\Controllers\PostController::TYPES;
 <input type="hidden" name="version" value="{{$rev?->id}}">
 <div class="columns">
 <div class="panel stack">
-@if($reference)<details class="reference" lang="en" open><summary>English</summary>{{$reference['title']}}</details>@endif
+@if($reference)<details class="reference" lang="en" open><summary>English @include('change', ['change' => $changes['title'] ?? null])</summary>{{$reference['title']}}@include('change-earlier', ['change' => $changes['title'] ?? null])</details>@endif
 <label>{{__('Title')}}<input required name="title" maxlength="200" value="{{old('title',$rev?->title)}}"></label>
 <div class="row between"><h2>{{__('Content')}}</h2><button class="soft" type="button" id="undo" disabled hidden>{{__('Undo removal')}}</button></div>
 <script>window.postMedia=@js($library);</script>
@@ -43,7 +43,7 @@ $types=\App\Http\Controllers\PostController::TYPES;
 <span class="block-tools"><button type="button" class="icon-btn" data-move="up" aria-label="{{__('Move up')}}" title="{{__('Move up')}}">↑</button>
 <button type="button" class="icon-btn" data-move="down" aria-label="{{__('Move down')}}" title="{{__('Move down')}}">↓</button>
 <button type="button" class="icon-btn" data-move="remove" aria-label="{{__('Remove block')}}" title="{{__('Remove')}}">×</button></span>
-</div>@if($reference && in_array($block['type'],\App\Http\Controllers\PostController::TEXT_BLOCKS))<details class="reference" lang="en" open><summary>English · {{__(ucfirst($block['type']))}}</summary>{{$reference['blocks'][$loop->index]['text']}}</details>@endif
+</div>@if($reference && in_array($block['type'],\App\Http\Controllers\PostController::TEXT_BLOCKS))<details class="reference" lang="en" open><summary>English · {{__(ucfirst($block['type']))}} @include('change', ['change' => $changes[$loop->index] ?? null])</summary>{{$reference['blocks'][$loop->index]['text']}}@include('change-earlier', ['change' => $changes[$loop->index] ?? null])</details>@endif
 <textarea rows="5" aria-label="{{__('Block text')}}" required name="blocks[{{$loop->index}}][text]" @readonly($reference && $block['type']==='link')>{{$block['text']}}</textarea></div>
 @endforeach
 </div>
@@ -64,9 +64,9 @@ $types=\App\Http\Controllers\PostController::TYPES;
 @foreach(\App\Http\Controllers\PostController::AGES as $age)<option @selected(old('age',$data['age']??'')===$age)>{{$age}}</option>@endforeach
 </select></label>
 <label>{{__('Duration in minutes')}}<input name="duration" type="number" min="1" max="1440" required @disabled($reference) value="{{old('duration',$data['duration']??20)}}"></label>
-@if($reference && ($reference['materials']??''))<details class="reference" lang="en" open><summary>English</summary>{{$reference['materials']}}</details>@endif
+@if($reference && ($reference['materials']??''))<details class="reference" lang="en" open><summary>English @include('change', ['change' => $changes['materials'] ?? null])</summary>{{$reference['materials']}}@include('change-earlier', ['change' => $changes['materials'] ?? null])</details>@endif
 <label>{{__('Materials')}}<textarea name="materials">{{old('materials',$data['materials']??'')}}</textarea></label>
-@if($reference && ($reference['adapt']??''))<details class="reference" lang="en" open><summary>English</summary>{{$reference['adapt']}}</details>@endif
+@if($reference && ($reference['adapt']??''))<details class="reference" lang="en" open><summary>English @include('change', ['change' => $changes['adapt'] ?? null])</summary>{{$reference['adapt']}}@include('change-earlier', ['change' => $changes['adapt'] ?? null])</details>@endif
 <label>{{__('Ways to adapt')}}<textarea name="adapt">{{old('adapt',$data['adapt']??'')}}</textarea></label></fieldset>
 <fieldset data-kind="guidebook course"><label>{{__('Position')}}<input required type="number" name="position" @disabled($reference) min="1" value="{{old('position',$data['position']??1)}}"></label></fieldset>
 <fieldset data-kind="padlet" class="stack"><label>{{__('Board')}}<select name="board" @disabled($reference)><option>1</option><option @selected(old('board',$data['board']??1)==2)>2</option></select></label>

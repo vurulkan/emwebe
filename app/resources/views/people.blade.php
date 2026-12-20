@@ -3,7 +3,7 @@
 @php($active=$people->where('active',true))
 <div class="stack">
 <div class="row between"><div><h1>{{__('People')}}</h1>
-<p class="hint">{{__('Administrators: :count', ['count' => $active->where('admin',true)->count()])}} · {{__('Teachers: :count', ['count' => $active->filter(fn ($p) => $p->roleName() === 'Teacher')->count()])}}@if($active->contains(fn ($p) => $p->isSiteTranslator())) · {{__('Site translators: :count', ['count' => $active->filter(fn ($p) => $p->isSiteTranslator())->count()])}}@endif{{$people->where('active',false)->count() ? ' · '.__('Disabled: :count', ['count' => $people->where('active',false)->count()]) : ''}}</p></div>
+<p class="hint">{{__('Administrators: :count', ['count' => $active->where('admin',true)->count()])}} · {{__('Teachers: :count', ['count' => $active->filter(fn ($p) => $p->roleName() === 'Teacher')->count()])}}@if($active->contains(fn ($p) => $p->isTranslator())) · {{__('Translators: :count', ['count' => $active->filter(fn ($p) => $p->isTranslator())->count()])}}@endif @if($active->contains(fn ($p) => $p->isSiteTranslator())) · {{__('Site translators: :count', ['count' => $active->filter(fn ($p) => $p->isSiteTranslator())->count()])}}@endif{{$people->where('active',false)->count() ? ' · '.__('Disabled: :count', ['count' => $people->where('active',false)->count()]) : ''}}</p></div>
 <a class="btn" href="#invite">+ {{__('Invite someone')}}</a></div>
 <div class="columns">
 <section class="stack" aria-label="{{__('Accounts')}}">
@@ -52,7 +52,7 @@
 <form method="post" action="/people/{{$person->id}}/resend">@csrf<button class="soft">{{__('Resend invitation')}}</button></form>
 @endunless
 @unless($person->is(auth()->user()))
-@unless($person->isSiteTranslator())
+@unless($person->isSiteTranslator() || $person->isTranslator())
 <form method="post" action="/people/{{$person->id}}/role">@csrf<input type="hidden" name="role" value="{{$person->admin?'teacher':'admin'}}">
 <button class="soft" data-confirm="{{__($person->admin?'Make :name a teacher? They will only see their own schools.':'Make :name an administrator? They will be able to publish posts and manage people.', ['name' => $person->name])}}">{{__($person->admin?'Make teacher':'Make administrator')}}</button></form>
 @endunless
@@ -81,7 +81,8 @@
 <fieldset class="segmented"><legend>{{__('Role')}}</legend>
 <label class="choice"><input type="radio" name="role" value="teacher" @checked(old('role','teacher')==='teacher')>{{__('Teacher')}}</label>
 <label class="choice"><input type="radio" name="role" value="admin" @checked(old('role')==='admin')>{{__('Administrator')}}</label>
-@if(\App\Language::many())<label class="choice"><input type="radio" name="role" value="translator" @checked(old('role')==='translator')>{{__('Site translator')}}</label>@endif</fieldset>
+@if(\App\Language::many())<label class="choice"><input type="radio" name="role" value="post_translator" @checked(old('role')==='post_translator')>{{__('Translator')}}</label>
+<label class="choice"><input type="radio" name="role" value="translator" @checked(old('role')==='translator')>{{__('Site translator')}}</label>@endif</fieldset>
 <fieldset class="stack" id="inviteSchools"><legend>{{__('Schools')}}</legend>
 <div class="school-picks">@foreach($schools as $s)<label class="choice"><input type="checkbox" name="schools[]" value="{{$s->id}}" data-language="{{\App\Language::forCountry($s->code)}}" @checked(in_array($s->id,old('schools',[])))>{{$s->city}}</label>@endforeach</div>
 </fieldset>

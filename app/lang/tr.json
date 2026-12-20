@@ -699,6 +699,13 @@
     "Posts": "Gönderiler",
     "Editor": "Düzenleyici",
     "Emails": "E-postalar",
+    "To translate": "Çevrilecekler",
+    "Needs update": "Güncellenmeli",
+    "Translator": "Çevirmen",
+    "Translators: :count": "Çevirmenler: :count",
+    "Changed": "Değişti",
+    "Earlier English": "Önceki İngilizce",
+    "Nothing to translate. Every published post is up to date in these languages.": "Çevrilecek bir şey yok. Yayımlanmış her yazı bu dillerde güncel.",
     "Language menu": "Dil menüsü",
     "Messages": "İletiler"
 }

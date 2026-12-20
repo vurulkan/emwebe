@@ -146,6 +146,56 @@ class PortalTest extends TestCase
         $this->asUser($this->teacher)->get("/portal/posts/$en->id")->assertDontSee('postLanguage');
     }
 
+    public function test_translators_work_from_the_to_translate_list(): void
+    {
+        Mail::fake();
+        Notification::fake();
+        config(['app.languages' => 'en,tr,el']);
+        $this->asUser($this->teacher)->post('/portal/posts', ['intent' => 'submit'] + $this->entry('activities'))->assertRedirect();
+        $en = DB::table('posts')->first();
+        $this->asUser($this->a)->post("/portal/posts/$en->id/decision", ['action' => 'published', 'version' => $en->latest])->assertRedirect();
+        $this->post('/people', ['name' => 'Tara', 'email' => 'tara@example.org', 'role' => 'post_translator'])->assertSessionHasNoErrors();
+        $tara = User::where('email', 'tara@example.org')->first();
+        $this->assertTrue($tara->isTranslator());
+        $this->assertSame([], DB::table('memberships')->where('user_id', $tara->id)->pluck('school_id')->all());
+        $tara->forceFill(['email_verified_at' => now()])->save();
+        $this->get('/people')->assertSee('Translators: 1');
+
+        // A translator lands on the list, reads English and cannot open anything else.
+        $this->asUser($tara)->get('/portal')->assertRedirect('/portal/to-translate');
+        foreach (['/portal/library', '/portal/new', "/portal/posts/$en->id", '/portal/guide', '/people'] as $page) {
+            $this->get($page)->assertForbidden();
+        }
+        $this->post('/portal/posts', $this->entry('activities'))->assertForbidden();
+        $this->get("/portal/posts/$en->id/preview")->assertOk();
+        $this->get('/portal/to-translate')->assertOk()->assertSee('First title')->assertSee("translate=$en->id&amp;lang=tr", false)->assertSee("translate=$en->id&amp;lang=el", false);
+        $this->get('/portal/to-translate?lang=el')->assertDontSee('lang=tr', false);
+        $this->get("/portal/new?translate=$en->id&lang=tr")->assertOk()->assertSee('href="/portal/posts/'.$en->id.'/preview"', false);
+        $texts = fn (array $t) => [['type' => 'paragraph', 'text' => $t[0]], ['type' => 'paragraph', 'text' => $t[1]], ['type' => 'paragraph', 'text' => $t[2]], ['type' => 'link', 'text' => 'https://example.org']];
+        $this->post('/portal/posts', ['translate' => $en->id, 'lang' => 'tr', 'intent' => 'submit', 'title' => 'İlk başlık', 'blocks' => $texts(['Hoş geldiniz', 'Başlayın', 'Birinci adım'])] + $this->entry('activities'))->assertRedirect();
+        $tr = DB::table('posts')->where('locale', 'tr')->first();
+        $this->get('/portal/to-translate')->assertSee("/portal/posts/$tr->id/preview");
+
+        $this->asUser($this->a)->post("/portal/posts/$tr->id/decision", ['action' => 'published', 'version' => DB::table('posts')->find($tr->id)->latest])->assertRedirect();
+        $this->asUser($tara)->get('/portal/to-translate')->assertDontSee("/portal/posts/$tr->id")->assertSee('lang=el', false);
+
+        // The author changes the English text; the Turkish translation needs an update and shows what changed.
+        $entry = ['version' => DB::table('posts')->find($en->id)->latest, 'intent' => 'submit', 'blocks' => [['type' => 'heading', 'text' => 'Welcome'], ['type' => 'paragraph', 'text' => 'Start slowly'], ['type' => 'list', 'text' => 'Step one'], ['type' => 'link', 'text' => 'https://example.org']]] + $this->entry('activities');
+        $this->asUser($this->teacher)->post("/portal/posts/$en->id", $entry)->assertRedirect();
+        $this->asUser($this->a)->post("/portal/posts/$en->id/decision", ['action' => 'published', 'version' => DB::table('posts')->find($en->id)->latest])->assertRedirect();
+        $this->asUser($tara)->get('/portal/to-translate')->assertSeeInOrder(['Needs update', "/portal/posts/$tr->id"]);
+        $this->get("/portal/posts/$tr->id")->assertOk()->assertSeeInOrder(['Changed', 'Start slowly', 'Earlier English', 'Start now'])->assertDontSee('Earlier English</summary><del>Welcome', false);
+        $this->get('/portal/to-translate?lang=tr')->assertSee('Needs update');
+
+        // Teachers see their own schools' list; another school's teacher sees nothing.
+        $this->asUser($this->other)->get('/portal/to-translate')->assertSee('First title');
+        $outsider = User::factory()->create();
+        DB::table('memberships')->insert(['user_id' => $outsider->id, 'school_id' => 1]);
+        $this->asUser($outsider)->get('/portal/to-translate')->assertDontSee('First title')->assertSee('Nothing to translate');
+        config(['app.languages' => 'en']);
+        $this->asUser($this->teacher)->get('/portal/to-translate')->assertNotFound();
+    }
+
     public function test_site_information_is_hidden_until_approval_and_escaped(): void
     {
         $this->get('/')->assertDontSee('/site-information');
