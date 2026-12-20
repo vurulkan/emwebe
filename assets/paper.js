@@ -381,8 +381,8 @@ function homepage() {
   $('#resources').innerHTML = `<div class="wrap split"><div><h2 id="resources-title">Resources</h2><p>Planned materials for teachers and families.</p></div>
  <div class="res-list">${resources
    .map(
-     ([key, title, text], i) => `<div class="res${i ? '' : ' open'}"><h3><button type="button" id="res-${key}-title" aria-expanded="${!i}" aria-controls="res-${key}">${title}${icon('plus')}</button></h3>
- <div class="res-panel" id="res-${key}" role="region" aria-labelledby="res-${key}-title"${i ? ' inert' : ''}><div><p>${text}<a class="go" href="#${key}" aria-label="Open ${title}">${icon('arrow')}</a></p></div></div></div>`,
+     ([key, title, text]) => `<div class="res"><h3><button type="button" id="res-${key}-title" aria-expanded="false" aria-controls="res-${key}">${title}${icon('plus')}</button></h3>
+ <div class="res-panel" id="res-${key}" role="region" aria-labelledby="res-${key}-title" inert><div><p>${text}<a class="go" href="#${key}" aria-label="Open ${title}">${icon('arrow')}</a></p></div></div></div>`,
    )
    .join('')}</div></div>`;
   $('.res-list').addEventListener('click', (event) => {
