@@ -339,4 +339,12 @@ class PortalTest extends TestCase
             ->assertDontSee('https://www.youtube.com/watch?v=abcdefghijk ↗');
         $this->assertSame(1, substr_count($page->getContent(), 'data-youtube='));
     }
+
+    public function test_https_behind_cloudflare_keeps_redirects_on_https(): void
+    {
+        $proxied = $this->withServerVariables(['REMOTE_ADDR' => '104.16.0.10'])->withHeader('X-Forwarded-Proto', 'https')->get('/portal');
+        $this->assertStringStartsWith('https://', $proxied->headers->get('Location'));
+        $direct = $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])->withHeader('X-Forwarded-Proto', 'https')->get('/portal');
+        $this->assertStringStartsWith('http://', $direct->headers->get('Location'));
+    }
 }
