@@ -34,8 +34,18 @@ $('header').innerHTML = `<a class="skip" href="#main">Skip to content</a>
    .join('')}
  <div class="drop"><button id="resourceToggle" aria-expanded="false" aria-controls="links">Resources ${icon('down')}</button>
  <div id="links" hidden>${resourceKeys.map((k) => `<a href="#${k}">${types[k]}</a>`).join('')}</div></div></nav>
- <div class="actions"><a href="${site?.portal || '#portal'}" class="btn login">${icon('user')}<span>Partner portal</span></a>
+ <div class="actions">${
+   site?.user
+     ? `<a href="/portal" class="btn login signed"><span class="who" aria-hidden="true"></span><span>Go to portal</span></a>`
+     : `<a href="${site?.portal || '#portal'}" class="btn login">${icon('user')}<span>Partner portal</span></a>`
+ }
  <button id="menu" aria-label="Menu" aria-controls="nav" aria-expanded="false">${icon('menu')}</button></div></div>`;
+if (site?.user) {
+  const signed = $('.login.signed');
+  signed.querySelector('.who').textContent = site.user.trim().charAt(0).toUpperCase();
+  signed.title = `Signed in as ${site.user}`;
+  signed.setAttribute('aria-label', `Go to portal, signed in as ${site.user}`);
+}
 $('footer').innerHTML =
   `<div class="wrap">${logo}<span>Empowering Schools to Promote SEN Students Wellbeing</span><a href="#home">Home ${icon('arrow')}</a></div>`;
 if (site?.detail) {

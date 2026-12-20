@@ -270,6 +270,11 @@ class PortalTest extends TestCase
         $n = DB::table('posts')->where('kind', 'news')->first();
         $this->asUser($this->a)->post('/portal/posts/'.$n->id.'/decision', ['action' => 'published', 'version' => $n->latest])->assertRedirect();
         $this->get(PostController::url($n))->assertSeeInOrder(['Browse News', 'Related activities', 'First title']);
+        $this->get(PostController::url($n))->assertSee('Administrator tools')->assertSee("user: '", false);
+        $this->asUser($this->teacher)->get(PostController::url($n))->assertDontSee('Administrator tools')->assertSee("user: '", false);
+        auth()->logout();
+        $this->get(PostController::url($n))->assertDontSee('Administrator tools')->assertSee('user: null', false);
+        $this->asUser($this->a);
         $this->asUser($this->teacher)->post('/portal/posts/1', ['version' => $p->latest, 'title' => 'Private edits'] + $this->entry('activities'))->assertRedirect();
         $this->asUser($this->b)->get('/portal')->assertDontSee('Private edits');
         $this->post('/portal/posts/1/withdraw', ['version' => $p->live])->assertRedirect();

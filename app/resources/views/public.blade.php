@@ -11,6 +11,7 @@
 window.publicSite = {
   language: @js($language ?? 'en'),
   portal: @js(auth()->check() ? '/portal' : '/login'),
+  user: @js(auth()->user()?->active ? auth()->user()->name : null),
   samples: @js($samples ?? false),
   detail: @js(isset($rev) || isset($sections)),
   partners: @js($partners ?? null),

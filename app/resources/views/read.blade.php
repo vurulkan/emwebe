@@ -4,6 +4,11 @@
 <div class="reader stack reading"><a href="/portal">← Workspace</a><p>{{ucfirst($rev->state)}} · {{$p->locale==='tr'?'Turkish':'English'}}</p><h1>{{$rev->title}}</h1>
 @else
 <div class="wrap detail" lang="{{$p->locale}}">
+@if(auth()->user()?->admin && auth()->user()->active)
+<div class="admin-bar" role="region" aria-label="Administrator tools" lang="en"><p><strong>Live on the website.</strong> <span>Only administrators see this bar.</span></p>
+<div class="admin-actions"><a href="/portal/posts/{{$p->id}}/preview">Open in portal</a>
+<form method="post" action="/portal/posts/{{$p->id}}/withdraw">@csrf<input type="hidden" name="version" value="{{$p->live}}"><button onclick="return confirm('Remove this post from the website? It moves back to drafts.')">Unpublish</button></form></div></div>
+@endif
 <div class="trail"><a class="more" href="/{{$p->locale==='tr'?'?lang=tr':''}}#{{$p->kind}}">← Back to {{$p->kind==='activities'?'Activities':\App\Http\Controllers\PostController::TYPES[$p->kind]}}</a><button id="print" class="textbtn">Print</button></div>
 <h1>{{$rev->title}}</h1>
 <div class="spread"><aside class="sheet"><strong>{{$p->country}} · {{$p->city}}</strong><p>{{$p->school}}</p>
@@ -12,9 +17,6 @@
 @if(!empty($data['materials']))<h2>Materials</h2><p>{{$data['materials']}}</p>@endif
 </aside><div class="reading">
 @if($media->isEmpty())<figure class="text-cover"><div class="photo pic{{$p->illustration}}" aria-hidden="true"></div><figcaption>AI-generated illustration</figcaption></figure>@endif
-@endif
-@if(!$private && auth()->user()?->admin && auth()->user()->active)
-<form method="post" action="/portal/posts/{{$p->id}}/withdraw">@csrf<input type="hidden" name="version" value="{{$p->live}}"><button class="soft" onclick="return confirm('Remove this published version?')">Unpublish</button></form>
 @endif
 @if($private && isset($data['topic']))<p class="notice">{{$data['topic']}} · {{$data['duration']}} min</p>@endif
 @if($private && !empty($data['materials']))<h2>Materials</h2><p>{{$data['materials']}}</p>@endif

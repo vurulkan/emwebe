@@ -745,7 +745,7 @@ dialog .reading p.story {
   }
 }
 @media print {
-  body:has(.detail) :is(header, footer, .sample-note, .trail, .end-link, video, .cards) {
+  body:has(.detail) :is(header, footer, .sample-note, .trail, .admin-bar, .end-link, video, .cards) {
     display: none;
   }
   .detail {
@@ -791,3 +791,89 @@ dialog .reading p.story {
 .archive.wrap { overflow-wrap: anywhere; padding-bottom: 64px; }
 .archive.wrap > p { max-width: 64ch; margin-block: 20px; }
 .archive.wrap .cards { margin-top: 24px; }
+
+/* Signed-in header button and the administrator bar on live posts */
+.paper .login.signed {
+  gap: 10px;
+  padding-left: 8px;
+}
+.login .who {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--sun);
+  color: var(--ink);
+  font-weight: 900;
+  font-size: 0.95rem;
+  line-height: 1;
+  flex: none;
+}
+.admin-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-bottom: 22px;
+  padding: 10px 12px 10px 18px;
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--primary);
+  border-radius: 12px;
+  background: var(--wash);
+  font-size: 0.95rem;
+}
+.admin-bar p {
+  margin: 0;
+}
+.admin-bar span {
+  color: var(--copy);
+}
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.admin-actions form {
+  margin: 0;
+}
+.admin-actions a,
+.admin-actions button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+}
+.admin-actions a {
+  color: var(--primary);
+  background: white;
+  border: 1px solid var(--rule);
+}
+.admin-actions a:hover {
+  border-color: var(--primary);
+}
+.admin-actions button {
+  color: #a41c32;
+  background: white;
+  border: 1px solid #f0c7cf;
+}
+.admin-actions button:hover {
+  background: #fff1f3;
+  border-color: #a41c32;
+}
+@media (max-width: 640px) {
+  .paper .login.signed {
+    padding: 0;
+    width: 44px;
+    justify-content: center;
+  }
+  .admin-bar span {
+    display: none;
+  }
+}
