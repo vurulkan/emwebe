@@ -295,11 +295,16 @@ input[type='radio'] {
 
 /* People */
 .people-list { list-style: none; margin: 0; padding: 0; display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 14px }
-.person { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; width: auto; max-width: none }
+.person { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; width: auto; max-width: none; container-type: inline-size }
 .person.is-off { background: #faf9fc }
 .person.is-off .person-name { opacity: 0.7 }
 .person-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center }
 .person-name h2 { margin: 0; font-size: 1.2rem !important }
+/* A narrow card (beside the invite form, or longer role names) puts the chips under the name. */
+@container (max-width: 560px) {
+  .person-head { grid-template-columns: auto minmax(0, 1fr) }
+  .person-head .chips { grid-column: 2 }
+}
 .person-name h2 small { font-weight: 700; color: var(--muted, #5d5f7a) }
 .person-name p { margin: 0; color: var(--muted, #5d5f7a); overflow-wrap: anywhere }
 .person-schools { display: grid; gap: 10px; padding-left: 56px }

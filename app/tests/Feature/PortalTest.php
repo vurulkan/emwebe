@@ -106,6 +106,8 @@ class PortalTest extends TestCase
         $this->get('/')->assertSee('lang-menu')->assertViewHas('posts', fn ($posts) => $posts->pluck('id')->all() === [$en->id]);
         $this->get('/tr')->assertViewHas('posts', fn ($posts) => $posts->pluck('id')->all() === [$tr->id] && ! $posts[0]['english'] && str_contains($posts[0]['also'], 'Welcome Start now Step one'));
         $this->get('/sk')->assertViewHas('posts', fn ($posts) => $posts->pluck('id')->all() === [$en->id]);
+        // Related activities are shared, so the picker offers each activity once, in English.
+        $this->asUser($this->a)->getJson('/portal/activities')->assertJsonPath('total', 1)->assertJsonPath('items.0.id', $en->id);
         config(['app.languages' => 'en']);
         $this->get(PostController::url($tr))->assertNotFound();
         $this->get(PostController::url($en))->assertOk()->assertDontSee('lang-menu');

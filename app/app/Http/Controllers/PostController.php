@@ -186,7 +186,8 @@ class PostController extends Controller
     public function activities(Request $r)
     {
         $r->validate(['q' => 'nullable|string|max:150']);
-        $q = $this->published()->where('p.kind', 'activities');
+        // Related activities are a shared setting, so they point at the English version of each activity.
+        $q = $this->published()->where('p.kind', 'activities')->where('p.locale', 'en');
         foreach (preg_split('/\s+/', trim((string) $r->input('q'))) as $word) {
             $term = "%$word%";
             $q->where(fn ($query) => $query->where('r.title', 'like', $term)->orWhere('s.city', 'like', $term)->orWhere('c.name', 'like', $term)->orWhere('r.content->topic', 'like', $term));
@@ -198,7 +199,7 @@ class PostController extends Controller
 
     private function related($ids)
     {
-        $items = $this->published()->where('p.kind', 'activities')->whereIn('p.id', $ids)->get()->keyBy('id');
+        $items = $this->published()->where('p.kind', 'activities')->where('p.locale', 'en')->whereIn('p.id', $ids)->get()->keyBy('id');
 
         return collect($ids)->map(fn ($id) => $items->get($id))->filter()->values();
     }

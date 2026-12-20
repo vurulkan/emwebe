@@ -29,7 +29,7 @@ header .bar {
   min-height: 94px;
 }
 nav {
-  gap: clamp(14px, 1.7vw, 28px);
+  gap: clamp(12px, 1.2vw, 18px);
 }
 nav a:first-child {
   color: inherit;
@@ -458,7 +458,7 @@ dialog video {
   border-radius: 12px;
   padding: 10px;
 }
-@media (max-width: 1240px) {
+@media (max-width: 1380px) {
   header .logo {
     font-size: 1.8rem;
   }
@@ -469,50 +469,69 @@ dialog video {
     padding-inline: 14px;
   }
   nav {
-    gap: 14px;
+    gap: 12px;
   }
+}
+/* Phone menu: below 1080px, or wider when the menu does not fit on one line in a longer language (paper.js fitHeader). */
+header nav > a,
+#resourceToggle,
+header .login {
+  white-space: nowrap;
+}
+header.compact #menu {
+  display: flex;
+  align-items: center;
+}
+/* The icon is replaced on every toggle; clicks must land on the button, not the removed icon. */
+#menu svg {
+  pointer-events: none;
+}
+header.compact nav:not(.open),
+header.compact .lang-menu {
+  display: none;
+}
+nav.open .nav-languages {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 16px;
+  margin: 10px 5% 0;
+  padding: 10px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+nav.open {
+  display: flex;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--bg);
+  flex-direction: column;
+  gap: 0;
+  padding: 10px 0 20px;
+  box-shadow: 0 14px 20px #1e1b4b19;
+  max-height: calc(100dvh - 90px);
+  overflow: auto;
+}
+nav.open #links {
+  position: static;
+  box-shadow: none;
+  text-align: center;
+}
+nav.open #resourceToggle {
+  margin: auto;
 }
 @media (max-width: 1080px) {
   #menu {
     display: flex;
+    align-items: center;
   }
   nav {
     display: none;
   }
   header .lang-menu {
     display: none;
-  }
-  nav.open .nav-languages {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0 16px;
-    margin: 10px 5% 0;
-    padding: 10px 0 0;
-    list-style: none;
-    border-top: 1px solid var(--rule);
-  }
-  nav.open {
-    display: flex;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    background: var(--bg);
-    flex-direction: column;
-    gap: 0;
-    padding: 10px 0 20px;
-    box-shadow: 0 14px 20px #1e1b4b19;
-    max-height: calc(100dvh - 90px);
-    overflow: auto;
-  }
-  #links {
-    position: static;
-    box-shadow: none;
-    text-align: center;
-  }
-  #resourceToggle {
-    margin: auto;
   }
   .archive .filters {
     width: 100%;

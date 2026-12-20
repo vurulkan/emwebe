@@ -78,7 +78,10 @@ function navigation(open) {
   $('#nav').classList.toggle('open', open);
   menu.setAttribute('aria-expanded', open);
   menu.innerHTML = icon(open ? 'close' : 'menu');
-  if (!open) dropdown(false);
+  if (!open) {
+    dropdown(false);
+    fitHeader();
+  }
 }
 $('.skip').onclick = (event) => {
   event.preventDefault();
@@ -570,4 +573,15 @@ function fitTitle() {
 }
 document.fonts?.ready.then(fitTitle);
 addEventListener('resize', fitTitle);
+// A menu that does not fit on one line in a longer language moves behind the menu button, as on phones.
+function fitHeader() {
+  const header = $('header'),
+    bar = $('header .bar');
+  if ($('#nav').classList.contains('open')) return; // measured again when it closes
+  header.classList.remove('compact');
+  header.classList.toggle('compact', bar.scrollWidth > bar.clientWidth);
+}
+fitHeader();
+document.fonts?.ready.then(fitHeader);
+addEventListener('resize', fitHeader);
 new MutationObserver(fitTitle).observe(main, { childList: true });
