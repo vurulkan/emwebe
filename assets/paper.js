@@ -446,11 +446,6 @@ function route() {
  </div></section>`;
   }
   if (!id && !information) filters(saved);
-  if (site && !site.samples && published.size)
-    main.insertAdjacentHTML(
-      'beforeend',
-      '<p class="sample-note">Decorative illustrations are AI-generated.</p>',
-    );
   if (!site || site.samples)
     main.insertAdjacentHTML(
       'beforeend',

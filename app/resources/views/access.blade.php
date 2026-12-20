@@ -2,7 +2,7 @@
 @section('body')
 <div class="access">
 <div class="welcome">@include('brand')
-<div class="welcome-content"><img class="access-art" width="1536" height="1024" src="/assets/play.webp" alt=""><p>Every child <em>belongs here.<svg class="line" viewBox="0 0 350 28" aria-hidden="true" preserveAspectRatio="none"><path fill="#ffcb38" d="M1 18Q130-10 333 8L343 11Q226 4 83 17Q215 4 349 17L343 22Q207 11 28 27L17 24L39 19L4 23Z"/></svg></em></p></div></div>
+<div class="welcome-content"><img class="access-art" width="1536" height="1024" src="/assets/play.webp" alt=""><p>Every child <em>belongs here.<svg class="line" viewBox="0 0 350 28" aria-hidden="true" preserveAspectRatio="none"><path fill="#ffcb38" d="M1 18Q130-10 333 8L343 11Q226 4 83 17Q215 4 349 17L343 22Q207 11 28 27L17 24L39 19L4 23Z"/></svg><svg class="heart" viewBox="0 0 65 62" aria-hidden="true"><path d="M22 53C-15 10 12-9 25 21 42-10 75 4 43 35L22 53C10 39 5 26 6 20M24 50Q66 21 53 10" fill="none" stroke="#ff6862" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></em></p></div></div>
 <div class="gateway"><a href="/" class="back-link">← Back to website</a>
 <form id="signin" method="post" action="/{{$mode}}">@csrf
 <h1>{{['login'=>'Partner portal','verify'=>'Check your email','reset'=>'Set your password','forgot'=>'Reset password'][$mode]}}</h1>
