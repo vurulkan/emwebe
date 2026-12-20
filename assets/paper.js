@@ -459,7 +459,7 @@ function route() {
   const name = navPages[active] || types[active];
   document.title = 'EmWeBe · ' + name;
   navigation(false);
-  document.querySelectorAll('nav a').forEach((a) => {
+  document.querySelectorAll('nav a:not([data-language])').forEach((a) => {
     if (a.hash === '#' + active) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
