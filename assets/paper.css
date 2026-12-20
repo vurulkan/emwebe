@@ -71,6 +71,9 @@ nav a:hover,
 .lang-menu summary .icon:last-child {
   width: 15px;
 }
+.lang-menu[open] summary .icon:first-child {
+  transform: none;
+}
 .lang-menu[open] summary .icon:last-child {
   transform: rotate(180deg);
 }
