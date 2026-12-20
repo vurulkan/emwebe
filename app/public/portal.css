@@ -18,11 +18,12 @@ main.wrap {
 #screen h1 {
     width: auto;
     max-width: none;
-    font-size: clamp(2.25rem, 5vw, 4.4rem);
-    margin: 12px 0 24px;
+    /* A working screen: the title names the page, the content leads. */
+    font-size: clamp(1.75rem, 2.6vw, 2.4rem);
+    margin: 4px 0 18px;
 }
 #screen h2 {
-    font-size: 1.6rem;
+    font-size: 1.4rem;
 }
 #screen a,
 header .row a:not(.btn),
