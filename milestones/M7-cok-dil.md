@@ -1,0 +1,46 @@
+# M7 · Çok dilli site ve portal
+
+> **Planlandı · 21 Aralık 2026** — Kullanıcı altı dil, site ve portal çevirisi, eksik çeviride etiketli İngilizce ve dil ön ekli adresler kararını verdi. Yalnız dev ortamında uygulanır. Kutular dev kabulünden sonra işaretlenir.
+
+[Durum kaydı](status.md) · [M4 · Açık arşiv](M4-genel-site.md) · [M6 · Bakım, raporlama ve devir](M6-bakim-arsiv.md)
+
+**Hedef** — Ziyaretçi ve öğretmen siteyi ve portalı kendi dilinde kullanır. Her yazının çevirisi ayrı onaylanır.
+
+**Kararlar (21.12.2026)**
+
+| Konu | Karar |
+|---|---|
+| Diller | İngilizce (`en`), Türkçe (`tr`), Letonca (`lv`), Lehçe (`pl`), Slovakça (`sk`), Yunanca (`el`). Her biri yapılandırmadan açılıp kapanır. Varsayılan ve kaynak dil İngilizce. |
+| Kapsam | Ziyaretçi sitesi ve öğretmen/yönetici portalı birlikte çevrilir. Portal dili kullanıcının tercihidir. |
+| Eksik çeviri | Ziyaretçinin dilinde çevirisi olmayan yazı İngilizcesiyle listelenir. Kartta "English" etiketi görünür ve yazı İngilizce açılır. |
+| Adres | İngilizce kökte kalır. Diğer diller ön ek alır: `/tr/activities/...`, `/lv/news/...`. `?lang=tr` eski bağlantıları yönlendirilir. |
+| Yazı tipi | Başlıklar M PLUS Rounded 1c, gövde Nunito (Yunanca M PLUS'tan). Beş dilin harfleri 21.12.2026'da ölçüldü. |
+
+**Ön koşul** — M4 dil altyapısı (çeviri grupları, dil bazında onay ve sayaç).
+
+## Altyapı
+
+- [ ] **M7.1** `EMWEBE_TURKISH` yerine yapılandırmadan okunan dil listesi (`EMWEBE_LANGUAGES=en,tr,lv,pl,sk,el`). Dil kodu, kendi dilindeki adı ve yön bilgisi tek yerde tutulur. Kodda İngilizce/Türkçe varsayan yerler (doğrulama, "öteki dil" mantığı, medya sorgusu, bakım raporu, rehber, editör, liste filtresi) listeye bağlanır. Tek dil açıkken seçiciler gizli kalır. Testler altı dile genişler.
+- [ ] **M7.2** Dil ön ekli adresler, doğru `<html lang>`, her sayfada diğer dillerdeki karşılıklara `hreflang` bağlantıları. `?lang=tr` kalıcı yönlendirme alır. Ziyaretçinin seçimi çerezde hatırlanır; ilk girişte tarayıcı dili yalnız öneri olarak kullanılır, zorla yönlendirme yapılmaz.
+
+**Ara kontrol** — Dil listesi `en,tr` iken bugünkü davranış aynen korunur; `en` tek başına iken hiçbir seçici görünmez.
+
+## Arayüz çevirisi
+
+- [ ] **M7.3** Ziyaretçi sitesi metinleri Laravel `lang/{dil}.json` sözlüklerine taşınır. `paper.js` ve `examples.js` metinleri sunucudan gelen sözlükle beslenir. Tarih ve sayı biçimleri dile göre.
+- [ ] **M7.4** Portal metinleri (menü, editör, kütüphane, kişiler, ayarlar, bakım, rehber, e-postalar, doğrulama iletileri) aynı sözlüklere taşınır. Kullanıcı Account ekranında portal dilini seçer. Davet ve karar e-postaları alıcının dilinde gider.
+- [ ] **M7.5** Sözlükler yöneticinin CSV olarak indirip yükleyebileceği biçimde dışa ve içe aktarılır. Eksik anahtar İngilizceye düşer ve raporda listelenir. Çeviriyi kim yapacağı kurumla netleşir (başvuruya göre çeviri koordinasyonu Piešťany okulunda).
+
+## İçerik ve ziyaretçi
+
+- [ ] **M7.6** Editörde "Add translation" dil seçtirir. Yazının çevirileri sekmelerde görünür, eksik çeviri ilk dilin yayınını engellemez. Liste ve onay kuyruğunda dil rozeti ve filtresi. Bakım raporu eksik çevirileri dil bazında verir.
+- [ ] **M7.7** Ziyaretçi listelerinde seçili dil önce, çevirisi olmayan yazılar "English" etiketiyle gelir. Ana sayfa seçiminde aynı yazının çevirileri tek kart sayılır. Arama seçili dilde ve İngilizcede çalışır.
+- [ ] **M7.8** Üst kısımda kendi dil adlarıyla dil seçici (masaüstü ve mobil menü).
+
+## Kabul
+
+- [ ] **M7.9** Altı dilde herkese açık sayfalar ve portal 1440, 1024 ve 390 pikselde taşma ve hizalama denetiminden geçer. Yunanca ve Lehçe gibi uzun metin üreten dillerde düğme, menü ve kartlar ölçülür. Ekran okuyucuyla dil değişimi (`lang`) denenir. Hosting paketi provası tekrarlanır.
+
+## Tamamlanma ölçütü
+
+Ziyaretçi altı dilde siteyi gezer, eksik çeviriyi etiketiyle görür ve bağlantıyı paylaştığında aynı dil açılır. Öğretmen portalı kendi dilinde kullanır ve bir yazıya çeviri ekler; yönetici her dili ayrı onaylar. Kurumdan gelen arayüz çevirileri CSV ile yüklenir.

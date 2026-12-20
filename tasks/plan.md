@@ -46,7 +46,7 @@ Okuma ekranı sitedeki standart üst ve alt menüleri korur. Metin, fotoğraf ga
 
 **Medya kütüphanesi.** Okul kapsamlı liste, arama, dosya türü filtresi, yeni yükleme, çoklu seçim ve yeniden kullanım sun. Görsel, video, YouTube ile PDF, DOC/DOCX, PPT/PPTX dosyalarını beş içerik türünde destekle. Tür, imza, uzantı ve kota kontrolünden sonra tarama yap. Belgeleri indirme eki olarak sun. Kullanımdaki medyanın değiştirilmesi önceki yayınları sessizce değiştirmemeli. İzin kaldırma tüm ilişkili sürümleri etkiler.
 
-**Dil geçişi.** Başlangıçta yalnız en etkin. Arayüz metinlerini Laravel dil dosyalarında, ülke ve konuları sabit kodlarla tut. İleride tr, lv, sk, pl ve el yapılandırmadan etkinleşebilsin. Tek dilde seçici gizlenir. İkinci dil açıldığında editörde aynı gönderi altında EN ve TR sekmeleri yan yana çalışır. Kullanıcı her iki dili tek oturumda kaydeder. Eksik çeviri ilk dili engellemez. Her dilin onayı bağımsızdır. Ana sayfa kurasında aynı gönderinin çevirilerini ayrı kart sayma.
+**Dil geçişi.** 21.12.2026 kararları [M7 kaydında](../milestones/M7-cok-dil.md): en, tr, lv, pl, sk ve el; site ve portal birlikte çevrilir; eksik çeviride İngilizcesi etiketle gösterilir; diller `/tr/...` gibi ön ek alır. Başlangıçta yalnız en etkin. Arayüz metinlerini Laravel dil dosyalarında, ülke ve konuları sabit kodlarla tut. İleride tr, lv, sk, pl ve el yapılandırmadan etkinleşebilsin. Tek dilde seçici gizlenir. İkinci dil açıldığında editörde aynı gönderi altında EN ve TR sekmeleri yan yana çalışır. Kullanıcı her iki dili tek oturumda kaydeder. Eksik çeviri ilk dili engellemez. Her dilin onayı bağımsızdır. Ana sayfa kurasında aynı gönderinin çevirilerini ayrı kart sayma.
 
 ## Önerilen teknik yapı
 
@@ -95,6 +95,7 @@ Aşağıdaki tablo hedef modeli gösterir. Laravel uygulamasında okul üyeliği
 | M4 · Açık arşiv | Ana sayfa, etkinlik, haber, proje, ortak ve kaynak sayfaları, yazdırma, arama, filtre ve dil altyapısı | Ziyaretçi telefonda İngilizce etkinliği bulup yazdırır. Kaynaklar girişsiz açılır. İkinci dil yalnız test ortamında etkinleştirilerek sınanır. |
 | M5 · Pilot ve açılış | Her okuldan bir görevliyle deneme, erişilebilirlik, bildirimler, yedek dönüşü, yayından kaldırma tatbikatı ve kısa eğitim | Altı okul birer deneme gönderir. Kritik yetki veya erişilebilirlik sorunu kalmaz. Test kayıtları temizlenir. Kurumsal iletişim ve fon metni doğrulanır. |
 | M6 · Sürdürme | İzleme, aylık toplu rapor, güncellemeler, sahiplik devri ve sonuç arşivi | Türkiye sorumlusu raporu dışa aktarır. Başvurudaki 500 görüntüleme/indirme hedefi diğer platformlarla birlikte izlenir. Kalıcı bağlantılar ve yedekten dönüş tekrar denenir. |
+| M7 · Çok dil | Dil listesi, ön ekli adresler, site ve portal sözlükleri, CSV ile çeviri aktarımı, editörde çeviri sekmeleri, dil seçici | Ziyaretçi altı dilde gezer ve eksik çeviriyi etiketle görür. Öğretmen portalı kendi dilinde kullanır. Her dil ayrı onaylanır. Altı dilde taşma denetimi geçer. |
 
 Başvurudaki kaynak yayın dönemi 1 Kasım 2027 – 31 Temmuz 2028, son site güncellemesi 1–28 Şubat 2029 (s. 50, 67). M1–M5 ilk yayın içindir. Kaynak üretimi sürerken site erişilebilir kalır. M6 proje sonrasını da kapsar.
 

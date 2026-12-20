@@ -19,6 +19,7 @@
 | [M4 · Ana sayfa, arşivler ve detay sayfaları](M4-genel-site.md) | Tamamlandı | 7 / 7 | Dev kabulü geçti |
 | [M5 · Pilot, erişilebilirlik ve yayına geçiş](M5-pilot-yayin.md) | Engelli | 2 / 6 | M5.2 fiziksel mobil ekran okuyucu, M5.1 görevliler, M5.5 kurum metinleri, M5.6 yayın yetkisi |
 | [M6 · Bakım, raporlama ve devir](M6-bakim-arsiv.md) | Sürüyor | 0 / 5 | Dev kabulü geçti. Canlı yayın, SMTP ve hostingde zamanlanmış çalışma kanıtı bekleniyor |
+| [M7 · Çok dilli site ve portal](M7-cok-dil.md) | Planlandı | 0 / 9 | Kararlar alındı. Kullanıcı kodlamaya başlanmamasını istedi |
 
 Sayılar dosyalardaki işaretli görevleri gösterir. Görevlerin eforları farklıdır. Üretim geliştirmesi ve canlı yayın için ilerleme yüzdesi çıkarılmadı.
 
@@ -93,3 +94,4 @@ Hedef [paylaşımlı hosting ve elle kurulum](../hosting/README.md). PHP 8.3 vey
 | 21.12.2026 | Menü ve site üst kısmı | 808f487. Raporlar All posts'tan yönetici menüsündeki Maintenance sayfasına taşındı. Giriş yapmışken sitenin üst kısmında baş harf ve "Go to portal"; canlı yazı sayfasında Unpublish, yalnız yöneticinin gördüğü çubuğa alındı. 1280, 1024 ve 390 pikselde taşma yok, düğme yüksekliği misafir düğmesiyle aynı. Dev'de 47 test, 916 doğrulama. |
 | 21.12.2026 | Ana sayfa Resources bandı | Prototipteki Resources bandı ana sayfaya eklendi. Maddeler tek tek, animasyonla açılır; bant yüksekliği sabit kalır (1280 pikselde 454, 390 pikselde 521 px, her durumda aynı). Her açıklamanın sonundaki ok ilgili bölüme gider. Dev'de 47 test, 916 doğrulama. |
 | 21.12.2026 | Başlık fontu ve ölçek | Fredoka'da İ, Ş, Ğ, č, ř, ą, ķ ve Yunanca olmadığı için başlıklar M PLUS Rounded 1c 800'e geçti; logo Fredoka'da kaldı, Yunanca gövde metni Nunito ailesi içinde M PLUS'tan gelir. Beş dilin başlık örnekleri tek fonttan çiziliyor. Başlık ölçeği küçültüldü: 1280 px'te sayfa başlığı 42–46, bölüm 28–29, kart 21 px. Herkese açık sayfalarda ve portalda taşma ve hizalama sorunu yok. Dev'de 47 test, 916 doğrulama. |
+| 21.12.2026 | M7 planı | Çok dil kararları: en, tr, lv, pl, sk, el; site ve portal birlikte çevrilir; eksik çeviride etiketli İngilizce; dil ön ekli adresler. Mevcut kodda yaklaşık 15 yerde İngilizce/Türkçe varsayımı ve dil dosyası eksikliği tespit edildi. Yalnız not alındı, kodlama başlamadı. |
