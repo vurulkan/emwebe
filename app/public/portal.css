@@ -432,8 +432,9 @@ details > summary { cursor: pointer; font-weight: 800; color: var(--primary) }
 .add-language[open] { display: grid; gap: 4px }
 .add-language a { padding: 4px 14px }
 .reference { background: var(--soft); border-radius: 10px; padding: 8px 12px; white-space: pre-line; color: var(--muted) }
-.reference summary { cursor: pointer; font-weight: 800; color: var(--ink) }
+.reference summary { cursor: pointer; font-weight: 800; font-size: .95rem; color: var(--ink); padding: 0; margin: 0 }
+#screen .reference { padding: 8px 12px; margin: 0; border: 0; font-size: .95rem }
 [data-translation] .block > .row { display: none }
 @media (min-width: 801px) {
-    [data-translation] .block:has(> .reference) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start }
+    [data-translation] .block:has(> .reference) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch }
 }
