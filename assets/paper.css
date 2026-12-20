@@ -75,6 +75,7 @@ nav a:hover,
   transform: rotate(180deg);
 }
 .lang-menu ul {
+  display: block;
   position: absolute;
   top: 100%;
   right: 0;
