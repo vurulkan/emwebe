@@ -14,6 +14,7 @@
 | Kapsam | Ziyaretçi sitesi ve öğretmen/yönetici portalı birlikte çevrilir. Portal dili kullanıcının tercihidir. |
 | Dil seçimi | Site ve portal ilk girişte tarayıcı diliyle açılır (dil açıksa; değilse İngilizce). Üstte arayüze uygun bir dil seçici her zaman bulunur. Seçim hatırlanır: ziyaretçide çerezle, giriş yapmış kullanıcıda hesabında. Hatırlanan seçim tarayıcı dilinin önüne geçer. |
 | Eksik çeviri | Ziyaretçinin dilinde çevirisi olmayan yazı İngilizcesiyle gösterilir (örneğin Yunanca seçen kişi Yunancası olmayan kaynağın İngilizcesini görür). Kartta "English" etiketi görünür ve yazı İngilizce açılır. |
+| İngilizce zorunlu | İngilizce projenin varsayılan dilidir. Her kaynak önce İngilizce girilir; İngilizce sürüm olmadan kaynak onaya gönderilemez. Çeviriler sonradan eklenir. Bu yüzden eksik çeviride her zaman İngilizceye düşülebilir. |
 | İçerik girişi | Her kaynak türü (etkinlik, haber, kılavuz, kurs, Padlet) baştan birden fazla dilde girilebilecek şekilde tasarlanır. Portal tarafı sade, karmaşık olmayan ve iyi bir arayüzle kodlanır. |
 | Adres | İngilizce kökte kalır. Diğer diller ön ek alır: `/tr/activities/...`, `/lv/news/...`. `?lang=tr` eski bağlantıları yönlendirilir. |
 | Yazı tipi | Başlıklar M PLUS Rounded 1c, gövde Nunito (Yunanca M PLUS'tan). Beş dilin harfleri 21.12.2026'da ölçüldü. |
@@ -35,7 +36,7 @@
 
 ## İçerik ve ziyaretçi
 
-- [ ] **M7.6** Çok dilli giriş her kaynak türünde birinci sınıf olur. Editörün üstünde dil sekmeleri (İngilizce, Türkçe, ...) ve her sekmede durum rozeti (boş, taslak, incelemede, yayında). Öğretmen istediği dilden başlar, "+ Add language" ile diğer dilleri aynı ekranda ekler. Fotoğraf, video, dosya, konu, yaş, süre gibi dilden bağımsız alanlar bir kez girilir ve tüm dillerde ortaktır; yalnız metinler dile göre değişir. Çeviri yazarken diğer dilin metni yanda referans olarak görülebilir. Eksik çeviri ilk dilin yayınını engellemez, her dil ayrı onaylanır. Liste ve onay kuyruğunda dil rozeti ve filtresi. Bakım raporu eksik çevirileri dil bazında verir. Arayüz sade kalmalı: tek dil açıkken sekmeler görünmez.
+- [ ] **M7.6** Çok dilli giriş her kaynak türünde birinci sınıf olur. Editörün üstünde dil sekmeleri (İngilizce, Türkçe, ...) ve her sekmede durum rozeti (boş, taslak, incelemede, yayında). Öğretmen İngilizceyle başlar (zorunlu), "+ Add language" ile diğer dilleri aynı ekranda veya sonra ekler. Fotoğraf, video, dosya, konu, yaş, süre gibi dilden bağımsız alanlar bir kez girilir ve tüm dillerde ortaktır; yalnız metinler dile göre değişir. Çeviri yazarken diğer dilin metni yanda referans olarak görülebilir. Eksik çeviri ilk dilin yayınını engellemez, her dil ayrı onaylanır. Liste ve onay kuyruğunda dil rozeti ve filtresi. Bakım raporu eksik çevirileri dil bazında verir. Arayüz sade kalmalı: tek dil açıkken sekmeler görünmez.
 - [ ] **M7.7** Ziyaretçi listelerinde seçili dil önce, çevirisi olmayan yazılar "English" etiketiyle gelir. Ana sayfa seçiminde aynı yazının çevirileri tek kart sayılır. Arama seçili dilde ve İngilizcede çalışır.
 - [ ] **M7.8** Üst kısımda kendi dil adlarıyla dil seçici (masaüstü ve mobil menü).
 
@@ -45,7 +46,7 @@
 
 ## Açık sorular
 
-- **İngilizce zorunlu mu?** Eksik çeviride İngilizceye düşülüyor. Bir kaynak yalnız Türkçe girilirse İngilizce karşılığı olmaz. Öneri: İngilizce zorunlu tutulmaz; sıra ziyaretçinin dili → İngilizce → kaynağın girildiği dil (etiketle) olur. Kullanıcı kararı bekleniyor.
+- **Çevirmen yetkisi (öneri, karar bekliyor).** Ayrı bir "Translator" rolü: yönetici kişiye bir veya birkaç dil atar. Çevirmen tüm okulların yayımlanmış İngilizce kaynaklarını görür, yalnız atandığı dillerde çeviri yazar ve onaya gönderir. Yeni kaynak açamaz, İngilizce metni ve ortak alanları (medya, konu, yaş, süre) değiştiremez, yayımlayamaz. Portalda "To translate" listesi dil bazında çevirisi eksik kaynakları gösterir. İngilizce metin sonradan değişirse çeviri "güncellenmeli" işaretini alır. Çevirmen arayüz sözlüğünü (M7.5) de portalda çevirebilir. Öğretmenler kendi okullarının kaynaklarını çevirmeye devam eder. Açık: çeviriyi yönetici mi onaylar, yoksa güvenilen çevirmen kendi dilinde yayımlayabilir mi.
 - **Arayüz çevirmenleri.** Kim çevirecek ve onaylayacak, kurumla netleşmeli.
 
 ## Tamamlanma ölçütü
