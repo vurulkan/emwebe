@@ -385,9 +385,20 @@ dialog::backdrop { background: #1c173a80 }
 @container (max-width: 610px) {
     #screen .add-bar > button { padding-inline: 7px; font-size: .9375rem }
 }
-@container (max-width: 490px) {
+@media (min-width: 801px) and (max-width: 1199px) {
+    #composer .columns { grid-template-columns: minmax(0, 1.7fr) minmax(265px, 1fr); gap: 16px }
+}
+@container (max-width: 560px) {
+    #screen .add-bar { gap: 5px }
+    #screen .add-bar > button { padding-inline: 5px }
+}
+@container (max-width: 450px) {
+    #screen .add-bar > button { padding-inline: 3px; font-size: .875rem }
+}
+@container (max-width: 410px) {
     #screen .add-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
-    #screen .add-bar .btn { grid-column: 1 / -1 }
+    #screen .add-bar > button { font-size: .9375rem }
+    #screen .add-bar .btn { grid-column: 1 / -1; width: 100%; justify-self: stretch }
 }
 .media-languages { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 4px; background: var(--soft); border-radius: 14px }
 .media-languages button { min-height: 44px; font: inherit; font-weight: 800; padding: 0; color: var(--ink); border-radius: 10px; border: 0; background: transparent; cursor: pointer }
@@ -472,6 +483,7 @@ details > summary { cursor: pointer; font-weight: 800; color: var(--primary) }
 .gateway-top { display: flex; justify-content: space-between; align-items: center; gap: 12px }
 .gateway-top .back-link { margin: 0 }
 @media (max-width: 800px) { .deskbar .lang-menu ul { right: auto; left: 0 } }
+@media (max-width: 380px) { .deskbar .identity > div { display: none } }
 .change-tag { margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: #fff1c2; color: #6b4a00; font-size: .8rem }
 .reference .earlier { margin-top: 6px }
 .reference .earlier summary { font-size: .85rem; color: var(--muted) }

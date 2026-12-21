@@ -53,10 +53,10 @@ $types=\App\Http\Controllers\PostController::TYPES;
 @endforeach
 </div>
 <div class="add-bar" role="group" @if($reference) hidden @endif aria-label="{{__('Add to the post')}}">
-<button class="soft" type="button" id="addBlock" data-add="paragraph">+ {{__('Text')}}</button>
-<button class="soft" type="button" data-add="heading">+ {{__('Heading')}}</button>
-<button class="soft" type="button" data-add="list">+ {{__('List')}}</button>
-<button class="soft" type="button" data-add="link">+ {{__('Link')}}</button>
+<button class="soft" type="button" id="addBlock" data-add="paragraph">{{__('Text')}}</button>
+<button class="soft" type="button" data-add="heading">{{__('Heading')}}</button>
+<button class="soft" type="button" data-add="list">{{__('List')}}</button>
+<button class="soft" type="button" data-add="link">{{__('Link')}}</button>
 <button class="btn" type="button" id="openLibrary">+ {{__('Media')}}</button></div>
 <section class="stack" id="mediaTexts" data-language="{{$language}}" hidden>
 <h2>{{__('Media descriptions and transcripts')}} · <span lang="{{$language}}">{{\App\Language::name($language)}}</span></h2>
