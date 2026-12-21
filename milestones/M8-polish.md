@@ -2,7 +2,25 @@
 
 21 Aralık 2026 tarihinde kullanıcı isteğiyle açıldı. Yalnız dev ortamında uygulanır.
 
-- [ ] **M8.1** Yüklemede ve kayıtlı medyada etkin diller için ayrı açıklama ve video dökümü girilir. İngilizce zorunlu, diğer diller isteğe bağlıdır. Toplu yüklemede dosyaların metinleri karışmaz.
-- [ ] **M8.2** Kütüphanedeki çeviri yeni yazılarda hazır gelir. Yazıya özel metin ve onaylı sürüm korunur. Mevcut yazıya yeni metin editörden alınabilir.
-- [ ] **M8.3** Editörde kısa “+ Medya” etiketi ve her dilde uyumlu rehber kullanılır. Araçlar geniş ekranda tek satırda, telefonda düzenli satırlarda görünür.
-- [ ] **M8.4** Altı dilde genel site ve portalda taşma, düğmeler, menü ve hizalama kontrol edilir. Klavye ve dokunma denenir.
+- [x] **M8.1** Yüklemede ve kayıtlı medyada etkin diller için ayrı açıklama ve video dökümü girilir. İngilizce zorunlu, diğer diller isteğe bağlıdır. Toplu yüklemede dosyaların metinleri karışmaz.
+- [x] **M8.2** Kütüphanedeki çeviri yeni yazılarda hazır gelir. Yazıya özel metin ve onaylı sürüm korunur. Mevcut yazıya yeni metin editörden alınabilir.
+- [x] **M8.3** Editörde kısa “+ Medya” etiketi ve her dilde uyumlu rehber kullanılır. Araçlar geniş ekranda tek satırda, telefonda düzenli satırlarda görünür.
+- [x] **M8.4** Altı dilde genel site ve portalda taşma, düğmeler, menü ve hizalama kontrol edilir. Klavye ve dokunma denenir.
+
+## Dev kabulü · 21 Aralık 2026
+
+`fa79765` ve `a008025` dev sunucusunda. On yedinci migration kütüphane çevirilerini isteğe bağlı JSON alanında tutar. Dosya, izin, eski metinler ve yayın onayı korunur. Bir dil devre dışı bırakıldığında o dilin metni silinmez. Sözlük başına 738 anahtar doğrulandı.
+
+**Medya** — Dev'de geçici bir sessiz MP4 için İngilizce ve Türkçe girildi. Türkçe güncellendi, Lehçe eklendi. Sayfa yenilendiğinde üç metin de korundu. Öğretmen hesabında yeni İngilizce yazıya eklenen videonun Türkçe sekmesine kütüphaneden açıklama ve döküm geldi. Yazıya özel değişiklik kaydedildi. İki dilin önizlemesi ayrı doğrulandı. Geçici dosya ve taslaklar kaldırıldı.
+
+**Yerleşim** — Masaüstü editöründe beş düğme tek sıraya alındı. Telefonda iki sütunun altında Medya düğmesi tam genişlikte. Çok dar ekranlarda üst çubukta kullanıcının baş harfi kalır. Altı dilde Chrome ölçümleri aşağıda.
+
+| Deneme | Genişlikler (px) | Görünüm |
+|---|---|---|
+| Portalın 11 ekranı ve ana sayfa | 320, 360, 390, 1024, 1280, 1440 | 432 |
+| Genel sitenin yedi bölümü | 320, 390, 1024, 1280, 1440 | 210 |
+| İki dosyalı yükleme ve medya düzenleme | 320, 390, 1024, 1440 | 48 |
+
+Yatay taşma saptanmadı. Menü ve editör araçları ölçülen masaüstü genişliklerinde tek satırda. Dil düğmeleri klavye ve dokunma benzetimiyle denendi. İki dosya arasında yazılan metinler karışmadı. Fiziksel TalkBack testi M5.2 kapsamında açık.
+
+**Testler** — MediaTest 12, LanguageTest 8, PortalTest 20 test geçti. Tam pakette 67 test ve 9.262 doğrulama geçti. Sırada M8 kullanıcı incelemesi var. PR ve birleştirme onay bekliyor.

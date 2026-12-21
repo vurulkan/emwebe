@@ -1,5 +1,7 @@
 # EmWeBe · Proje durumu
 
+**Dev dalı · 21 Aralık 2026** — [M8 · Polish](M8-polish.md) dev kabulü tamamlandı. Son kod `a008025`. On yedinci migration, 67 test ve 9.262 doğrulama, altı dilde 690 görünüm kontrolü. Sırada M8.1–M8.4 kullanıcı incelemesi var. M5.2 fiziksel TalkBack kontrolü açık. PR ve birleştirme için kullanıcı onayı bekleniyor.
+
 **Dev dalı · 21 Aralık 2026** — [Medya metinlerini düzenleme ve çeviri](M7-cok-dil.md#21-aralık-2026--medya-metinleri) dev sunucusuna kuruldu. Son kod `2292682`. On altıncı migration uygulandı. 66 test ve 9.249 doğrulama geçti. Altı dilde 54 görünüm, MP4 düzenleme ve iki dilde taslak kaydı denendi. M7.9 kullanıcı incelemesi bekleniyor. M5.2 fiziksel TalkBack denemesi açık. Kullanıcı onayından önce PR veya birleştirme yapılmaz.
 
 **Dev dalı · 20 Aralık 2026** — M7 dil incelemesi ve masaüstü menüsü `dev` dalında ve dev sunucusunda. [Dil bazında sonuçlar ve yayın önerileri](M7-cok-dil.md#20-aralık-2026--dil-incelemesi-ve-masaüstü-menüsü). Son kod `3b2bf74`, 64 test ve 9.088 doğrulama geçti. Sıradaki iş M7.9 kullanıcı kontrolü, ardından onayla PR ve birleştirme. M7.5 kurum incelemesi ve güncel CSV açık. Dev sunucusunda etkin dal `dev`. Bu inceleme süresince `main` dalına gönderim yapılmaz.
@@ -24,6 +26,7 @@
 | [M5 · Pilot, erişilebilirlik ve yayına geçiş](M5-pilot-yayin.md) | Engelli | 2 / 6 | M5.2 fiziksel mobil ekran okuyucu, M5.1 görevliler, M5.5 kurum metinleri, M5.6 yayın yetkisi |
 | [M6 · Bakım, raporlama ve devir](M6-bakim-arsiv.md) | Sürüyor | 0 / 5 | Dev kabulü geçti. Canlı yayın, SMTP ve hostingde zamanlanmış çalışma kanıtı bekleniyor |
 | [M7 · Çok dilli site ve portal](M7-cok-dil.md) | Dev'de kabul | 10 / 10 | M7.9 dil ve menü düzeltmeleri kullanıcı kontrolünde. M7.5 kurum onayı, yeni CSV ve çevirmen hesapları açık. |
+| [M8 · Polish](M8-polish.md) | Dev'de kabul | 4 / 4 | Çok dilli medya yükleme, yeniden kullanım ve altı dilde yerleşim kullanıcı kontrolünde. |
 
 Sayılar dosyalardaki işaretli görevleri gösterir. Görevlerin eforları farklıdır. Üretim geliştirmesi ve canlı yayın için ilerleme yüzdesi çıkarılmadı.
 
