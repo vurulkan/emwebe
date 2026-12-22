@@ -396,7 +396,16 @@ function homepage() {
  <a class="facts" href="#partners"><span>${Object.keys(countries()).map(flag).join('')}</span>${L('5 countries · 6 schools')} <b>Erasmus+</b></a>`;
   $('.note').innerHTML = `<a class="more" href="#activities">${L('View all activities')} ${icon('arrow')}</a>`;
   $('#project').innerHTML =
-    `<h2>${L('About EmWeBe')}</h2><div><p>${L('How can a child paint without holding a brush? How can we adapt a team game so children can play sitting down? Teachers in five countries are exploring these questions together.')}</p>
+    `<div class="project-signature">
+      <img src="${site ? '/' : ''}assets/emwebe_logo_.png" alt="" width="1254" height="1254">
+      <div>
+        <strong>EmWeBe</strong>
+        <p>${L('A wellbeing-friendly school for every learner.')}</p>
+        <p class="project-name">${L('Empowering Schools to Promote SEN Students Wellbeing')}</p>
+        <div class="project-period"><span>Erasmus+</span>2026–2029</div>
+      </div>
+    </div>
+    <h2>${L('About EmWeBe')}</h2><div><p>${L('How can a child paint without holding a brush? How can we adapt a team game so children can play sitting down? Teachers in five countries are exploring these questions together.')}</p>
  <p>${L('EmWeBe helps schools support the wellbeing of students with special educational needs. Teachers will try activities in class, listen to students and share what works.')}</p><p class="small">${L('Erasmus+ KA220-SCH · Proposed period 2026–2029')}</p></div>`;
   const resources = [
     ['guidebook', L('Teacher guidebook'), L('Activity instructions, adaptations and ideas for inclusive lessons.')],
@@ -475,6 +484,7 @@ function route() {
     const partner = site.partners.find(s => String(s.id) === id);
     const heading = L(active === 'project' ? 'About EmWeBe' : 'Our partner schools');
     section.querySelector('h2').remove();
+    if (active === 'project') section.classList.add('project-overview');
     section.removeAttribute('id');
     section.classList.remove('wrap');
     const container = document.createElement('section');
