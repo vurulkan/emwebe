@@ -49,7 +49,7 @@
 </aside>
 <div class="desk">
 <div class="deskbar">
-<a class="miniBrand" href="/portal">EmWeBe</a>
+<div class="miniBrand">@include('brand', ['brandHref' => '/portal'])</div>
 <strong>{{__($user->admin?'Admin panel':'Partner portal')}}</strong>
 @if(\App\Language::many())@include('language-menu')@endif
 <div class="identity"><span class="initial">{{mb_substr($user->name,0,1)}}</span><div>{{$user->name}}<small>{{__($user->roleName())}}</small></div></div>

@@ -9,18 +9,15 @@ main:focus {
   mix-blend-mode: multiply;
 }
 /* Size by the artwork, excluding the padding in each PNG. */
-header .logo, footer .logo {
-  --mark-height: clamp(47px, 2.46em, 76px);
+.logo {
+  --mark-height: 4.06rem;
   gap: 0;
 }
-header .logo .children, footer .logo .children {
-  margin: 0;
-}
-:is(header, footer) .logo > img:first-child {
+.logo > img:first-child {
   width: calc(var(--mark-height) * 283 / 201);
   transform: translateY(0.85%);
 }
-:is(header, footer) .logo .children img {
+.logo .children img {
   width: calc(var(--mark-height) * 1386 / 1026);
   transform: translateY(-0.22%);
 }
@@ -30,28 +27,11 @@ header .logo .children, footer .logo .children {
   margin-left: calc(var(--mark-height) * .04);
   mix-blend-mode: normal;
 }
-header .logo {
-  --mark-height: clamp(44px, 7vw - 25px, 76px);
-}
-@media (max-width: 1000px) {
-  header .logo { --mark-height: clamp(44px, 12vw, 62px) }
-}
-.logo b {
-  font-weight: inherit;
+@media (max-width: 540px) {
+  header .logo { --mark-height: max(44px, 12vw) }
 }
 .logo .children {
   display: block;
-  margin: 0 0.22em 0 0.35em;
-}
-.logo b span:nth-child(2) {
-  color: #d33443;
-}
-.logo b span:last-child {
-  color: #007865;
-}
-.logo .children img {
-  width: 2.06em;
-  object-fit: contain;
 }
 header .bar {
   min-height: 94px;
