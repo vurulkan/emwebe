@@ -925,7 +925,8 @@ dialog .reading p.story {
 .project-signature {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 24% minmax(0, 1fr);
+  grid-template-columns: 24% minmax(0, max-content);
+  justify-content: center;
   align-items: center;
   gap: 4%;
   padding: 2% 4%;
