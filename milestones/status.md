@@ -1,5 +1,7 @@
 # EmWeBe · Proje durumu
 
+**22 Aralık 2026 · M8.6 yazı boyutları** — Dev kodu `0b77bbd`. Altı dilde 96 görünüm ve 67 test (9.272 doğrulama) geçti. Sırada M8.6 kullanıcı incelemesi var.
+
 **22 Aralık 2026 · M8.6** — Yazılı logo dev ortamında kullanıcı incelemesine hazır. Son kod `99b6f8e`. Altı dilde 96 görünüm, 67 test ve 9.272 doğrulama geçti. Sırada M8.6 yerleşim incelemesi var. PR ve birleştirme onay bekliyor.
 
 **22 Aralık 2026 · M8.5 güncellemesi** — Genel site üst logosu küçültüldü, üçlü logo portalda da kullanılıyor. Dev kodu `bb18677`. 162 tarayıcı görünümü ve 67 test (9.262 doğrulama) geçti. Oturum açık panel Türkçe ve İngilizce denendi. M8.5 kullanıcı incelemesi bekleniyor.
