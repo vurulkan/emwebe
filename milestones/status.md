@@ -1,5 +1,7 @@
 # EmWeBe · Proje durumu
 
+**22 Aralık 2026 · M8.5** — Üç logonun görünür çizgileri `dd02f1e` ile üst ve alt bölümde hizalandı. Altı dilde 60 görünüm kontrol edildi. Sırada M8.5 kullanıcı incelemesi var.
+
 **Dev dalı · 22 Aralık 2026** — M8.5 logo grubu `a2614c7` ile güncellendi. Altı dilde 42 görünüm ve 67 test (9.262 doğrulama) geçti. Sırada M8.5 kullanıcı incelemesi ve yazılı tanıtım için yer seçimi var. PR ve birleştirme onay bekliyor.
 
 **Dev dalı · 21 Aralık 2026** — [M8 · Polish](M8-polish.md) dev kabulü tamamlandı. Son kod `a008025`. On yedinci migration, 67 test ve 9.262 doğrulama, altı dilde 690 görünüm kontrolü. Sırada M8.1–M8.4 kullanıcı incelemesi var. M5.2 fiziksel TalkBack kontrolü açık. PR ve birleştirme için kullanıcı onayı bekleniyor.

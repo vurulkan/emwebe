@@ -11,6 +11,8 @@
 
 ## Logo kontrolü · 22 Aralık 2026
 
+`dd02f1e` ile M8.5 hizası güncellendi. Görünür yükseklikler Erasmus+ için 201/235, çocuklar için 1026/1135 ve yuvarlak logo için 1141/1254 oranlarıyla hesaplandı. Üst ve alt sınırlar altı dilde 320–1440 piksel arasında 60 görünümde kontrol edildi. Hesaplanan en büyük fark 0,02 CSS pikselinin altında. Yatay taşma gözlenmedi.
+
 `a2614c7` dev sunucusunda. Altı dilde 320, 360, 390, 768, 1024, 1280 ve 1440 pikselde her iki bölümdeki üç görsel, ana sayfa bağlantısının erişilebilir adı, menü ve taşma kontrol edildi. 67 test ve 9.262 doğrulama geçti. Hosting paketinin dosya listesine yeni logo eklendi. Temiz paket provası tekrarlanmadı. Yazılı tanıtım için yerleşim kararı bekleniyor.
 
 ## Dev kabulü · 21 Aralık 2026
