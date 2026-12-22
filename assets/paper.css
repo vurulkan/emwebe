@@ -12,8 +12,11 @@ main:focus {
   width: clamp(52px, 2.7em, 84px);
   mix-blend-mode: normal;
 }
-header .logo {
-  gap: 0.32em;
+header .logo, footer .logo {
+  gap: 0.24em;
+}
+header .logo .children, footer .logo .children {
+  margin: 0;
 }
 .logo b {
   font-weight: inherit;
