@@ -8,15 +8,33 @@ main:focus {
   width: 2.08em;
   mix-blend-mode: multiply;
 }
-.logo .project-logo {
-  width: clamp(52px, 2.7em, 84px);
-  mix-blend-mode: normal;
-}
+/* Size by the artwork, excluding the padding in each PNG. */
 header .logo, footer .logo {
-  gap: 0.24em;
+  --mark-height: clamp(47px, 2.46em, 76px);
+  gap: 0;
 }
 header .logo .children, footer .logo .children {
   margin: 0;
+}
+:is(header, footer) .logo > img:first-child {
+  width: calc(var(--mark-height) * 283 / 201);
+  transform: translateY(0.85%);
+}
+:is(header, footer) .logo .children img {
+  width: calc(var(--mark-height) * 1386 / 1026);
+  transform: translateY(-0.22%);
+}
+.logo .project-logo {
+  width: calc(var(--mark-height) * 1254 / 1141);
+  transform: translateY(-1.16%);
+  margin-left: calc(var(--mark-height) * .04);
+  mix-blend-mode: normal;
+}
+header .logo {
+  --mark-height: clamp(44px, 7vw - 25px, 76px);
+}
+@media (max-width: 1000px) {
+  header .logo { --mark-height: clamp(44px, 12vw, 62px) }
 }
 .logo b {
   font-weight: inherit;
