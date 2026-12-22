@@ -1,5 +1,7 @@
 # EmWeBe · Proje durumu
 
+**22 Aralık 2026 · M8.5 güncellemesi** — Genel site üst logosu küçültüldü, üçlü logo portalda da kullanılıyor. Dev kodu `bb18677`. 162 tarayıcı görünümü ve 67 test (9.262 doğrulama) geçti. Oturum açık panel Türkçe ve İngilizce denendi. M8.5 kullanıcı incelemesi bekleniyor.
+
 **22 Aralık 2026 · M8.5** — Üç logonun görünür çizgileri `dd02f1e` ile üst ve alt bölümde hizalandı. Altı dilde 60 görünüm kontrol edildi. Sırada M8.5 kullanıcı incelemesi var.
 
 **Dev dalı · 22 Aralık 2026** — M8.5 logo grubu `a2614c7` ile güncellendi. Altı dilde 42 görünüm ve 67 test (9.262 doğrulama) geçti. Sırada M8.5 kullanıcı incelemesi ve yazılı tanıtım için yer seçimi var. PR ve birleştirme onay bekliyor.
