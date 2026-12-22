@@ -12,8 +12,7 @@ if (site) {
 }
 const logo = `<a class="logo" href="#home" aria-label="${L('Erasmus+ EmWeBe home')}">
  <img src="${site ? '/' : ''}erasmus-logo.png" alt="Erasmus+" width="283" height="235">
- <span class="children"><img src="${site ? '/' : ''}emwebe_logo.png" alt="" width="1386" height="1135"></span>
- <b><span>Em</span><span>We</span><span>Be</span></b></a>`;
+ <img class="project-logo" src="${site ? '/' : ''}assets/emwebe_logo_.png" alt="EmWeBe" width="1254" height="1254"></a>`;
 const navPages = {
   home: L('Home'),
   project: L('Our project'),

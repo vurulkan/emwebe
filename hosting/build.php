@@ -26,7 +26,7 @@ foreach (['.htaccess','portal.css','portal.js','favicon.ico'] as $path) transfer
 foreach (['emwebe_logo.png','erasmus-logo.png'] as $path) transfer("$root/$path","$public/$path");
 folder("$public/assets");
 foreach ([
-    'activities.webp','play.webp','wellbeing.webp','workshop.webp',
+    'activities.webp','play.webp','wellbeing.webp','workshop.webp','emwebe_logo_.png',
     'common.js','examples.js','gallery.js','paper.js',
     'site.css','gallery.css','motion.css','paper.css','portal.css',
     'fredoka-latin-wght-normal.woff2','fredoka-LICENSE.txt',

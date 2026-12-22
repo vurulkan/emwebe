@@ -52,7 +52,7 @@ echo "POST wrong key          $(code -X POST $url/install --data-urlencode token
 echo "POST valid              $(code -X POST $url/install --data-urlencode "token=$token" -d 'name=First admin' -d email=first-admin@emwebe.test -d "password=$pass" -d "password_confirmation=$pass")"
 echo "Install duration        $(($(date +%s%3N) - start)) ms"
 echo "GET /install again      $(code $url/install)"
-for path in / /login /up /site-information /assets/paper.js /portal.css /emwebe_logo.png /.env /../emwebe/.env /storage/x; do
+for path in / /login /up /site-information /assets/paper.js /portal.css /emwebe_logo.png /assets/emwebe_logo_.png /.env /../emwebe/.env /storage/x; do
     printf 'GET %-20s %s\n' "$path" "$(code $url$path)"
 done
 for lang in tr lv pl sk el; do

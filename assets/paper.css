@@ -8,6 +8,13 @@ main:focus {
   width: 2.08em;
   mix-blend-mode: multiply;
 }
+.logo .project-logo {
+  width: clamp(52px, 2.7em, 84px);
+  mix-blend-mode: normal;
+}
+header .logo {
+  gap: 0.32em;
+}
 .logo b {
   font-weight: inherit;
 }
