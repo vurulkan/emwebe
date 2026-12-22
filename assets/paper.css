@@ -934,19 +934,19 @@ dialog .reading p.story {
   border-bottom: clamp(4px, .55vw, 8px) solid #00877e;
   color: #294c4b;
   line-height: 1.28;
-  font-size: clamp(1.125rem, 2.15vw, 1.8rem);
   text-wrap: balance;
 }
 .project-signature img { width: 100%; height: auto; display: block }
 .project-signature strong {
   display: block;
-  font: 900 clamp(2rem, 4.6vw, 3.85rem)/1.05 Nunito, sans-serif;
+  font-weight: 900;
+  line-height: 1.1;
   color: #007f76;
   margin-bottom: .24em;
 }
 .project-signature p { color: inherit }
+.project-signature p:first-of-type { font-size: calc(1em + .125rem) }
 #project .project-name, .project-overview .project-signature .project-name {
-  font-size: .82em;
   max-width: var(--project-name-width, 42ch);
   margin-top: .75em;
 }
@@ -954,7 +954,6 @@ html:lang(en) .project-signature { --project-name-width: 16em }
 .project-period {
   display: flex;
   gap: .8em;
-  font-size: .8em;
   font-weight: 900;
   color: #007f76;
   margin-top: 1.1em;

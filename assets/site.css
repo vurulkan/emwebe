@@ -28,7 +28,7 @@ h1,h2,h3,p,ul{margin:0}
 p{color:var(--copy);text-wrap:pretty}
 h1,h2,h3{font-family:'M PLUS Rounded 1c',Nunito,sans-serif;line-height:1.1;font-weight:800;letter-spacing:-.04em}
 .logo{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;font-weight:600;letter-spacing:-.02em}
-h2{font-size:clamp(1.65rem,2.3vw,2.125rem);text-wrap:balance}
+h2,.project-signature strong{font-size:clamp(1.65rem,2.3vw,2.125rem);text-wrap:balance}
 h3{font-size:1.32rem}
 em{font-style:normal;color:var(--primary)}
 .icon{width:1.25em;height:1.25em;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
@@ -213,7 +213,7 @@ dialog .btn{margin-top:20px;display:inline-flex}
  .filters button:first-child .icon{display:none}
  #activities,.clay #activities{padding:28px 0 36px}
  .tools{margin-bottom:18px}
- h2{font-size:1.55rem}
+ h2,.project-signature strong{font-size:1.55rem}
  dialog{padding:28px 20px}
  .clay .intro form{width:91%;font-size:.96rem;gap:6px;padding:6px 6px 6px 14px}
  .clay .intro .btn{padding:12px 16px}
