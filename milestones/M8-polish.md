@@ -11,6 +11,8 @@
 
 ## Logo kontrolü · 22 Aralık 2026
 
+M8.6 kapsamında `2f8a16b` ile yazılı logo grubu yatayda ortalandı. Metinler masaüstünde sola, telefonda ortaya hizalı. Alt çizgi tam genişlikte kaldı. Altı dilde 96 görünümde hizalama, çeviri ve taşma kontrolü geçti.
+
 M8.6 güncellemesi `0b77bbd` ile EmWeBe yazısı bölüm başlığı ile aynı boyutta. Proje adı ve dönem gövde metniyle aynı, slogan 2 piksel daha büyük. Ana sayfa ve Projemiz sayfasında altı dil ve sekiz genişlikte yazı boyutları ve taşma denetlendi. 67 test ve 9.272 doğrulama geçti.
 
 - [x] **M8.6** Ana sayfadaki “EmWeBe hakkında” bölümünde ve Projemiz sayfasında yazılı logo gösterilir. Slogan beş dile çevrildi. Proje adı mevcut sözlükten gelir. Telefonlarda logo metnin üstüne geçer. `99b6f8e` ile altı dilde iki sayfa ve sekiz genişlikte toplam 96 görünüm kontrol edildi. 67 test ve 9.272 doğrulama geçti.
