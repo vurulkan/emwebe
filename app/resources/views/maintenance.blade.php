@@ -5,7 +5,7 @@
 <section class="panel stack" id="reports" aria-labelledby="reports-title">
 <h2 id="reports-title">{{__('Reports')}}</h2>
 <form class="stack" action="/portal/reports/usage">
-<p>{{__('The usage report counts website visits for a month. Guest requests include repeat visits. Other platforms use the latest totals recorded under Other platforms up to that month.')}} <a href="#platforms">{{__('Other platforms')}}</a></p>
+<p>{{__('The monthly report includes repeat visits by guests. For each other platform, it shows the latest total recorded by the end of the selected month.')}} <a href="#platforms">{{__('Other platforms')}}</a></p>
 <div class="row align-end">
 <label>{{__('Month')}}<input type="month" required name="month" value="{{old('month',today()->format('Y-m'))}}"></label>
 <button class="btn">{{__('Download usage CSV')}}</button>
@@ -17,20 +17,20 @@
 <h2>{{__('Maintenance register')}}</h2>
 <form class="panel stack" method="post" action="/portal/maintenance/scan">@csrf
 <p>{{__('Confirm the suggested roles and dates with your team. Record each completed check and set the next date for recurring work. Keep personal details and passwords out of notes.')}}</p>
-<p>{{__('Import local file, permission, sequence and translation issues. The monthly scheduled scan also checks Padlet, YouTube and link blocks online. Repeated scans reopen unresolved automatic checks.')}}</p>
+<p>{{__('Import issues with local files, permissions, ordering and translations. The monthly scan also checks Padlet, YouTube and other links online. If a problem persists, the next scan reopens its task.')}}</p>
 <div class="row"><button class="btn">{{__('Scan inventory')}}</button></div>
 </form>
 <section class="panel stack" id="platforms" aria-labelledby="platforms-title">
 <h2 id="platforms-title">{{__('Other platforms')}}</h2>
-<p>{{__('Record each platform’s verified cumulative views or downloads through the end of a month, and how many of them also appear in the website or another platform. The usage report lists each platform separately and uses its latest total.')}}</p>
+<p>{{__('For each platform, enter the verified total views or downloads up to the end of the month. Indicate how many were also counted on this site or another platform. The report shows the latest total for each platform separately.')}}</p>
 <form class="stack" method="post" action="/portal/maintenance/platforms">@csrf
 <div class="row">
 <label>{{__('Platform')}}<input name="platform" maxlength="100" required list="platform-names" value="{{old('platform')}}"></label>
 <label>{{__('Month')}}<input type="month" name="month" required max="{{today()->format('Y-m')}}" value="{{old('month',today()->format('Y-m'))}}"></label>
-<label>{{__('Cumulative events')}}<input type="number" name="events" min="0" required value="{{old('events')}}"></label>
-<label>{{__('Overlapping events')}}<input type="number" name="duplicates" min="0" required value="{{old('duplicates',0)}}"></label>
+<label>{{__('Total views or downloads to date')}}<input type="number" name="events" min="0" required value="{{old('events')}}"></label>
+<label>{{__('Also counted elsewhere')}}<input type="number" name="duplicates" min="0" required value="{{old('duplicates',0)}}"></label>
 </div>
-<label>{{__('Source and date of the figure')}}<input name="source" maxlength="500" required value="{{old('source')}}"></label>
+<label>{{__('Data source and date')}}<input name="source" maxlength="500" required value="{{old('source')}}"></label>
 <p>{{__('For example the platform’s statistics page and the date you read it. Keep personal details out.')}}</p>
 <datalist id="platform-names">@foreach($platforms->pluck('platform')->unique() as $name)<option value="{{$name}}">@endforeach</datalist>
 <div class="row"><button class="btn">{{__('Save platform total')}}</button></div>

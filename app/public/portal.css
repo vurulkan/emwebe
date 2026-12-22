@@ -18,11 +18,12 @@ main.wrap {
 #screen h1 {
     width: auto;
     max-width: none;
-    font-size: clamp(2.25rem, 5vw, 4.4rem);
-    margin: 12px 0 24px;
+    /* A working screen: the title names the page, the content leads. */
+    font-size: clamp(1.75rem, 2.6vw, 2.4rem);
+    margin: 4px 0 18px;
 }
 #screen h2 {
-    font-size: 1.6rem;
+    font-size: 1.4rem;
 }
 #screen a,
 header .row a:not(.btn),
@@ -247,7 +248,6 @@ input[type='radio'] {
 .access .welcome-content p { font-size:clamp(1.6rem,min(3vw,4.6vh),3rem);margin-top:2vh }
 @media(min-width:801px){
 .access .welcome,.access .gateway {padding-block:clamp(12px,3vh,34px)}
-.access .welcome .logo {font-size:clamp(1.35rem,2.4vw,2.2rem)}
 }
 @media(max-height:700px){
 #signin .field {margin-top:12px}
@@ -295,11 +295,16 @@ input[type='radio'] {
 
 /* People */
 .people-list { list-style: none; margin: 0; padding: 0; display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 14px }
-.person { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; width: auto; max-width: none }
+.person { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; width: auto; max-width: none; container-type: inline-size }
 .person.is-off { background: #faf9fc }
 .person.is-off .person-name { opacity: 0.7 }
 .person-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center }
 .person-name h2 { margin: 0; font-size: 1.2rem !important }
+/* A narrow card (beside the invite form, or longer role names) puts the chips under the name. */
+@container (max-width: 560px) {
+  .person-head { grid-template-columns: auto minmax(0, 1fr) }
+  .person-head .chips { grid-column: 2 }
+}
 .person-name h2 small { font-weight: 700; color: var(--muted, #5d5f7a) }
 .person-name p { margin: 0; color: var(--muted, #5d5f7a); overflow-wrap: anywhere }
 .person-schools { display: grid; gap: 10px; padding-left: 56px }
@@ -338,6 +343,12 @@ input[type='radio'] {
 .media-preview strong, .media-preview img { display: grid; place-items: center; object-fit: contain; width: 100%; height: 138px; border-radius: 12px; background: #f1edff; font-size: 1.3rem; color: #473683 }
 .media-preview strong { text-transform: uppercase; background: #fff1c6 }
 #coverView .media-preview { max-width: 210px }
+.media-text { border-top: 1px solid var(--line); padding-top: 16px; overflow-wrap: anywhere; min-width: 0 }
+.media-text h3 { margin: 0; font-size: 1.1rem }
+.media-text .media-preview { max-width: 220px }
+.media-text .media-preview span { display: none }
+.media-text textarea, .edit-media textarea { width: 100%; min-width: 0; resize: vertical }
+.edit-media summary { cursor: pointer; font-weight: 800; min-height: 44px; padding-block: 10px }
 .pager-row { justify-content: center }
 dialog.library-dialog, dialog.upload-dialog, dialog.detail-dialog { border: 0; border-radius: 22px; padding: 0; box-shadow: 0 24px 80px #1d164a40; color: var(--ink) }
 dialog.library-dialog { width: min(96vw, 1120px); height: min(92vh, 900px) }
@@ -368,7 +379,34 @@ dialog::backdrop { background: #1c173a80 }
 
 /* Post editor */
 .add-bar { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; border-top: 1px dashed var(--rule) }
-.add-bar .btn { margin-left: auto; padding: 11px 20px }
+#composer .columns > .panel:first-child { container-type: inline-size }
+#screen .add-bar > button { padding: 9px 12px; min-height: 44px; flex: 1 0 auto; justify-content: center; font-size: 1rem }
+@container (max-width: 610px) {
+    #screen .add-bar > button { padding-inline: 7px; font-size: .9375rem }
+}
+@media (min-width: 801px) and (max-width: 1199px) {
+    #composer .columns { grid-template-columns: minmax(0, 1.7fr) minmax(265px, 1fr); gap: 16px }
+}
+@container (max-width: 560px) {
+    #screen .add-bar { gap: 5px }
+    #screen .add-bar > button { padding-inline: 5px }
+}
+@container (max-width: 450px) {
+    #screen .add-bar > button { padding-inline: 3px; font-size: .875rem }
+}
+@container (max-width: 410px) {
+    #screen .add-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    #screen .add-bar > button { font-size: .9375rem }
+    #screen .add-bar .btn { grid-column: 1 / -1; width: 100%; justify-self: stretch }
+}
+.media-languages { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 4px; background: var(--soft); border-radius: 14px }
+.media-languages button { min-height: 44px; font: inherit; font-weight: 800; padding: 0; color: var(--ink); border-radius: 10px; border: 0; background: transparent; cursor: pointer }
+.media-languages button[aria-pressed=true] { background: #5636aa; color: white }
+.media-languages button:hover { box-shadow: inset 0 0 0 2px #8063c4 }
+.edit-media, .queue-item { container-type: inline-size; min-width: 0; overflow-wrap: anywhere }
+@container (max-width: 292px) {
+    .media-languages { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+}
 .block > .row { justify-content: space-between }
 .block-tools { display: flex; gap: 2px }
 .block textarea { field-sizing: content; min-height: 52px; resize: vertical }
@@ -422,3 +460,37 @@ details > summary { cursor: pointer; font-weight: 800; color: var(--primary) }
 .workarea th, .workarea td { padding: 8px 12px; text-align: start; vertical-align: top; border-bottom: 1px solid #e6e3f1 }
 .workarea thead th { font-size: 0.85rem; color: #5c5878 }
 .translation-list { list-style: none; padding: 0; margin: 0 }
+/* M7.6 · language tabs and the English reference beside each text */
+.lang-tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; border-bottom: 1px solid var(--edge) }
+.lang-tabs > a, .lang-tabs > span, .add-language summary { display: grid; padding: 8px 14px; border-radius: 10px 10px 0 0; border: 1px solid transparent; border-bottom: 0 }
+.lang-tabs small { color: var(--muted); font-weight: 600 }
+.lang-tabs [aria-current] { background: var(--soft); border-color: var(--edge) }
+.add-language { position: relative }
+.add-language summary { cursor: pointer; color: var(--primary); font-weight: 800; align-content: center; height: 100% }
+.add-language[open] { display: grid; gap: 4px }
+.add-language a { padding: 4px 14px }
+.reference { background: var(--soft); border-radius: 10px; padding: 8px 12px; white-space: pre-line; color: var(--muted) }
+.reference summary { cursor: pointer; font-weight: 800; font-size: .95rem; color: var(--ink); padding: 0; margin: 0 }
+#screen .reference { padding: 8px 12px; margin: 0; border: 0; font-size: .95rem }
+[data-translation] .block > .row { display: none }
+@media (min-width: 801px) {
+    [data-translation] .block:has(> .reference) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch }
+}
+/* M7.8 · language menu in the portal bar and on sign-in pages */
+.deskbar .lang-menu { margin-left: auto }
+.deskbar .lang-menu + .identity { margin-left: 0 }
+.gateway-top { display: flex; justify-content: space-between; align-items: center; gap: 12px }
+.gateway-top .back-link { margin: 0 }
+@media (max-width: 800px) { .deskbar .lang-menu ul { right: auto; left: 0 } }
+.rail-brand .logo { --mark-height: clamp(47px, 4vw, 64px) }
+.miniBrand .logo { --mark-height: clamp(34px, 9vw, 48px); min-height: 44px }
+@media (max-width: 800px) { .deskbar > strong { display: none } }
+@media (max-width: 470px) { .deskbar .identity > div { display: none } }
+@media (max-height: 700px), (max-width: 600px) {
+    .access .welcome .logo { --mark-height: 48px }
+}
+.change-tag { margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: #fff1c2; color: #6b4a00; font-size: .8rem }
+.reference .earlier { margin-top: 6px }
+.reference .earlier summary { font-size: .85rem; color: var(--muted) }
+.chip-link { display: inline-block; padding: 4px 10px; border: 1px solid var(--edge); border-radius: 99px; font-weight: 800 }
+.translate-row h2 { margin: 0 }

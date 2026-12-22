@@ -24,7 +24,7 @@ class MaintenanceController extends Controller
     {
         $count = Maintenance::import(Maintenance::inventory(false));
 
-        return redirect('/portal/maintenance')->with('status', __(':count new or reopened inventory tasks.', ['count' => $count]));
+        return redirect('/portal/maintenance')->with('status', __('New or reopened inventory tasks: :count.', ['count' => $count]));
     }
 
     public function platform(Request $request): RedirectResponse

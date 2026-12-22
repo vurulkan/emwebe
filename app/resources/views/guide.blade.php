@@ -9,8 +9,8 @@
 <p>{{\App\Language::rich('Choose <strong>Review</strong> in the queue. Check the school, language, links, descriptions and captions.')}} @if(\App\Settings::permissions())
 {{\App\Language::rich('Expand <strong>Permission to publish</strong> to check each file’s permission record and end date.')}}
 @endif</p>
-<p>{{\App\Language::rich('To return the post, enter a specific private note and choose <strong>Request changes</strong>. Review the revised version before you choose <strong>Publish</strong>. If email fails, contact the author through the school.')}}</p>
-<p>{{\App\Language::rich('Open the published address while signed out. Check the links and media. To take a post offline and cancel its review, choose <strong>Move to draft</strong> in All posts.')}}</p>
+<p>{{\App\Language::rich('Explain what the author needs to change in a private note, then choose <strong>Request changes</strong>. Check the revised post before you choose <strong>Publish</strong>. If the email fails, contact the author through the school.')}}</p>
+<p>{{\App\Language::rich('Sign out and open the published page to check the links and media. To take a post offline and cancel its review, choose <strong>Move to draft</strong> in All posts.')}}</p>
 <p>{{\App\Language::rich('Set up email sending once in <strong>Settings</strong> and send yourself a test email. Invitations, sign-in codes and review decisions depend on it.')}}</p>
 <div class="row"><a class="btn" href="/portal">{{__('Review queue')}}</a><a class="soft" href="/people">{{__('Manage access')}}</a><a class="soft" href="/portal/settings">{{__('Settings')}}</a></div>
 </section>
@@ -18,11 +18,12 @@
 <section class="panel stack">
 <h2>{{__('Share an activity')}}</h2>
 <p>{{\App\Language::rich('Choose <strong>New post</strong>. Select your school and <strong>Activity</strong> before the first save. Add a title, category, duration and steps. Describe a way to adapt the activity.')}}</p>
-<p>{{\App\Language::rich(\App\Settings::permissions() ? 'Use <strong>+ Photos, videos or files</strong> for approved materials. Each upload needs a short description, the reference of the school’s permission record (no names) and the date the permission ends. Keep consent forms, names and personal details out of posts and uploads.' : 'Use <strong>+ Photos, videos or files</strong> for approved materials. Each upload needs a short description. Keep consent forms, names and personal details out of posts and uploads.')}}</p>
+<p>{{\App\Language::rich(\App\Settings::permissions() ? 'Use <strong>+ Media</strong> for approved materials. Each upload needs a short description, the reference of the school’s permission record (no names) and the date the permission ends. Keep consent forms, names and personal details out of posts and uploads.' : 'Use <strong>+ Media</strong> for approved materials. Each upload needs a short description. Keep consent forms, names and personal details out of posts and uploads.')}}</p>
+<p>{{__('English is required. You can add translations now or later in the media library.')}}</p>
 <p>{{\App\Language::rich('Choose <strong>Save & preview</strong>. Check the reading order, links and media. Choose <strong>Send for review</strong>.')}}</p>
 <p>{{\App\Language::rich('If the reviewer requests changes, open <strong>My posts</strong> and choose <strong>Edit</strong>. Read the private note, revise the post, preview and submit again. The previous published version stays online during review.')}}</p>
 @if(\App\Language::many())
-<p>{{\App\Language::rich('Write every post in English first. To add a translation, open your saved English post and choose a language code such as <strong>:code</strong>. Submit each language separately.', ['code' => strtoupper(\App\Language::translations()[0])])}}</p>
+<p>{{\App\Language::rich('Write and save the English post first. Open <strong>+ Add language</strong> and choose a language. Submit each version for review separately.')}}</p>
 @endif
 <div class="row"><a class="btn" href="/portal/new">{{__('New post')}}</a><a class="soft" href="/portal">{{__('My posts')}}</a></div>
 </section>

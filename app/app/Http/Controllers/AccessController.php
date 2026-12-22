@@ -27,7 +27,7 @@ class AccessController extends Controller
         }
         $user = User::whereEmail($d['email'])->firstOrFail();
         if (! $user->email_verified_at) {
-            return back()->withErrors(['email' => __('Complete your invitation first.')]);
+            return back()->withErrors(['email' => __('Use the link in your invitation email to set your password first.')]);
         }
         $fingerprint = hash('sha256', $user->password);
         if (TwoFactor::enabled($user)) {
@@ -138,11 +138,12 @@ class AccessController extends Controller
 
     public function invite(Request $r)
     {
-        $d = $r->validate(['name' => 'required|string|max:120', 'email' => 'required|email|max:254|unique:users', 'role' => ['required', Rule::in(Language::many() ? ['admin', 'teacher', 'translator'] : ['admin', 'teacher'])], 'schools' => 'required_if:role,teacher|array', 'schools.*' => 'integer|distinct|exists:schools,id', 'languages' => 'required_if:role,translator|array', 'languages.*' => ['distinct', Rule::in(Language::translations())], 'locale' => ['nullable', Rule::in(Language::enabled())]], ['schools.required_if' => __('Choose at least one school for a teacher.'), 'languages.required_if' => __('Choose at least one language for a site translator.')]);
+        $d = $r->validate(['name' => 'required|string|max:120', 'email' => 'required|email|max:254|unique:users', 'role' => ['required', Rule::in(Language::many() ? ['admin', 'teacher', 'translator', 'post_translator'] : ['admin', 'teacher'])], 'schools' => 'required_if:role,teacher|array', 'schools.*' => 'integer|distinct|exists:schools,id', 'languages' => 'required_if:role,translator|array', 'languages.*' => ['distinct', Rule::in(Language::translations())], 'locale' => ['nullable', Rule::in(Language::enabled())]], ['schools.required_if' => __('Choose at least one school for a teacher.'), 'languages.required_if' => __('Choose at least one language for a site translator.')]);
         $user = DB::transaction(function () use ($d) {
             $user = new User(['name' => $d['name'], 'email' => strtolower($d['email']), 'password' => Str::random(60)]);
             $user->admin = $d['role'] === 'admin';
             $user->translates = $d['role'] === 'translator' ? implode(',', $d['languages']) : null;
+            $user->translator = $d['role'] === 'post_translator';
             $user->locale = $d['locale'] ?? ($d['role'] === 'translator' ? $d['languages'][0] : null) ?? Language::forCountry(DB::table('schools')->join('countries', 'countries.id', '=', 'schools.country_id')->where('schools.id', $d['schools'][0] ?? 0)->value('countries.code'));
             $user->save();
             foreach ($d['role'] === 'teacher' ? $d['schools'] : [] as $school) {
@@ -161,7 +162,7 @@ class AccessController extends Controller
         abort_if($user->deleted_at || ! $user->active, 404);
         Password::sendResetLink(['email' => $user->email]);
 
-        return back()->with('status', __($user->email_verified_at ? 'Password link sent to :email.' : 'Invitation sent again to :email.', ['email' => $user->email]));
+        return back()->with('status', __($user->email_verified_at ? 'Password reset link sent to :email.' : 'Invitation sent again to :email.', ['email' => $user->email]));
     }
 
     public function addSchool(Request $r, User $user)
@@ -170,14 +171,14 @@ class AccessController extends Controller
         $d = $r->validate(['school_id' => 'required|integer|exists:schools,id']);
         DB::table('memberships')->insertOrIgnore(['user_id' => $user->id, 'school_id' => $d['school_id']]);
 
-        return back()->with('status', __(':name can now work for :city.', ['name' => $user->name, 'city' => DB::table('schools')->where('id', $d['school_id'])->value('city')]));
+        return back()->with('status', __(':name now has access to the school in :city.', ['name' => $user->name, 'city' => DB::table('schools')->where('id', $d['school_id'])->value('city')]));
     }
 
     public function removeSchool(User $user, int $school)
     {
         DB::table('memberships')->where(['user_id' => $user->id, 'school_id' => $school])->delete();
 
-        return back()->with('status', __(':name no longer works for :city.', ['name' => $user->name, 'city' => DB::table('schools')->where('id', $school)->value('city')]));
+        return back()->with('status', __(':name no longer has access to the school in :city.', ['name' => $user->name, 'city' => DB::table('schools')->where('id', $school)->value('city')]));
     }
 
     /** A site translator's languages. */
@@ -193,7 +194,7 @@ class AccessController extends Controller
 
     public function role(Request $r, User $user)
     {
-        abort_if($user->deleted_at || $user->isSiteTranslator(), 404);
+        abort_if($user->deleted_at || $user->isSiteTranslator() || $user->isTranslator(), 404);
         $admin = $r->validate(['role' => 'required|in:admin,teacher'])['role'] === 'admin';
         DB::transaction(function () use ($user, $admin) {
             if (! $admin) {
@@ -234,7 +235,7 @@ class AccessController extends Controller
      */
     public function destroy(User $user)
     {
-        abort_if($user->is(auth()->user()), 409, 'You cannot delete your own account.');
+        abort_if($user->is(auth()->user()), 409, __('You cannot delete your own account.'));
         abort_if($user->deleted_at, 404);
         $name = $user->name;
         DB::transaction(function () use ($user) {
@@ -273,6 +274,6 @@ class AccessController extends Controller
     private function keepAdministrator(User $user): void
     {
         $admins = User::where('admin', true)->where('active', true)->whereNotNull('email_verified_at')->lockForUpdate()->pluck('id');
-        abort_if($admins->contains($user->id) && $admins->count() === 1, 409, 'Keep at least one active administrator.');
+        abort_if($admins->contains($user->id) && $admins->count() === 1, 409, __('Keep at least one active administrator.'));
     }
 }

@@ -46,8 +46,10 @@ Route::middleware(['auth', 'auth.session', PortalLanguage::class, Member::class]
     Route::view('/portal/guide', 'guide')->middleware('cache.headers:private;no_store');
     Route::get('/portal/library', [Media::class, 'index']);
     Route::post('/portal/library', [Media::class, 'upload'])->middleware('throttle:30,1');
+    Route::patch('/portal/library/{id}', [Media::class, 'update'])->whereNumber('id');
     Route::delete('/portal/library/{id}', [Media::class, 'destroy'])->whereNumber('id');
     Route::post('/portal/library/{id}/revoke', [Media::class, 'revoke'])->whereNumber('id');
+    Route::get('/portal/to-translate', [Post::class, 'toTranslate'])->middleware('cache.headers:private;no_store');
     Route::get('/portal/new', [Post::class, 'create']);
     Route::post('/portal/posts', [Post::class, 'store']);
     Route::get('/portal/activities', [Post::class, 'activities']);

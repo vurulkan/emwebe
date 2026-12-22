@@ -89,7 +89,7 @@ Artisan::command('emwebe:reminders {--days=7}', function (): int {
             Language::using($admin->preferredLocale(), function () use ($admin, $tasks, $today): void {
                 $lines = $tasks->map(fn ($task) => __($task->due < $today ? 'Overdue :date' : 'Due :date', ['date' => $task->due]).' · '.$task->owner.' · '.$task->title);
                 $body = __('Maintenance tasks that need attention:')."\n\n".$lines->implode("\n")."\n\n".__('Open :url to record each check and set the next date.', ['url' => url('/portal/maintenance')]);
-                Mail::raw($body, fn (Message $message) => $message->to($admin->email)->subject(__('EmWeBe maintenance: :count task(s) due', ['count' => $tasks->count()])));
+                Mail::raw($body, fn (Message $message) => $message->to($admin->email)->subject(__('EmWeBe maintenance · Tasks due: :count', ['count' => $tasks->count()])));
             });
         }
     } catch (Throwable $e) {

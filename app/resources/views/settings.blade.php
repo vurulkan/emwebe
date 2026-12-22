@@ -41,23 +41,23 @@
 @endif
 <form method="post" action="/portal/settings/test">@csrf
 <button class="soft">{{__('Send a test email to me')}}</button></form>
-<p class="hint">{{__('The test goes to :email.', ['email' => auth()->user()->email])}}</p>
+<p class="hint">{{__('The test email will be sent to :email.', ['email' => auth()->user()->email])}}</p>
 </aside>
 </div>
 <form class="panel stack" id="security" method="post" action="/portal/settings/security">@csrf
 <h2>{{__('Sign-in security')}}</h2>
 <fieldset class="stack"><legend>{{__('Email code for administrators')}}</legend>
-<p class="hint">{{__('After the password, administrators enter a six-digit code sent to their email. Needs working email sending. Skipped for people who use an authenticator app.')}}</p>
+<p class="hint">{{__('Check that the site can send email before enabling this option. After entering their password, administrators enter a six-digit code sent by email. Those who use an authenticator app skip the email step.')}}</p>
 <div class="segmented">
 <label class="choice"><input type="radio" name="email_code" value="1" @checked($emailCode)>{{__('On')}}</label>
 <label class="choice"><input type="radio" name="email_code" value="0" @checked(!$emailCode)>{{__('Off')}}</label></div></fieldset>
 <fieldset class="stack"><legend>{{__('Authenticator app (two-factor)')}}</legend>
-<p class="hint">{{__('People add the site to an authenticator app in Account and enter its code after the password.')}} <a href="/portal/account">{{__('Account')}}</a> · {{__(':count of :total active administrators use it.', ['count' => $protected, 'total' => $admins])}}</p>
+<p class="hint">{{__('People add the site to an authenticator app in Account and enter its code after the password.')}} <a href="/portal/account">{{__('Account')}}</a> · {{__('Active administrators using the app: :count of :total', ['count' => $protected, 'total' => $admins])}}</p>
 <div class="segmented">
 <label class="choice"><input type="radio" name="two_factor" value="off" @checked($twoFactor==='off')>{{__('Off')}}</label>
 <label class="choice"><input type="radio" name="two_factor" value="optional" @checked($twoFactor==='optional')>{{__('Optional')}}</label>
 <label class="choice"><input type="radio" name="two_factor" value="required" @checked($twoFactor==='required')>{{__('Required for administrators')}}</label></div>
-<p class="hint">{{__('When required, administrators without it must set it up before they can use the portal. If someone loses their phone, reset it for them in People.')}}</p></fieldset>
+<p class="hint">{{__('If two-factor sign-in is required, administrators must set it up before using the portal. If someone loses their phone, you can reset their two-factor sign-in in People.')}}</p></fieldset>
 <div class="row"><button class="btn">{{__('Save sign-in security')}}</button></div>
 </form>
 <form class="panel stack" id="media" method="post" action="/portal/settings/media">@csrf
@@ -66,11 +66,11 @@
 @if($permissions)
 <p class="hint">{{__('Turning it off makes all library files publishable without a permission record. Files you removed from the website stay hidden.')}}</p>
 <input type="hidden" name="permissions" value="0">
-<div class="row"><button class="soft" data-confirm="{{__('Turn off permission to publish? Uploads will no longer ask for a permission record, and files whose permission ended will appear on the website again.')}}">{{__('Turn off')}}</button></div>
+<div class="row"><button class="soft" data-confirm="{{__('Turn off permission checks? Uploads will no longer require a permission record. Files hidden because their permission expired may appear on the website again.')}}">{{__('Turn off')}}</button></div>
 @else
 @if($unpermitted)<p class="notice">{{__($unpermitted===1?'1 file has no valid permission record. Turning this on hides it and any post using it until you add the permission.':':count files have no valid permission record. Turning this on hides them and any post using them until you add the permission.', ['count' => $unpermitted])}}</p>@endif
 <input type="hidden" name="permissions" value="1">
-<div class="row"><button class="btn" @if($unpermitted) data-confirm="{{__('Turn on permission to publish? Files without a permission record (:count) will be hidden from the website.', ['count' => $unpermitted])}}" @endif>{{__('Turn on')}}</button></div>
+<div class="row"><button class="btn" @if($unpermitted) data-confirm="{{__('Turn on permission checks? Files without valid permission (:count) and posts using them will be hidden.', ['count' => $unpermitted])}}" @endif>{{__('Turn on')}}</button></div>
 @endif
 </form>
 </div>

@@ -21,12 +21,12 @@ function transfer($src,$dest) {
 }
 foreach (['bootstrap/cache','storage/framework/cache/data','storage/framework/views','storage/app/private','storage/framework/sessions','storage/logs','database','resources'] as $dir) folder("$core/$dir");
 folder($public);
-foreach (['app','config','routes','resources/views','database/migrations','database/seeders','bootstrap/app.php','bootstrap/providers.php','composer.json','composer.lock','artisan'] as $path) transfer("$root/app/$path","$core/$path");
+foreach (['app','config','routes','resources/views','database/migrations','database/seeders','lang','bootstrap/app.php','bootstrap/providers.php','composer.json','composer.lock','artisan'] as $path) transfer("$root/app/$path","$core/$path");
 foreach (['.htaccess','portal.css','portal.js','favicon.ico'] as $path) transfer("$root/app/public/$path","$public/$path");
 foreach (['emwebe_logo.png','erasmus-logo.png'] as $path) transfer("$root/$path","$public/$path");
 folder("$public/assets");
 foreach ([
-    'activities.webp','play.webp','wellbeing.webp','workshop.webp',
+    'activities.webp','play.webp','wellbeing.webp','workshop.webp','emwebe_logo_.png',
     'common.js','examples.js','gallery.js','paper.js',
     'site.css','gallery.css','motion.css','paper.css','portal.css',
     'fredoka-latin-wght-normal.woff2','fredoka-LICENSE.txt',

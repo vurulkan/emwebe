@@ -5,6 +5,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ $title ?? __('Every child belongs') }} · EmWeBe</title>
+@isset($canonical)<link rel="canonical" href="{{url($canonical)}}">
+@endisset
 @if(\App\Language::many())
 @foreach($alternates ?? [] as $code => $href)<link rel="alternate" hreflang="{{$code}}" href="{{url($href)}}">
 @endforeach
@@ -35,10 +37,9 @@ window.publicSite = {
 <body class="paper" id="home">
 <header></header>
 @if(\App\Language::many() && isset($alternates))
-{{-- shortcut: plain selector under the header; M7.8 moves it into the header and mobile menu. --}}
-<div class="wrap" id="languagePick" role="navigation" aria-label="{{__('Language')}}">
-@foreach(\App\Language::enabled() as $code)<a lang="{{$code}}" hreflang="{{$code}}" data-language="{{$code}}" href="{{$alternates[$code] ?? (\App\Language::prefix($code) ?: '/')}}" @if($code === $locale) aria-current="true" @endif>{{\App\Language::name($code)}}</a>
-@endforeach</div>
+{{-- paper.js places the menu in the header and a copy of its list in the mobile menu. A post without a translation opens in English inside the chosen language. --}}
+@php($versions = collect($alternates))
+<template id="languageMenu">@include('language-menu', ['current' => $locale, 'links' => collect(\App\Language::enabled())->mapWithKeys(fn ($code) => [$code => $versions[$code] ?? (isset($fallback) ? \App\Http\Controllers\PostController::url($fallback, $code) : null) ?? $versions['en'] ?? (\App\Language::prefix($code) ?: '/')])->all()])</template>
 @endif
 <main id="main" tabindex="-1">@yield('body')</main>
 @stack('templates')

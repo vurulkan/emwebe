@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Install EmWeBe</title>
-<link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/portal.css"><link rel="stylesheet" href="/portal.css">
+<link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/paper.css"><link rel="stylesheet" href="/assets/portal.css"><link rel="stylesheet" href="/portal.css">
 </head>
 <body class="in-portal"><main class="wrap" style="max-width:540px">
 <form method="post" action="/install" class="panel stack">

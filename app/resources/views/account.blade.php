@@ -5,7 +5,7 @@
 @if(\App\Language::many())
 <form class="panel stack" id="language" method="post" action="/portal/account/language">@csrf
 <h2>{{__('Language')}}</h2>
-<p class="hint">{{__('The portal and the emails you receive use this language.')}}</p>
+<p class="hint">{{__('Choose a language for the portal and email notifications.')}}</p>
 <div class="row align-end"><label>{{__('Portal language')}}<select name="locale">@foreach(\App\Language::enabled() as $code)<option value="{{$code}}" lang="{{$code}}" @selected($code === app()->getLocale())>{{\App\Language::name($code)}}</option>@endforeach</select></label>
 <button class="btn">{{__('Save language')}}</button></div>
 </form>
@@ -13,7 +13,7 @@
 @if(session('recovery'))
 <section class="panel stack" aria-labelledby="codes-title">
 <h2 id="codes-title">{{__('Save your recovery codes')}}</h2>
-<p class="hint">{{__('Each code signs you in once if you lose your phone. Store them somewhere safe, such as a password manager. They are shown only now.')}}</p>
+<p class="hint">{{__('If you lose your phone, you can use each code once to sign in. You won’t see these codes again. Save them somewhere safe, such as a password manager.')}}</p>
 <ul class="recovery-codes">@foreach(session('recovery') as $code)<li><code>{{$code}}</code></li>@endforeach</ul>
 <div class="row"><button type="button" class="soft" data-copy="{{implode("\n", session('recovery'))}}">{{__('Copy codes')}}</button></div>
 </section>
@@ -31,7 +31,7 @@
 <details class="setup-manual"><summary>{{__('Can’t scan? Enter a setup key instead')}}</summary>
 <p class="hint">{{\App\Language::rich('Choose <strong>Enter a setup key</strong> in the app. Use the account name <strong>EmWeBe</strong> and the type <strong>Time based</strong>.')}}</p>
 <p class="setup-key"><code id="setupKey">{{trim(chunk_split($pending,4,' '))}}</code> <button type="button" class="soft" data-copy="{{$pending}}">{{__('Copy key')}}</button></p>
-<p class="hint">{{__('On this phone?')}} <a href="{{$uri}}">{{__('Open in authenticator app')}}</a></p></details></li>
+<p class="hint">{{__('Setting up on this phone?')}} <a href="{{$uri}}">{{__('Open in authenticator app')}}</a></p></details></li>
 <li>{{__('Enter the six-digit code the app shows.')}}</li>
 </ol>
 <form class="row align-end" method="post" action="/portal/account/two-factor/confirm">@csrf

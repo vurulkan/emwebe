@@ -22,14 +22,18 @@
 <div class="workspace">
 <aside class="rail"><div class="rail-brand">@include('brand')</div>
 <div class="rail-menu" role="navigation" aria-label="{{__('Portal')}}">
+@php($toTranslate = \App\Language::many() ? '<a href="/portal/to-translate" '.(request()->is('portal/to-translate') ? 'aria-current="page"' : '').'>'.e(__('To translate')).'</a>' : '')
 @if($user->isSiteTranslator())
 <a href="/portal/translations" @if(request()->is('portal/translations'))aria-current="page"@endif>{{__('Translations')}}</a>
+@elseif($user->isTranslator())
+{!! $toTranslate !!}
 @else
 @if($user->admin)
 <a href="/portal" @if($queuePage)aria-current="page"@endif>{{__('Review queue')}}</a>
 @endif
 <a href="/portal{{$user->admin?'?all=1':''}}" @if(!$queuePage && request()->is('portal'))aria-current="page"@endif>{{__($user->admin?'All posts':'My posts')}}</a>
 <a href="/portal/new" @if(request()->is('portal/new'))aria-current="page"@endif>{{__('New post')}}</a>
+{!! $toTranslate !!}
 <a href="/portal/library" @if(request()->is('portal/library'))aria-current="page"@endif>{{__('Media library')}}</a>
 @if($user->admin)<a href="/people" @if(request()->is('people'))aria-current="page"@endif>{{__('People')}}</a>
 <a href="/portal/maintenance" @if(request()->is('portal/maintenance'))aria-current="page"@endif>{{__('Maintenance')}}</a>
@@ -38,15 +42,16 @@
 @endif
 @endif
 <a href="/portal/account" @if(request()->is('portal/account'))aria-current="page"@endif>{{__('Account')}}</a>
-@unless($user->isSiteTranslator())<a href="/portal/guide" @if(request()->is('portal/guide'))aria-current="page"@endif>{{__('Quick guide')}}</a>@endunless
+@unless($user->isSiteTranslator() || $user->isTranslator())<a href="/portal/guide" @if(request()->is('portal/guide'))aria-current="page"@endif>{{__('Quick guide')}}</a>@endunless
 <a class="siteLink" href="/" target="_blank" rel="noopener">{{__('View website')}} ↗</a>
 </div>
 <div class="rail-foot"><img src="/assets/play.webp" alt=""><p>{{__('Every child belongs here.')}}</p></div>
 </aside>
 <div class="desk">
 <div class="deskbar">
-<a class="miniBrand" href="/portal">EmWeBe</a>
+<div class="miniBrand">@include('brand', ['brandHref' => '/portal'])</div>
 <strong>{{__($user->admin?'Admin panel':'Partner portal')}}</strong>
+@if(\App\Language::many())@include('language-menu')@endif
 <div class="identity"><span class="initial">{{mb_substr($user->name,0,1)}}</span><div>{{$user->name}}<small>{{__($user->roleName())}}</small></div></div>
 <form method="post" action="/logout">@csrf<button id="logout" aria-label="{{__('Sign out')}}"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H4v16h6M10 12h11m-5-5 5 5-5 5"/></svg><span>{{__('Sign out')}}</span></button></form>
 </div>

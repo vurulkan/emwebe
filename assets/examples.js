@@ -2,7 +2,7 @@ const topics = ['All', 'Arts', 'Sports', 'Relaxation', 'Outdoor'];
 const types = {
   activities: L('Activity'),
   guidebook: L('Teacher guidebook'),
-  course: L('36-hour teacher course'),
+  course: L('36-hour course for teachers'),
   padlet: L('Two Padlet collections'),
   news: L('News post'),
 };
@@ -43,6 +43,8 @@ const countryOf = (p) => schools[p.school][0];
 const photo = (n) => `<div role="img" aria-label="${photos[n]}" class="photo pic${n}"></div>`;
 const list = (kind) => {
   const rows = [...published.values()].filter((p) => p.kind === kind).reverse();
+  // Chapters keep their order; elsewhere the visitor's own language comes before English fallbacks.
   if (['course', 'guidebook'].includes(kind)) rows.sort((a, b) => (a.position || 0) - (b.position || 0));
+  else rows.sort((a, b) => !!a.english - !!b.english);
   return rows;
 };

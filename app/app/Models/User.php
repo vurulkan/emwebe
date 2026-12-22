@@ -41,9 +41,15 @@ class User extends Authenticatable implements HasLocalePreference
         return ! $this->admin && $this->translates !== null;
     }
 
+    /** Translators add and edit the non-English versions of every school's posts; they never edit English. */
+    public function isTranslator(): bool
+    {
+        return ! $this->admin && (bool) $this->translator;
+    }
+
     public function roleName(): string
     {
-        return $this->admin ? 'Administrator' : ($this->isSiteTranslator() ? 'Site translator' : 'Teacher');
+        return $this->admin ? 'Administrator' : ($this->isSiteTranslator() ? 'Site translator' : ($this->isTranslator() ? 'Translator' : 'Teacher'));
     }
 
     /**

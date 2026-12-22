@@ -8,28 +8,39 @@ main:focus {
   width: 2.08em;
   mix-blend-mode: multiply;
 }
-.logo b {
-  font-weight: inherit;
+/* Size by the artwork, excluding the padding in each PNG. */
+.logo {
+  --mark-height: 4.06rem;
+  gap: 0;
+}
+.logo > img:first-child {
+  width: calc(var(--mark-height) * 283 / 201);
+  transform: translateY(0.85%);
+}
+.logo .children img {
+  width: calc(var(--mark-height) * 1386 / 1026);
+  transform: translateY(-0.22%);
+}
+.logo .project-logo {
+  width: calc(var(--mark-height) * 1254 / 1141);
+  transform: translateY(-1.16%);
+  margin-left: calc(var(--mark-height) * .04);
+  mix-blend-mode: normal;
+}
+@media (max-width: 540px) {
+  header .logo { --mark-height: max(44px, 12vw) }
 }
 .logo .children {
   display: block;
-  margin: 0 0.22em 0 0.35em;
-}
-.logo b span:nth-child(2) {
-  color: #d33443;
-}
-.logo b span:last-child {
-  color: #007865;
-}
-.logo .children img {
-  width: 2.06em;
-  object-fit: contain;
 }
 header .bar {
   min-height: 94px;
 }
+header .actions {
+  gap: 12px;
+}
 nav {
-  gap: clamp(14px, 1.7vw, 28px);
+  gap: clamp(12px, 1.2vw, 18px);
 }
 nav a:first-child {
   color: inherit;
@@ -43,24 +54,84 @@ nav a:hover,
 #resourceToggle:hover {
   color: var(--primary);
 }
-/* shortcut: interim language links under the header; M7.8 moves the selector into the header and mobile menu. */
-#languagePick {
+/* M7.8 · language menu: globe and code in the header, portal bar and sign-in pages */
+.lang-menu {
+  position: relative;
+  border: 0;
+}
+.lang-menu summary {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 18px;
-  padding-block: 10px;
-  font-weight: 700;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding-inline: 8px;
+  border-radius: 12px;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 800;
 }
-#languagePick a {
-  color: inherit;
-  text-decoration: none;
-  padding-block: 6px;
+.lang-menu summary::-webkit-details-marker {
+  display: none;
 }
-#languagePick a[aria-current],
-#languagePick a:hover {
+.lang-menu summary:hover {
   color: var(--primary);
-  text-decoration: underline;
-  text-underline-offset: 6px;
+}
+.lang-menu summary .icon {
+  width: 20px;
+  height: 20px;
+}
+.lang-menu summary .icon:last-child {
+  width: 15px;
+}
+.lang-menu[open] summary .icon:first-child {
+  transform: none;
+}
+.lang-menu[open] summary .icon:last-child {
+  transform: rotate(180deg);
+}
+.lang-menu ul {
+  display: block;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 30;
+  min-width: 210px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  box-shadow: 0 10px 32px #30255b21;
+}
+.lang-menu a,
+.lang-menu button {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lang-menu a:hover,
+.lang-menu button:hover,
+.lang-menu [aria-current] {
+  background: var(--wash);
+  color: var(--primary);
+}
+.lang-menu small,
+.nav-languages small {
+  color: var(--copy);
+  font-weight: 600;
+}
+.nav-languages {
+  display: none;
 }
 nav a[aria-current]:after {
   display: block;
@@ -398,7 +469,7 @@ dialog video {
   border-radius: 12px;
   padding: 10px;
 }
-@media (max-width: 1240px) {
+@media (max-width: 1380px) {
   header .logo {
     font-size: 1.8rem;
   }
@@ -409,38 +480,80 @@ dialog video {
     padding-inline: 14px;
   }
   nav {
-    gap: 14px;
+    gap: 12px;
   }
 }
-@media (max-width: 1080px) {
+/* Keep navigation visible on desktop even with long translations or larger text. */
+header nav > a,
+#resourceToggle,
+header .login {
+  white-space: nowrap;
+}
+header.stacked .bar {
+  flex-wrap: wrap;
+  row-gap: 0;
+  padding-top: 10px;
+}
+header.stacked nav {
+  order: 1;
+  flex: 0 0 100%;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 clamp(12px, 3vw, 40px);
+}
+header.stacked #links {
+  left: auto;
+  right: 0;
+}
+/* The icon is replaced on every toggle; clicks must land on the button, not the removed icon. */
+#menu svg {
+  pointer-events: none;
+}
+nav.open .nav-languages {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 16px;
+  margin: 10px 5% 0;
+  padding: 10px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+nav.open {
+  display: flex;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--bg);
+  flex-direction: column;
+  gap: 0;
+  padding: 10px 0 20px;
+  box-shadow: 0 14px 20px #1e1b4b19;
+  max-height: calc(100dvh - 90px);
+  overflow: auto;
+}
+nav.open #links {
+  position: static;
+  box-shadow: none;
+  text-align: center;
+}
+nav.open #resourceToggle {
+  margin: auto;
+}
+@media (max-width: 1000px) {
   #menu {
     display: flex;
+    align-items: center;
   }
   nav {
     display: none;
   }
-  nav.open {
-    display: flex;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    background: var(--bg);
-    flex-direction: column;
-    gap: 0;
-    padding: 10px 0 20px;
-    box-shadow: 0 14px 20px #1e1b4b19;
-    max-height: calc(100dvh - 90px);
-    overflow: auto;
+  header .lang-menu {
+    display: none;
   }
-  #links {
-    position: static;
-    box-shadow: none;
-    text-align: center;
-  }
-  #resourceToggle {
-    margin: auto;
-  }
+}
+@media (max-width: 1080px) {
   .archive .filters {
     width: 100%;
   }
@@ -807,6 +920,53 @@ dialog .reading p.story {
 .archive.wrap section { max-width: 65ch; margin-top: 24px; }
 .archive.wrap #partners { max-width: none; padding-block: 0 28px; }
 .archive.wrap section p + p { margin-top: 16px; }
+.archive.wrap .project-overview { max-width: none }
+.project-overview > div:last-child { max-width: 65ch }
+.project-signature {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 24% minmax(0, max-content);
+  justify-content: center;
+  align-items: center;
+  gap: 4%;
+  padding: 2% 4%;
+  margin-bottom: 1rem;
+  background: #f9faf9;
+  border-bottom: clamp(4px, .55vw, 8px) solid #00877e;
+  color: #294c4b;
+  line-height: 1.28;
+  text-wrap: balance;
+}
+.project-signature img { width: 100%; height: auto; display: block }
+.project-signature strong {
+  display: block;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #007f76;
+  margin-bottom: .24em;
+}
+.project-signature p { color: inherit }
+.project-signature p:first-of-type { font-size: calc(1em + .125rem) }
+#project .project-name, .project-overview .project-signature .project-name {
+  max-width: var(--project-name-width, 42ch);
+  margin-top: .75em;
+}
+html:lang(en) .project-signature { --project-name-width: 16em }
+.project-period {
+  display: flex;
+  gap: .8em;
+  font-weight: 900;
+  color: #007f76;
+  margin-top: 1.1em;
+}
+.project-period span { border-right: .1em solid; padding-right: .8em }
+.project-overview .project-signature { margin-bottom: 2rem }
+@media (max-width: 640px) {
+  .project-signature { grid-template-columns: 1fr; gap: 14px; text-align: center; padding: 22px 12px }
+  .project-signature img { width: min(40vw, 150px); margin-inline: auto }
+  .project-signature .project-name { margin-inline: auto }
+  .project-period { justify-content: center }
+}
 .archive.wrap { overflow-wrap: anywhere; padding-bottom: 64px; }
 .archive.wrap > p { max-width: 64ch; margin-block: 20px; }
 .archive.wrap .cards { margin-top: 24px; }

@@ -2,7 +2,7 @@
 
 ## Seçilen tasarım
 
-[Impeccable ana sayfası](index.html) ve bağlı arşivlerin tamamı aynı görsel dili kullanır. Sol üstte erasmus-logo.png, sağında emwebe_logo.png ve renkli EmWeBe yazısı bulunur. Logoların en boy oranını koru. Slogan “Every child belongs here.” Projenin tam adı alt bilgide yer alır. Arayüz başlangıçta İngilizcedir.
+[Impeccable ana sayfası](index.html) ve bağlı arşivlerin tamamı aynı görsel dili kullanır. Genel sitenin üst ve alt bölümlerinde soldan sağa Erasmus+, el ele tutuşan çocuklar ve yuvarlak EmWeBe logosu (`assets/emwebe_logo_.png`) bulunur. Logoların en boy oranını koru. Slogan “Every child belongs here.” Projenin tam adı alt bilgide yer alır. Arayüz başlangıçta İngilizcedir.
 
 Ana sayfada tek içerik listesi bulunur. Ülke dengesini anlatan küçük açıklama ve Shuffle aynı satırda durur. All, Arts, Sports, Relaxation, Outdoor ve ülke seçimi aynı anda çalışır. Explore activities ve Activities aynı arşive gider.
 

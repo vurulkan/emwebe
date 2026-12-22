@@ -90,7 +90,7 @@ final class Dictionary
     public static function problem(string $english, string $text): ?string
     {
         if (mb_strlen($text) > 5000) {
-            return __('Keep the translation under 5,000 characters.');
+            return __('Use no more than 5,000 characters for the translation.');
         }
         preg_match_all('/:[a-zA-Z]+/', $english, $expected);
         preg_match_all('/:[a-zA-Z]+/', $text, $actual);

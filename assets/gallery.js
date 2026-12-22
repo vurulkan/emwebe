@@ -100,6 +100,7 @@ function openPhoto(button) {
     if (delta) image.classList.add(delta > 0 ? 'next-photo' : 'prev-photo');
     frame.replaceChildren(image);
     const count = `${index + 1} / ${items.length}`;
+    viewer.querySelector('.viewer-bar span').lang = image.lang || document.documentElement.lang;
     viewer.querySelector('.viewer-bar span').textContent =
       `${count} · ${image.alt || image.getAttribute('aria-label')}`;
   }
@@ -169,6 +170,7 @@ document.addEventListener('click',(event)=>{
  const frame=document.createElement('iframe');
  frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(button.dataset.youtube);
  frame.title=button.dataset.title||L('YouTube video');
+ frame.lang=button.parentElement.querySelector('figcaption span')?.lang||document.documentElement.lang;
  frame.allowFullscreen=true;
  frame.referrerPolicy='strict-origin-when-cross-origin';
  frame.style.cssText='width:100%;aspect-ratio:16/9;border:0;border-radius:16px';

@@ -39,7 +39,8 @@ class AccountController extends Controller
         Cookie::queue(Language::COOKIE, $locale, 525600, httpOnly: false);
         app()->setLocale($locale);
 
-        return redirect('/portal/account')->with('status', __('Language saved.'));
+        // Account and the portal bar's language menu both post here; return to the page it came from.
+        return back(fallback: '/portal/account')->with('status', __('Language saved.'));
     }
 
     public function start(Request $r): RedirectResponse
@@ -53,7 +54,7 @@ class AccountController extends Controller
     public function confirm(Request $r): RedirectResponse
     {
         $secret = $r->session()->get('two_factor_pending');
-        abort_unless($secret && Settings::twoFactor() !== 'off', 409, 'Start the setup again.');
+        abort_unless($secret && Settings::twoFactor() !== 'off', 409, __('Start the setup again.'));
         $r->validate(['code' => 'required|string|max:10']);
         if (! TwoFactor::verify($secret, (string) $r->string('code'), $r->user()->id)) {
             throw ValidationException::withMessages(['code' => __('That code did not match. Check that you added the key correctly and try the newest code.')]);
@@ -78,7 +79,7 @@ class AccountController extends Controller
 
     public function disable(Request $r): RedirectResponse
     {
-        abort_if(TwoFactor::requiredFor($r->user()), 409, 'Two-factor sign-in is required for administrators.');
+        abort_if(TwoFactor::requiredFor($r->user()), 409, __('Two-factor sign-in is required for administrators.'));
         $this->checkPassword($r);
         $r->user()->forceFill(['two_factor_secret' => null, 'two_factor_recovery' => null, 'two_factor_confirmed_at' => null])->save();
 
