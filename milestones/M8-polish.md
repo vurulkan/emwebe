@@ -7,6 +7,12 @@
 - [x] **M8.3** Editörde kısa “+ Medya” etiketi ve her dilde uyumlu rehber kullanılır. Araçlar geniş ekranda tek satırda, telefonda düzenli satırlarda görünür.
 - [x] **M8.4** Altı dilde genel site ve portalda taşma, düğmeler, menü ve hizalama kontrol edilir. Klavye ve dokunma denenir.
 
+- [x] **M8.5** Genel sitenin üst ve alt bölümlerinde Erasmus+ ve el ele tutuşan çocuklar korunur. Sağdaki renkli metnin yerini şeffaf yuvarlak EmWeBe logosu alır.
+
+## Logo kontrolü · 22 Aralık 2026
+
+`a2614c7` dev sunucusunda. Altı dilde 320, 360, 390, 768, 1024, 1280 ve 1440 pikselde her iki bölümdeki üç görsel, ana sayfa bağlantısının erişilebilir adı, menü ve taşma kontrol edildi. 67 test ve 9.262 doğrulama geçti. Hosting paketinin dosya listesine yeni logo eklendi. Temiz paket provası tekrarlanmadı. Yazılı tanıtım için yerleşim kararı bekleniyor.
+
 ## Dev kabulü · 21 Aralık 2026
 
 `fa79765` ve `a008025` dev sunucusunda. On yedinci migration kütüphane çevirilerini isteğe bağlı JSON alanında tutar. Dosya, izin, eski metinler ve yayın onayı korunur. Bir dil devre dışı bırakıldığında o dilin metni silinmez. Sözlük başına 738 anahtar doğrulandı.
