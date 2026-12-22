@@ -944,11 +944,13 @@ dialog .reading p.story {
   color: #007f76;
   margin-bottom: .24em;
 }
+.project-signature p { color: inherit }
 #project .project-name, .project-overview .project-signature .project-name {
   font-size: .82em;
-  max-width: 42ch;
+  max-width: var(--project-name-width, 42ch);
   margin-top: .75em;
 }
+html:lang(en) .project-signature { --project-name-width: 16em }
 .project-period {
   display: flex;
   gap: .8em;
