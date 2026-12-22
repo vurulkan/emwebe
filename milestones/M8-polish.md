@@ -11,6 +11,8 @@
 
 ## Logo kontrolü · 22 Aralık 2026
 
+- [x] **M8.6** Ana sayfadaki “EmWeBe hakkında” bölümünde ve Projemiz sayfasında yazılı logo gösterilir. Slogan beş dile çevrildi. Proje adı mevcut sözlükten gelir. Telefonlarda logo metnin üstüne geçer. `99b6f8e` ile altı dilde iki sayfa ve sekiz genişlikte toplam 96 görünüm kontrol edildi. 67 test ve 9.272 doğrulama geçti.
+
 `bb18677` ile genel sitenin üst logosu alt bölümle aynı boyuta indirildi. 540 piksel ve altında üst grup menüye yer bırakacak şekilde küçülür. Ortaklar Portalı girişinde, yan menüde ve mobil üst çubukta aynı üç logo kullanılır. Mobil panel bağlantısı yine portalı açar. Ortak logo bileşenini kullanan kurulum görünümüne de ilgili stil eklendi.
 
 Genel sitede altı dilde 42 görünüm, girişte altı dilde 90 görünüm, oturum açıkken Türkçe ve İngilizce panellerde 30 görünüm kontrol edildi. Panel dili kayıtlı hesap tercihinden geldiği için diğer dört dilde oturum açık test yapılmadı. 67 test ve 9.262 doğrulama geçti. Kurulum provası tekrarlanmadı.

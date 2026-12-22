@@ -1,5 +1,7 @@
 # EmWeBe · Proje durumu
 
+**22 Aralık 2026 · M8.6** — Yazılı logo dev ortamında kullanıcı incelemesine hazır. Son kod `99b6f8e`. Altı dilde 96 görünüm, 67 test ve 9.272 doğrulama geçti. Sırada M8.6 yerleşim incelemesi var. PR ve birleştirme onay bekliyor.
+
 **22 Aralık 2026 · M8.5 güncellemesi** — Genel site üst logosu küçültüldü, üçlü logo portalda da kullanılıyor. Dev kodu `bb18677`. 162 tarayıcı görünümü ve 67 test (9.262 doğrulama) geçti. Oturum açık panel Türkçe ve İngilizce denendi. M8.5 kullanıcı incelemesi bekleniyor.
 
 **22 Aralık 2026 · M8.5** — Üç logonun görünür çizgileri `dd02f1e` ile üst ve alt bölümde hizalandı. Altı dilde 60 görünüm kontrol edildi. Sırada M8.5 kullanıcı incelemesi var.
@@ -32,7 +34,7 @@
 | [M5 · Pilot, erişilebilirlik ve yayına geçiş](M5-pilot-yayin.md) | Engelli | 2 / 6 | M5.2 fiziksel mobil ekran okuyucu, M5.1 görevliler, M5.5 kurum metinleri, M5.6 yayın yetkisi |
 | [M6 · Bakım, raporlama ve devir](M6-bakim-arsiv.md) | Sürüyor | 0 / 5 | Dev kabulü geçti. Canlı yayın, SMTP ve hostingde zamanlanmış çalışma kanıtı bekleniyor |
 | [M7 · Çok dilli site ve portal](M7-cok-dil.md) | Dev'de kabul | 10 / 10 | M7.9 dil ve menü düzeltmeleri kullanıcı kontrolünde. M7.5 kurum onayı, yeni CSV ve çevirmen hesapları açık. |
-| [M8 · Polish](M8-polish.md) | Dev'de kabul | 5 / 5 | Logolar, çok dilli medya yükleme, yeniden kullanım ve altı dilde yerleşim kullanıcı kontrolünde. |
+| [M8 · Polish](M8-polish.md) | Dev'de kabul | 6 / 6 | Logolar, çok dilli medya yükleme, yeniden kullanım ve altı dilde yerleşim kullanıcı kontrolünde. |
 
 Sayılar dosyalardaki işaretli görevleri gösterir. Görevlerin eforları farklıdır. Üretim geliştirmesi ve canlı yayın için ilerleme yüzdesi çıkarılmadı.
 
