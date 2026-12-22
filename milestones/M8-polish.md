@@ -11,6 +11,8 @@
 
 ## Logo kontrolü · 22 Aralık 2026
 
+Kullanıcı M8.6 yerleşimini ve [PR #1](https://github.com/vurulkan/emwebe/pull/1) üzerinden birleştirmeyi onayladı. Dev sunucusu `dev` dalında kalır.
+
 M8.6 kapsamında `2f8a16b` ile yazılı logo grubu yatayda ortalandı. Metinler masaüstünde sola, telefonda ortaya hizalı. Alt çizgi tam genişlikte kaldı. Altı dilde 96 görünümde hizalama, çeviri ve taşma kontrolü geçti.
 
 M8.6 güncellemesi `0b77bbd` ile EmWeBe yazısı bölüm başlığı ile aynı boyutta. Proje adı ve dönem gövde metniyle aynı, slogan 2 piksel daha büyük. Ana sayfa ve Projemiz sayfasında altı dil ve sekiz genişlikte yazı boyutları ve taşma denetlendi. 67 test ve 9.272 doğrulama geçti.

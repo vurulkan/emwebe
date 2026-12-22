@@ -1,5 +1,7 @@
 # EmWeBe · Proje durumu
 
+**22 Aralık 2026 · Kullanıcı onayı** — M8.6 yerleşimi kabul edildi. Kullanıcı `dev` dalının `main` ile birleştirilmesini onayladı. [PR #1 ve birleştirme kaydı](https://github.com/vurulkan/emwebe/pull/1) güncel GitHub durumunu gösterir. Son doğrulama 67 test, 9.272 doğrulama ve 96 görünüm. M5.2 fiziksel TalkBack kontrolü ve M5.5 güncel paket provası açık. Canlıya yayın yetkisi verilmedi.
+
 **22 Aralık 2026 · M8.6 yerleşimi** — Yazılı logo grubu dev’de ortalandı (`2f8a16b`). 96 görünüm ve 67 test (9.272 doğrulama) geçti. Sırada M8.6 kullanıcı incelemesi var. PR ve birleştirme onay bekliyor.
 
 **22 Aralık 2026 · M8.6 yazı boyutları** — Dev kodu `0b77bbd`. Altı dilde 96 görünüm ve 67 test (9.272 doğrulama) geçti. Sırada M8.6 kullanıcı incelemesi var.
